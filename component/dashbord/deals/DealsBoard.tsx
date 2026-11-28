@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DndContext,
   DragOverlay,
@@ -32,12 +33,13 @@ const collision: CollisionDetection = (args) => {
   return hits.length ? hits : rectIntersection(args);
 };
 
-// منطقة "خسرنا": بتظهر تحت الشاشة وإنت بتسحب بس
+// منطقة "خسرنا": بتظهر تحت الشاشة وإنت بتسحب بس. بتترسم في body (portal) علشان أي
+// عنصر فوقها عليه transform أو حركة ما يخليهاش تنزل لآخر الصفحة بدل ما تبقى عايمة.
 function LostZone() {
   const t = useTranslations('Deals.lost');
   const { setNodeRef, isOver } = useDroppable({ id: LOST_ID });
 
-  return (
+  return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:ps-[calc(16rem+1rem)]">
       <div
         ref={setNodeRef}
@@ -51,7 +53,8 @@ function LostZone() {
         <TrendingDown className="size-4" />
         {t('zone')}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

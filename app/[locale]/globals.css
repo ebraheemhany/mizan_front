@@ -99,7 +99,9 @@ html[lang='en'] { --font-app: var(--font-inter), var(--font-cairo); }
   --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* النهاية transform: none (مش translateY(0)) علشان ما يفضلش containing block للعناصر الـ fixed */
+/* النهاية transform: none (مش translateY(0)). ومع ده الحركة بتتشغّل backwards مش both:
+   كروم بيعتبر العنصر اللي عليه حركة transform لسه شغالة (حتى لو واقفة على none) containing
+   block للعناصر الـ fixed جواه، فكانت منطقة "خسرنا" في الصفقات بتنزل لآخر الصفحة بدل الشاشة. */
 @keyframes page-in {
   from {
     opacity: 0;
@@ -205,12 +207,12 @@ html[dir='ltr'] [data-reveal='line'] {
 /* ------------------------------------------------------------------ */
 
 .page-shell > * {
-  animation: page-in 0.28s var(--motion-settle) both;
+  animation: page-in 0.28s var(--motion-settle) backwards;
 }
 
 /* الرئيسية: الأقسام بتيجي ورا بعض بسرعة */
 .page-shell [data-stagger] > * {
-  animation: page-in 0.36s var(--motion-settle) both;
+  animation: page-in 0.36s var(--motion-settle) backwards;
 }
 .page-shell [data-stagger] > :nth-child(2) {
   animation-delay: 50ms;
@@ -234,7 +236,7 @@ html[dir='ltr'] [data-reveal='line'] {
   }
   .page-shell > *,
   .page-shell [data-stagger] > * {
-    animation: soft-in 0.15s linear both;
+    animation: soft-in 0.15s linear backwards;
   }
 }
 
