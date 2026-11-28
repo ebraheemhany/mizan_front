@@ -76,7 +76,8 @@ function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
     price: String(item.price),
     taxRate: String(item.taxRate),
     category: item.category,
-    stock: item.stock !== undefined ? String(item.stock) : '',
+    // Not edited here (it's shown read-only); a valid value so the form can be saved.
+    stock: item.stock !== undefined ? String(Math.max(0, item.stock)) : '',
     lowStockAt: item.lowStockAt !== undefined ? String(item.lowStockAt) : '',
   };
 }
@@ -86,10 +87,13 @@ export default function ItemSheet({
   item,
   onOpenChange,
   onSubmit,
+  onOpenStock,
 }: {
   open: boolean;
   item: CatalogItem | null; // null = صنف جديد
   onOpenChange: (open: boolean) => void;
+  /** An existing product's stock is changed in its stock sheet, not in this form. */
+  onOpenStock: (item: CatalogItem) => void;
   /** Saves on the server; throws on failure (the sheet shows the error). */
   onSubmit: (values: ItemFormValues) => Promise<void>;
 }) {
@@ -311,20 +315,38 @@ export default function ItemSheet({
 
             {type === 'product' && (
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="item-stock" className={label}>
-                    {t('fields.stock')}
-                  </label>
-                  <Input
-                    id="item-stock"
-                    type="number"
-                    inputMode="numeric"
-                    min="0"
-                    className={input}
-                    {...register('stock')}
-                  />
-                  {error(errors.stock?.message)}
-                </div>
+                {item && item.type === 'product' ? (
+                  // On hand now: changed by receiving goods, a count or damage, so it stays logged.
+                  <div>
+                    <span className={label}>{t('fields.stock')}</span>
+                    <div className="rounded-btn border-line bg-canvas/60 flex h-11 items-center justify-between gap-2 border px-3">
+                      <span className="text-ink text-sm font-bold tabular-nums">{item.stock ?? 0}</span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenStock(item)}
+                        className="text-brand-deep text-[11px] font-bold hover:underline"
+                      >
+                        {t('stockEdit')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="item-stock" className={label}>
+                      {item ? t('fields.stock') : t('fields.openingStock')}
+                    </label>
+                    <Input
+                      id="item-stock"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="any"
+                      className={input}
+                      {...register('stock')}
+                    />
+                    {error(errors.stock?.message)}
+                  </div>
+                )}
                 <div>
                   <label htmlFor="item-low" className={label}>
                     {t('fields.lowStockAt')}
@@ -332,8 +354,9 @@ export default function ItemSheet({
                   <Input
                     id="item-low"
                     type="number"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     min="0"
+                    step="any"
                     className={input}
                     {...register('lowStockAt')}
                   />

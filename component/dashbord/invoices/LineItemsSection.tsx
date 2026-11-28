@@ -11,11 +11,12 @@ import { Label } from '@/components/ui/label';
 import { useMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { lineAmount, type InvoiceFormItem } from '@/lib/validations/invoice';
+import { CatalogPicker, LinkedItem } from './CatalogPicker';
 
 // بيشتغل مع أي نموذج فيه حقل items بنفس الشكل، لازم يتلف بـ FormProvider
 type ItemsShape = { items: InvoiceFormItem[] };
 
-const EMPTY_ITEM = { description: '', quantity: '1', unitPrice: '' };
+const EMPTY_ITEM = { description: '', quantity: '1', unitPrice: '', productId: null };
 const fieldClass =
   'rounded-btn border-line-strong bg-surface hover:border-brand/50 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/15 h-11';
 const gridCols = 'sm:grid-cols-[minmax(0,1fr)_6rem_8rem_7rem_2.25rem]';
@@ -31,6 +32,7 @@ export default function LineItemsSection({
   const {
     control,
     register,
+    setValue,
     formState: { errors },
   } = useFormContext<ItemsShape>();
 
@@ -72,14 +74,32 @@ export default function LineItemsSection({
                 >
                   {t('description')}
                 </Label>
-                <Input
-                  id={`desc-${index}`}
-                  placeholder={t('descriptionPlaceholder')}
-                  aria-invalid={!!rowErrors?.description}
-                  className={fieldClass}
-                  {...register(`items.${index}.description`)}
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id={`desc-${index}`}
+                    placeholder={t('descriptionPlaceholder')}
+                    aria-invalid={!!rowErrors?.description}
+                    className={cn(fieldClass, 'min-w-0 flex-1')}
+                    {...register(`items.${index}.description`)}
+                  />
+                  <CatalogPicker
+                    index={index}
+                    onPick={(item) => {
+                      const opts = { shouldDirty: true, shouldValidate: true };
+                      setValue(`items.${index}.description`, item.name, opts);
+                      setValue(`items.${index}.unitPrice`, String(Number(item.price)), opts);
+                      setValue(`items.${index}.productId`, item.id, opts);
+                    }}
+                  />
+                </div>
                 <FieldError message={rowErrors?.description?.message} />
+                {row?.productId && (
+                  <LinkedItem
+                    productId={row.productId}
+                    quantity={row.quantity}
+                    onUnlink={() => setValue(`items.${index}.productId`, null, { shouldDirty: true })}
+                  />
+                )}
               </div>
 
               <div>

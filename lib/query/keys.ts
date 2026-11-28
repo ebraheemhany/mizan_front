@@ -120,6 +120,11 @@ export const queryKeys = {
     all: ['products'] as const,
     list: (params: object) => ['products', 'list', params] as const,
     nextCode: (type: string) => ['products', 'next-code', type] as const,
+    /** A product's stock log (refreshed with everything else under 'products'). */
+    movements: (id: string) => ['products', 'movements', id] as const,
+    detail: (id: string) => ['products', 'detail', id] as const,
+    /** The catalog picker on invoice, quote and recurring lines. */
+    search: (q: string) => ['products', 'search', q] as const,
   },
   /** Employees (paid plans): the list, the cards, one employee (with a year's attendance). */
   /** Suppliers (who the company buys from) and what is owed to them. */

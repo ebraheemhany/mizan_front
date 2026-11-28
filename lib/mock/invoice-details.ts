@@ -7,6 +7,8 @@ export type InvoiceLine = {
   description?: string;
   quantity: number;
   unitPrice: number;
+  /** The catalog item the line was picked from. */
+  productId?: string;
 };
 
 
@@ -113,7 +115,7 @@ export type CreditNote = {
   total: number;
   refund: number;
   refundAccount?: 'bank' | 'cashbox' | 'wallet';
-  lines: { description: string; quantity: number; unitPrice: number; amount: number }[];
+  lines: { description: string; quantity: number; unitPrice: number; amount: number; productId?: string }[];
 };
 
 export const ISSUER: Party = {

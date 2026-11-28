@@ -3,7 +3,8 @@
 
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Loader2, Plus, Upload } from 'lucide-react';
+import { AlertTriangle, Loader2, Plus, Upload } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 
 import ConfirmDialog from '@/component/ConfirmDialog';
@@ -25,11 +26,13 @@ import {
   useUpdateProduct,
   type ProductInput,
 } from '@/lib/products/hooks';
+import { cn } from '@/lib/utils';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { itemSchema, type ItemFormValues } from '@/lib/validations/products';
 import Pagination from '../Pagination';
 import FilterTabs from '../FilterTabs';
 import ItemSheet from './ItemSheet';
+import StockSheet from './StockSheet';
 import ProductsTable from './ProductsTable';
 import ProductsToolbar, { CATEGORIES } from './ProductsToolbar';
 import { DEFAULT_FILTERS, PAGE_SIZE, TYPE_KEYS, type Filters } from './utils';
@@ -53,6 +56,10 @@ export default function ProductsView() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<CatalogItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CatalogItem | null>(null);
+  // Products at or under their alert level (the dashboard links here with ?stock=low).
+  const searchParams = useSearchParams();
+  const [lowOnly, setLowOnly] = useState(() => searchParams.get('stock') === 'low');
+  const [stockItem, setStockItem] = useState<CatalogItem | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
   // Search waits until typing pauses, so we don't send a request per keystroke.
@@ -61,6 +68,7 @@ export default function ProductsView() {
     q: query || undefined,
     type: filters.type,
     category: filters.category,
+    stock: lowOnly ? 'low' : 'all',
     page,
     pageSize: PAGE_SIZE,
   });
@@ -84,7 +92,8 @@ export default function ProductsView() {
 
   /** Throws on failure: ItemSheet shows "code taken" on the field, or a toast. */
   async function saveItem(values: ItemFormValues) {
-    const input = formToInput(values);
+    // An edit leaves the stock alone (it moves through the stock sheet).
+    const input = formToInput(values, { withStock: !editing });
     if (editing) {
       await updateProduct.mutateAsync({ id: editing.id, input });
       toast.success(t('toasts.updated', { name: input.name }));
@@ -265,7 +274,26 @@ export default function ProductsView() {
         }
       />
 
-      <FilterTabs value={filters.type} tabs={tabs} onChange={(type) => update({ type })} />
+      <div className="flex flex-wrap items-center gap-3">
+        <FilterTabs value={filters.type} tabs={tabs} onChange={(type) => update({ type })} />
+        {(lowOnly || (data?.counts.low ?? 0) > 0) && (
+          <button
+            type="button"
+            aria-pressed={lowOnly}
+            onClick={() => {
+              setLowOnly(!lowOnly);
+              setPage(1);
+            }}
+            className={cn(
+              'rounded-btn focus-visible:ring-brand/30 inline-flex h-9 items-center gap-1.5 border px-3 text-xs font-bold transition-colors outline-none focus-visible:ring-2',
+              lowOnly ? 'border-amber-400 bg-amber-100 text-amber-900' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100',
+            )}
+          >
+            <AlertTriangle className="size-3.5" />
+            {t('lowFilter', { count: data?.counts.low ?? 0 })}
+          </button>
+        )}
+      </div>
 
       <div className="rounded-card border-line bg-surface overflow-hidden border shadow-sm">
         <ProductsToolbar filters={filters} onChange={update} />
@@ -290,13 +318,32 @@ export default function ProductsView() {
               rows={rows}
               onEdit={canEdit ? openSheet : undefined}
               onDelete={canDelete ? setDeleteTarget : undefined}
+              onStock={setStockItem}
             />
             <Pagination page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPageChange={setPage} />
           </div>
         )}
       </div>
 
-      {canEdit && <ItemSheet open={sheetOpen} item={editing} onOpenChange={setSheetOpen} onSubmit={saveItem} />}
+      {canEdit && (
+        <ItemSheet
+          open={sheetOpen}
+          item={editing}
+          onOpenChange={setSheetOpen}
+          onSubmit={saveItem}
+          onOpenStock={(item) => {
+            setSheetOpen(false);
+            setStockItem(item);
+          }}
+        />
+      )}
+
+      <StockSheet
+        // The row as the list has it now (its stock follows the changes made in the sheet).
+        item={stockItem ? (rows.find((r) => r.id === stockItem.id) ?? stockItem) : null}
+        onOpenChange={(open) => !open && setStockItem(null)}
+        canAdjust={canEdit}
+      />
 
       <ConfirmDialog
         open={deleteTarget !== null}

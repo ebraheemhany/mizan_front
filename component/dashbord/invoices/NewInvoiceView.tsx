@@ -50,6 +50,7 @@ import {
   TERMS,
   type InvoiceFormValues,
 } from '@/lib/validations/invoice';
+import { CatalogPicker, LinkedItem } from './CatalogPicker';
 import CustomerCombobox from './CustomerCombobox';
 
 const outlineBtn =
@@ -58,7 +59,7 @@ const fieldClass =
   'rounded-btn border-line-strong bg-surface focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/15 h-11';
 
 type CustomerOption = { id: string; name: string; city: string };
-const EMPTY_ITEM = { description: '', quantity: '1', unitPrice: '' };
+const EMPTY_ITEM = { description: '', quantity: '1', unitPrice: '', productId: null };
 
 function Section({
   title,
@@ -296,6 +297,7 @@ function InvoiceForm({
               description: line.title,
               quantity: String(line.quantity),
               unitPrice: String(line.unitPrice),
+              productId: line.productId ?? null,
             }))
           : [EMPTY_ITEM],
         notes: sourceQuote.note.trim() || t('fromQuote.note', { number: sourceQuote.displayNumber }),
@@ -328,6 +330,7 @@ function InvoiceForm({
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<InvoiceFormValues>({
     resolver: zodResolver(schema),
@@ -388,6 +391,7 @@ function InvoiceForm({
             description: item.description.trim(),
             quantity: String(parseNumber(item.quantity)),
             unitPrice: String(parseNumber(item.unitPrice)),
+            ...(item.productId ? { productId: item.productId } : {}),
           })),
           notes: values.notes,
           send: mode === 'send',
@@ -647,14 +651,32 @@ function InvoiceForm({
                       >
                         {t('items.description')}
                       </Label>
-                      <Input
-                        id={`desc-${index}`}
-                        placeholder={t('items.descriptionPlaceholder')}
-                        aria-invalid={!!rowErrors?.description}
-                        className={fieldClass}
-                        {...register(`items.${index}.description`)}
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          id={`desc-${index}`}
+                          placeholder={t('items.descriptionPlaceholder')}
+                          aria-invalid={!!rowErrors?.description}
+                          className={cn(fieldClass, 'min-w-0 flex-1')}
+                          {...register(`items.${index}.description`)}
+                        />
+                        <CatalogPicker
+                          index={index}
+                          onPick={(item) => {
+                            const opts = { shouldDirty: true, shouldValidate: true };
+                            setValue(`items.${index}.description`, item.name, opts);
+                            setValue(`items.${index}.unitPrice`, String(Number(item.price)), opts);
+                            setValue(`items.${index}.productId`, item.id, opts);
+                          }}
+                        />
+                      </div>
                       <FieldError message={rowErrors?.description?.message} />
+                      {row?.productId && (
+                        <LinkedItem
+                          productId={row.productId}
+                          quantity={row.quantity}
+                          onUnlink={() => setValue(`items.${index}.productId`, null, { shouldDirty: true })}
+                        />
+                      )}
                     </div>
 
                     <div>

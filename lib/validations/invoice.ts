@@ -35,6 +35,8 @@ export const createInvoiceSchema = (m: InvoiceFormMessages) =>
             const n = parseNumber(v);
             return v !== '' && Number.isFinite(n) && n >= 0;
           }, m.priceInvalid),
+          /** The catalog item picked for the line (a product's stock goes out when issued). */
+          productId: z.string().nullable().optional(),
         }),
       )
       .min(1),

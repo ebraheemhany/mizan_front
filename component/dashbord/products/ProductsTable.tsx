@@ -2,7 +2,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Boxes, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -28,8 +28,11 @@ export default function ProductsTable({
   rows,
   onEdit,
   onDelete,
+  onStock,
 }: {
   rows: CatalogItem[];
+  /** Opens a product's stock (its log, and adjusting it for those who may). */
+  onStock: (item: CatalogItem) => void;
   /** Omitted when the user's role can't edit products: the menu item is hidden. */
   onEdit?: (item: CatalogItem) => void;
   /** Omitted when the user's role can't delete: the menu item is hidden. */
@@ -42,7 +45,8 @@ export default function ProductsTable({
   const num = (v: number) => format.number(v, { numberingSystem: 'latn' });
 
   return (
-    <div className="overflow-x-auto">
+    // relative: keeps the header's sr-only label (absolute) inside the scroll box on phones.
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[800px] border-collapse">
         <thead className="bg-neutral-soft/70">
           <tr>
@@ -84,9 +88,12 @@ export default function ProductsTable({
                 </td>
                 <td className={td}>
                   {level ? (
-                    <span
+                    <button
+                      type="button"
+                      onClick={() => onStock(item)}
+                      aria-label={t('stockSheet.open', { name: item.name })}
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold',
+                        'focus-visible:ring-brand/30 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-[filter] outline-none hover:brightness-95 focus-visible:ring-2',
                         STOCK[level].box,
                       )}
                     >
@@ -96,8 +103,10 @@ export default function ProductsTable({
                           STOCK[level].dot,
                         )}
                       />
-                      {t(`stock.${level}`, { count: num(item.stock ?? 0) })}
-                    </span>
+                      {t(level === 'out' && (item.stock ?? 0) < 0 ? 'stock.below' : `stock.${level}`, {
+                        count: num(item.stock ?? 0),
+                      })}
+                    </button>
                   ) : (
                     <span className="text-muted">—</span>
                   )}
@@ -109,7 +118,7 @@ export default function ProductsTable({
                   })}
                 </td>
                 <td className={td}>
-                  {(onEdit || onDelete) && (
+                  {(onEdit || onDelete || item.type === 'product') && (
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                       aria-label={t('table.actions')}
@@ -121,6 +130,15 @@ export default function ProductsTable({
                       align="end"
                       className="border-line bg-surface text-ink min-w-40 rounded-xl shadow-lg"
                     >
+                      {item.type === 'product' && (
+                        <DropdownMenuItem
+                          onClick={() => onStock(item)}
+                          className="rounded-lg px-3 py-2.5 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
+                        >
+                          <Boxes className="text-muted size-4" />
+                          {t('actions.stock')}
+                        </DropdownMenuItem>
+                      )}
                       {onEdit && (
                       <DropdownMenuItem
                         onClick={() => onEdit(item)}

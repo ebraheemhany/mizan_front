@@ -271,6 +271,8 @@ export type DashboardData = {
     days: number;
   }[];
   invoicesThisMonth: number;
+  /** Products at or under their alert level: how many, and the emptiest few. */
+  lowStock?: { count: number; items: { id: string; name: string; code: string; stock: number; lowStockAt: number }[] };
 };
 
 export function useDashboard() {

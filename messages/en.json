@@ -1,4 +1,14 @@
 {
+    "Catalog": {
+      "pick": "Pick a catalog item for line {index}",
+      "pickTitle": "From the catalog",
+      "search": "Search by name or code",
+      "loading": "Searching...",
+      "empty": "No items match.",
+      "onHand": "{count} on hand",
+      "short": "Only {count} on hand",
+      "unlink": "Unlink"
+    },
     "Suppliers": {
       "title": "Suppliers",
       "description": "Who you buy from: what you bought from each, and what you still owe them.",
@@ -1254,6 +1264,7 @@
     },
     "lines": "Quantities returned",
     "columns": {
+      "alreadyReturned": "{count} returned",
       "item": "Item",
       "sold": "Sold",
       "price": "Unit price",
@@ -1729,6 +1740,13 @@
   }
 },
 "Dashboard": {
+  "lowStock": {
+    "title": "Running low",
+    "all": "All ({count})",
+    "alertAt": "Alert at {count}",
+    "left": "{count} left",
+    "out": "Out ({count})"
+  },
   "greeting": "Welcome, {name}",
   "subtitle": "{date} · This month's summary",
   "addCustomer": "Add customer",
@@ -2770,9 +2788,64 @@
   }
 },
 "Products": {
+  "stockSheet": {
+    "open": "{name} stock",
+    "description": "On hand and every movement",
+    "close": "Close",
+    "onHand": "On hand",
+    "alertAt": "Alert at {count}",
+    "adjustTitle": "Record a movement",
+    "kinds": {
+      "received": "Goods received",
+      "counted": "Stock count",
+      "damaged": "Damaged or lost"
+    },
+    "quantity": {
+      "received": "Quantity received",
+      "counted": "Counted on hand",
+      "damaged": "Quantity"
+    },
+    "date": "Date",
+    "note": "Note",
+    "notePlaceholder": {
+      "received": "e.g. From the supplier, bill 512",
+      "counted": "e.g. Month-end count",
+      "damaged": "e.g. Broken in transit"
+    },
+    "after": "Stock will be {count}",
+    "errors": {
+      "quantity": "Enter a valid quantity."
+    },
+    "done": {
+      "received": "Goods received for {name}",
+      "counted": "Count recorded for {name}",
+      "damaged": "Damage recorded for {name}"
+    },
+    "submit": {
+      "received": "Record receipt",
+      "counted": "Record count",
+      "damaged": "Record damage"
+    },
+    "logTitle": "Stock movements",
+    "empty": "No movements yet.",
+    "movements": {
+      "opening": "Opening stock",
+      "sale": "Sale",
+      "saleCancelled": "Invoice cancelled",
+      "returned": "Return",
+      "returnRemoved": "Return deleted",
+      "received": "Goods received",
+      "counted": "Stock count",
+      "damaged": "Damaged or lost"
+    },
+    "balance": "Balance {count}",
+    "older": "Show older"
+  },
+  "lowFilter": "Running low ({count})",
   "title": "Products & services",
   "summary": "{count, plural, =0 {No items} one {1 item} other {{text} items}} · Used in invoices and quotes",
   "actions": {
+    "stock": "Stock",
     "new": "New item",
     "import": "Import CSV",
     "edit": "Edit",
@@ -2821,17 +2894,20 @@
   "actions": "Actions"
 },
 "stock": {
+  "below": "Below zero: {count}",
   "ok": "{count} in stock",
   "low": "Low stock ({count})",
   "out": "Out of stock"
 },
 "empty": "No items match these filters.",
 "form": {
+  "stockEdit": "Adjust stock",
   "close": "Close",
   "newTitle": "New item",
   "editTitle": "Edit item",
   "description": "Items appear in invoices and quotes.",
   "fields": {
+    "openingStock": "Opening stock",
     "name": "Item name",
     "type": "Type",
     "category": "Category",
@@ -3379,6 +3455,7 @@
     "expense": "Expense"
   },
   "events": {
+    "stockAdjusted": "Stock adjusted ({stockKind}): {fromQty} to {toQty}",
     "creditNoteIssued": "Credit note {number} for {amount} to {customer}",
     "creditNoteDeleted": "Deleted credit note {number} for {amount}",
     "supplierAdded": "Supplier added",
@@ -3886,6 +3963,9 @@
   }
 },
   "ApiErrors": {
+    "STOCK_DATE_IN_FUTURE": "The date is in the future.",
+    "NOT_STOCKED": "Services have no stock.",
+    "RETURN_EXCEEDS_SOLD": "More is returned than the invoice sold (after earlier returns).",
     "INVOICE_NOT_CREDITABLE": "A credit note goes on an issued invoice only, not a draft or a cancelled one.",
     "CREDIT_EXCEEDS_INVOICE": "The credit note is more than what is left of the invoice.",
     "CREDIT_NOTE_BEFORE_INVOICE": "The credit note is dated before the invoice.",

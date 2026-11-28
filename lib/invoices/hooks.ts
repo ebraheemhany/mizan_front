@@ -83,7 +83,7 @@ type ApiCreditNote = {
   total: string;
   refund: string;
   refundAccount: 'bank' | 'cashbox' | 'wallet' | null;
-  lines: { description: string; quantity: string; unitPrice: string; amount: string }[];
+  lines: { description: string; quantity: string; unitPrice: string; amount: string; productId?: string | null }[];
 };
 
 /** A new credit note: lines taken back (before VAT), and where a refund comes from if one is due. */
@@ -91,7 +91,7 @@ export type NewCreditNote = {
   date: string;
   reason: CreditNoteReason;
   note?: string;
-  lines: { description: string; quantity: string; unitPrice: string }[];
+  lines: { description: string; quantity: string; unitPrice: string; productId?: string }[];
   refundAccount?: 'bank' | 'cashbox' | 'wallet';
 };
 
@@ -175,7 +175,8 @@ export type NewInvoiceInput = {
   customerId: string;
   issueDate: string;
   terms: number;
-  items: { description: string; quantity: string; unitPrice: string }[];
+  /** productId: the catalog item picked for the line (a product leaves stock when issued). */
+  items: { description: string; quantity: string; unitPrice: string; productId?: string }[];
   notes: string;
   /** true = issue now; false = save as a draft. */
   send: boolean;
@@ -219,7 +220,13 @@ export function toUiDetail(d: ApiInvoiceDetail): InvoiceDetail {
     ...toUiInvoice(d),
     issuer: party(d.issuer),
     client: party(d.client),
-    lines: d.lines.map((l) => ({ id: l.id, title: l.title, quantity: Number(l.quantity), unitPrice: Number(l.unitPrice) })),
+    lines: d.lines.map((l) => ({
+      id: l.id,
+      title: l.title,
+      quantity: Number(l.quantity),
+      unitPrice: Number(l.unitPrice),
+      ...(l.productId ? { productId: l.productId } : {}),
+    })),
     subtotal: Number(d.subtotal),
     vatRate: Number(d.vatRate),
     vat: Number(d.vat),
@@ -251,7 +258,13 @@ export function toUiDetail(d: ApiInvoiceDetail): InvoiceDetail {
       total: Number(c.total),
       refund: Number(c.refund),
       refundAccount: c.refundAccount ?? undefined,
-      lines: c.lines.map((l) => ({ description: l.description, quantity: Number(l.quantity), unitPrice: Number(l.unitPrice), amount: Number(l.amount) })),
+      lines: c.lines.map((l) => ({
+        description: l.description,
+        quantity: Number(l.quantity),
+        unitPrice: Number(l.unitPrice),
+        amount: Number(l.amount),
+        ...(l.productId ? { productId: l.productId } : {}),
+      })),
     })),
     claims: (d.claims ?? []).map((c) => ({
       id: c.id,
@@ -357,6 +370,8 @@ function useAfterInvoiceChange() {
     // Every report is built from invoices (revenue, aging, VAT, statements).
     void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
+    // Issuing, cancelling and returns move products' stock.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     // An invoice made from a quote marks that quote as converted.
     void queryClient.invalidateQueries({ queryKey: queryKeys.quotes.all });
     // A recurring template shows its last invoice.

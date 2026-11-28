@@ -1,4 +1,14 @@
 {
+   "Catalog": {
+     "pick": "اختار صنف من الكتالوج للبند {index}",
+     "pickTitle": "من الكتالوج",
+     "search": "دوّر بالاسم أو الكود",
+     "loading": "بيدوّر...",
+     "empty": "مفيش أصناف بالاسم ده.",
+     "onHand": "متاح {count}",
+     "short": "متاح {count} بس",
+     "unlink": "فك الربط"
+   },
    "Suppliers": {
      "title": "الموردين",
      "description": "اللي بتشتري منهم: إجمالي المشتريات من كل واحد، والمستحق عليك ليه.",
@@ -1254,6 +1264,7 @@
     },
     "lines": "الكميات المرتجعة",
     "columns": {
+      "alreadyReturned": "رجع منه {count}",
       "item": "الصنف",
       "sold": "المُباع",
       "price": "سعر الوحدة",
@@ -1729,6 +1740,13 @@
   }
 },
 "Dashboard": {
+  "lowStock": {
+    "title": "منتجات قربت تخلص",
+    "all": "الكل ({count})",
+    "alertAt": "التنبيه عند {count}",
+    "left": "فاضل {count}",
+    "out": "نفد ({count})"
+  },
   "greeting": "مرحباً، {name}",
   "subtitle": "{date} · ملخص هذا الشهر",
   "addCustomer": "إضافة عميل",
@@ -2773,9 +2791,64 @@
   }
 },
 "Products": {
+  "stockSheet": {
+    "open": "مخزون {name}",
+    "description": "الرصيد وكل حركة عليه",
+    "close": "إغلاق",
+    "onHand": "الرصيد الحالي",
+    "alertAt": "حد التنبيه: {count}",
+    "adjustTitle": "تسجيل حركة",
+    "kinds": {
+      "received": "استلام بضاعة",
+      "counted": "جرد",
+      "damaged": "تالف أو مفقود"
+    },
+    "quantity": {
+      "received": "الكمية المستلمة",
+      "counted": "العدد الفعلي",
+      "damaged": "الكمية"
+    },
+    "date": "التاريخ",
+    "note": "ملاحظة",
+    "notePlaceholder": {
+      "received": "مثلاً: من المورد، فاتورة 512",
+      "counted": "مثلاً: جرد آخر الشهر",
+      "damaged": "مثلاً: اتكسر في النقل"
+    },
+    "after": "الرصيد هيبقى {count}",
+    "errors": {
+      "quantity": "اكتب كمية صحيحة."
+    },
+    "done": {
+      "received": "اتسجل استلام {name}",
+      "counted": "اتسجل جرد {name}",
+      "damaged": "اتسجل التالف من {name}"
+    },
+    "submit": {
+      "received": "سجّل الاستلام",
+      "counted": "سجّل الجرد",
+      "damaged": "سجّل التالف"
+    },
+    "logTitle": "حركة المخزون",
+    "empty": "مفيش حركة لسه.",
+    "movements": {
+      "opening": "رصيد افتتاحي",
+      "sale": "بيع",
+      "saleCancelled": "إلغاء فاتورة",
+      "returned": "مرتجع",
+      "returnRemoved": "مسح مرتجع",
+      "received": "استلام بضاعة",
+      "counted": "جرد",
+      "damaged": "تالف أو مفقود"
+    },
+    "balance": "الرصيد {count}",
+    "older": "عرض الأقدم"
+  },
+  "lowFilter": "قرب يخلص ({count})",
   "title": "المنتجات والخدمات",
   "summary": "{count, plural, =0 {لا توجد أصناف} one {صنف واحد} two {صنفان} few {{text} أصناف} other {{text} صنفاً}} · استُخدم في الفواتير وعروض الأسعار",
   "actions": {
+    "stock": "المخزون",
     "new": "صنف جديد",
     "import": "استيراد CSV",
     "edit": "تعديل",
@@ -2824,17 +2897,20 @@
   "actions": "إجراءات"
 },
 "stock": {
+  "below": "بالسالب: {count}",
   "ok": "{count} متوفر",
   "low": "{count} قاربت النفاد",
   "out": "نفد"
 },
 "empty": "مفيش أصناف بالفلاتر دي.",
 "form": {
+  "stockEdit": "تعديل الرصيد",
   "close": "إغلاق",
   "newTitle": "صنف جديد",
   "editTitle": "تعديل الصنف",
   "description": "الأصناف دي بتظهر في الفواتير وعروض الأسعار.",
   "fields": {
+    "openingStock": "الرصيد الافتتاحي",
     "name": "اسم الصنف",
     "type": "النوع",
     "category": "التصنيف",
@@ -3382,6 +3458,7 @@
     "expense": "مصروف"
   },
   "events": {
+    "stockAdjusted": "تعديل المخزون ({stockKind}): من {fromQty} لـ {toQty}",
     "creditNoteIssued": "إشعار دائن {number} بقيمة {amount} للعميل {customer}",
     "creditNoteDeleted": "مسح الإشعار الدائن {number} بقيمة {amount}",
     "supplierAdded": "إضافة مورد",
@@ -3889,6 +3966,9 @@
   }
 },
   "ApiErrors": {
+    "STOCK_DATE_IN_FUTURE": "التاريخ لسه مجاش.",
+    "NOT_STOCKED": "الخدمات ملهاش مخزون.",
+    "RETURN_EXCEEDS_SOLD": "الكمية المرتجعة أكبر من اللي اتباع في الفاتورة (بعد المرتجعات اللي قبلها).",
     "INVOICE_NOT_CREDITABLE": "الإشعار الدائن بيتعمل على فاتورة مُصدرة بس، مش مسودة ولا ملغية.",
     "CREDIT_EXCEEDS_INVOICE": "الإشعار أكبر من اللي فاضل في الفاتورة.",
     "CREDIT_NOTE_BEFORE_INVOICE": "تاريخ الإشعار قبل تاريخ الفاتورة.",

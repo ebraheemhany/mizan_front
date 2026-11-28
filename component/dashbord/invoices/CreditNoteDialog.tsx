@@ -41,6 +41,25 @@ const ACCOUNTS: RefundAccount[] = ['cashbox', 'bank', 'wallet'];
 const field = 'rounded-btn border-line-strong bg-surface h-10 text-sm';
 const label = 'text-ink mb-2 block text-sm font-bold';
 
+/**
+ * Per invoice line, how much can still be returned: a catalog product's earlier returns (on
+ * any line of it) come off its lines in order; a free-text line can come back in full.
+ */
+function returnableOf(invoice: InvoiceDetail) {
+  const returned = new Map<string, number>();
+  for (const note of invoice.creditNotes) {
+    if (note.reason !== 'return') continue;
+    for (const l of note.lines) if (l.productId) returned.set(l.productId, (returned.get(l.productId) ?? 0) + l.quantity);
+  }
+  return invoice.lines.map((line) => {
+    if (!line.productId) return line.quantity;
+    const back = returned.get(line.productId) ?? 0;
+    const taken = Math.min(back, line.quantity);
+    returned.set(line.productId, back - taken);
+    return Math.round((line.quantity - taken) * 1000) / 1000;
+  });
+}
+
 /** "1,250" → 1250; anything else → 0. */
 const num = (v: string) => {
   const n = Number(v.replace(/,/g, '').trim());
@@ -79,11 +98,24 @@ function CreditNoteForm({ invoice, onClose }: { invoice: InvoiceDetail; onClose:
   const [error, setError] = useState<string | null>(null);
 
   const returning = reason === 'return';
+  // What can still come back of each line: for a catalog product, what the invoice sold of it
+  // less what earlier returns took back (spread over its lines in order).
+  const returnable = returnableOf(invoice);
   const lines = returning
     ? invoice.lines
-        .map((line, i) => ({ description: line.title, quantity: Math.min(num(quantities[i] ?? ''), line.quantity), unitPrice: line.unitPrice }))
+        .map((line, i) => ({
+          description: line.title,
+          quantity: Math.min(num(quantities[i] ?? ''), returnable[i] ?? line.quantity),
+          unitPrice: line.unitPrice,
+          productId: line.productId,
+        }))
         .filter((l) => l.quantity > 0)
-        .map((l) => ({ description: l.description, quantity: String(l.quantity), unitPrice: l.unitPrice.toFixed(2) }))
+        .map((l) => ({
+          description: l.description,
+          quantity: String(l.quantity),
+          unitPrice: l.unitPrice.toFixed(2),
+          ...(l.productId ? { productId: l.productId } : {}),
+        }))
     : num(amount) > 0
       ? [{ description: note.trim() || t(`reasons.${reason}`), quantity: '1', unitPrice: num(amount).toFixed(2) }]
       : [];
@@ -93,7 +125,7 @@ function CreditNoteForm({ invoice, onClose }: { invoice: InvoiceDetail; onClose:
   const refund = Math.max(0, Math.round((totals.total - invoice.remaining) * 100) / 100);
   const tooMuch = totals.total > creditable;
   // More back than was sold on a line.
-  const overSold = returning && invoice.lines.some((line, i) => num(quantities[i] ?? '') > line.quantity);
+  const overSold = returning && invoice.lines.some((line, i) => num(quantities[i] ?? '') > (returnable[i] ?? line.quantity));
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -169,7 +201,14 @@ function CreditNoteForm({ invoice, onClose }: { invoice: InvoiceDetail; onClose:
                     {invoice.lines.map((line, i) => (
                       <tr key={line.id}>
                         <td className="text-ink px-3 py-2 font-semibold break-words">{line.title}</td>
-                        <td className="text-ink-2 px-3 py-2 text-end tabular-nums">{line.quantity}</td>
+                        <td className="text-ink-2 px-3 py-2 text-end tabular-nums">
+                          {line.quantity}
+                          {(returnable[i] ?? line.quantity) < line.quantity && (
+                            <span className="text-muted block text-[10px] font-semibold">
+                              {t('columns.alreadyReturned', { count: line.quantity - (returnable[i] ?? line.quantity) })}
+                            </span>
+                          )}
+                        </td>
                         <td className="text-ink-2 hidden px-3 py-2 text-end tabular-nums whitespace-nowrap sm:table-cell">
                           {money(line.unitPrice)}
                         </td>
@@ -185,7 +224,7 @@ function CreditNoteForm({ invoice, onClose }: { invoice: InvoiceDetail; onClose:
                               setQuantities(next);
                               setError(null);
                             }}
-                            aria-invalid={num(quantities[i] ?? '') > line.quantity || undefined}
+                            aria-invalid={num(quantities[i] ?? '') > (returnable[i] ?? line.quantity) || undefined}
                             className={cn(field, 'w-20 tabular-nums sm:w-24')}
                           />
                         </td>

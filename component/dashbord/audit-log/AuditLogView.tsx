@@ -77,6 +77,7 @@ function useAuditText() {
   const tReasons = useTranslations('Deals.lost.reasons');
   const tPlans = useTranslations('Settings.subscription.plans');
   const tAttendance = useTranslations('Employees.attendance.kinds');
+  const tStockKinds = useTranslations('Products.stockSheet.kinds');
 
   // A value from the log, through the app's words for it when there are some.
   type Words = { has: (key: string) => boolean; (key: string): string };
@@ -103,6 +104,10 @@ function useAuditText() {
       amount: v['amount'] != null ? money(Number(v['amount'])) : '',
       price: v['price'] != null ? money(Number(v['price'])) : '',
       customer: String(v['customer'] ?? ''),
+      // A stock adjustment: received / counted / damaged, and the stock before and after.
+      stockKind: word(tStockKinds, v['kind']),
+      fromQty: v['from'] != null && v['from'] !== '' && !Number.isNaN(Number(v['from'])) ? String(Number(v['from'])) : '',
+      toQty: v['to'] != null && v['to'] !== '' && !Number.isNaN(Number(v['to'])) ? String(Number(v['to'])) : '',
       // A credit note's number (CN-0001).
       number: String(v['number'] ?? ''),
       payment: String(v['payment'] ?? ''),

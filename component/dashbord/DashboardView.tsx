@@ -15,6 +15,7 @@ import { formToInput, useCreateCustomer, useTeamDirectory } from '@/lib/customer
 import type { CustomerFormValues } from '@/lib/validations/customer';
 import { cn } from '@/lib/utils';
 import AttentionList from './AttentionList';
+import LowStockCard from './LowStockCard';
 import DashboardStats from './DashboardStats';
 import RecentInvoices from './RecentInvoices';
 import RevenueChart from './RevenueChart';
@@ -115,7 +116,10 @@ export default function DashboardView() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <RevenueChart />
-        <AttentionList />
+        <div className="min-w-0 space-y-5">
+          <AttentionList />
+          <LowStockCard />
+        </div>
       </div>
 
       <RecentInvoices />

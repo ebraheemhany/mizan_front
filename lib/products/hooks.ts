@@ -3,7 +3,7 @@
 // plus conversion between the API shape and the shape the products UI uses.
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import type { CatalogItem, ItemCategory, ItemType } from '@/lib/mock/products';
 import { queryKeys } from '@/lib/query/keys';
@@ -29,6 +29,8 @@ export type ProductListParams = {
   q?: string;
   type: 'all' | ItemType;
   category: 'all' | ItemCategory;
+  /** low: products at or under their alert level (out of stock included). */
+  stock?: 'all' | 'low';
   page: number;
   pageSize: number;
 };
@@ -38,7 +40,7 @@ type ProductListResponse = {
   total: number;
   page: number;
   pageSize: number;
-  counts: Record<'all' | ItemType, number>;
+  counts: Record<'all' | ItemType | 'low', number>;
 };
 
 /** What the backend accepts. Money stays a string so nothing is rounded on the way. */
@@ -70,8 +72,12 @@ export function toUiItem(p: ApiProduct): CatalogItem {
   };
 }
 
-/** The add/edit form -> the API body (stock only for products). */
-export function formToInput(values: ItemFormValues): ProductInput {
+/**
+ * The add/edit form -> the API body (stock only for products). The stock is sent when a
+ * product is added (its opening quantity); after that it moves only through the stock sheet,
+ * so an edit made on a stale screen can't overwrite sales made meanwhile.
+ */
+export function formToInput(values: ItemFormValues, { withStock = true }: { withStock?: boolean } = {}): ProductInput {
   const input: ProductInput = {
     name: values.name.trim(),
     type: values.type,
@@ -81,7 +87,7 @@ export function formToInput(values: ItemFormValues): ProductInput {
     category: values.category,
   };
   if (values.type === 'product') {
-    input.stock = values.stock.trim() || '0';
+    if (withStock) input.stock = values.stock.trim() || '0';
     input.lowStockAt = values.lowStockAt.trim() || '0';
   }
   return input;
@@ -151,6 +157,93 @@ export function useDeleteProduct() {
   return useMutation({
     mutationFn: (id: string) => api(`/api/products/${id}`, { method: 'DELETE' }),
     onSettled: invalidate,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Stock: the log, and goods received / a count / damage
+// ---------------------------------------------------------------------------
+
+export type StockMovementKind =
+  | 'opening'
+  | 'sale'
+  | 'saleCancelled'
+  | 'returned'
+  | 'returnRemoved'
+  | 'received'
+  | 'counted'
+  | 'damaged';
+
+export type StockMovement = {
+  id: string;
+  kind: StockMovementKind;
+  date: string;
+  /** Signed, 3 decimals as a string: "-4.000". */
+  quantity: string;
+  balance: string;
+  note: string | null;
+  at: string;
+  by: string | null;
+  invoice: { number: number; displayNumber: string; customer: string } | null;
+  creditNote: string | null;
+};
+
+type MovementsPage = { items: StockMovement[]; total: number; page: number; pageSize: number };
+const MOVEMENTS_PAGE = 15;
+
+/** A product's stock log, newest first, a page at a time ("show older"). */
+export function useStockMovements(id: string | null) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.products.movements(id ?? ''),
+    queryFn: ({ pageParam }) =>
+      api<MovementsPage>(`/api/products/${id}/movements?page=${pageParam}&pageSize=${MOVEMENTS_PAGE}`),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    enabled: id !== null,
+  });
+}
+
+export type StockAdjustment = {
+  /** received: + quantity; damaged: - quantity; counted: quantity is what's on hand. */
+  kind: 'received' | 'counted' | 'damaged';
+  quantity: string;
+  date?: string;
+  note?: string;
+};
+
+export function useAdjustStock() {
+  const invalidate = useInvalidateProducts();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: StockAdjustment }) =>
+      api<{ product: ApiProduct }>(`/api/products/${id}/stock`, { method: 'POST', body }),
+    onSuccess: () => {
+      void invalidate();
+      // The dashboard's "running low" card.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+    },
+  });
+}
+
+/** One item (a line's linked product: its code and what's on hand). */
+export function useProduct(id: string | null | undefined) {
+  return useQuery({
+    queryKey: queryKeys.products.detail(id ?? ''),
+    queryFn: async () => (await api<{ product: ApiProduct }>(`/api/products/${id}`)).product,
+    enabled: Boolean(id),
+    staleTime: 30_000,
+  });
+}
+
+/** The catalog picker: items matching what's typed (name or code), a few at a time. */
+export function useCatalogSearch(q: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.products.search(q),
+    queryFn: async () =>
+      (await api<ProductListResponse>(`/api/products?pageSize=8${q ? `&q=${encodeURIComponent(q)}` : ''}`)).items,
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
   });
 }
 
