@@ -146,6 +146,9 @@ export default function AssistantPanel({ open, onClose, status }: Props) {
             setActivity((LOOKUP_TOPICS as readonly string[]).includes(topic) ? t(`lookup.${topic}`) : t('lookup.other'));
             break;
           }
+          case 'wait':
+            setActivity(t('waiting', { seconds: event.seconds }));
+            break;
           case 'confirm':
             flushLive();
             setItems((prev) => [...prev, ...event.actions.map((a) => ({ ...a, kind: 'action' as const, status: 'pending' as const }))]);

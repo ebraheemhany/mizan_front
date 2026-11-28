@@ -45,6 +45,8 @@ export type AssistantEvent =
   | { type: 'text'; delta: string }
   | { type: 'retry' }
   | { type: 'lookup'; path: string }
+  /** The free model's per-minute quota is used up: the answer goes on in this many seconds. */
+  | { type: 'wait'; seconds: number }
   | { type: 'confirm'; actions: ActionCard[] }
   | { type: 'action'; id: string; title: string; outcome: Exclude<ActionStatus, 'pending'>; message?: string }
   | { type: 'error'; code: string; message: string }

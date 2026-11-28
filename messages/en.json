@@ -4865,6 +4865,7 @@
     "limitReached": "Your plan's assistant messages for this month are used up",
     "send": "Send",
     "thinking": "Thinking…",
+    "waiting": "The free per-minute limit is reached; continuing in {seconds}s…",
     "confirm": "Confirm",
     "confirmAll": "Confirm all ({count})",
     "cancel": "Cancel",
