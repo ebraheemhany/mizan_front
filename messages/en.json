@@ -1932,6 +1932,10 @@
     "empty": "Not enough deals to build the funnel.",
     "note": "Estimated from each deal's current stage."
   },
+  "deleteZone": {
+    "zone": "Drop here to delete the deal",
+    "label": "Delete deal"
+  },
   "lost": {
     "action": "Mark as lost",
     "reopen": "Reopen",
