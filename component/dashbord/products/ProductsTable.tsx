@@ -47,7 +47,7 @@ export default function ProductsTable({
   return (
     // relative: keeps the header's sr-only label (absolute) inside the scroll box on phones.
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[800px] border-collapse">
+      <table className="w-full min-w-[880px] border-collapse">
         <thead className="bg-neutral-soft/70">
           <tr>
             <th className={th}>{t('table.name')}</th>
@@ -55,6 +55,7 @@ export default function ProductsTable({
             <th className={th}>{t('table.code')}</th>
             <th className={th}>{t('table.price')}</th>
             <th className={th}>{t('table.tax')}</th>
+            <th className={th}>{t('table.cost')}</th>
             <th className={th}>{t('table.stock')}</th>
             <th className={th}>{t('table.usage')}</th>
             <th className={th}>
@@ -85,6 +86,22 @@ export default function ProductsTable({
                     maximumFractionDigits: 0,
                     numberingSystem: 'latn',
                   })}
+                </td>
+                <td className={cn(td, 'tabular-nums')}>
+                  {item.cost !== undefined ? (
+                    <>
+                      <span className="text-ink font-semibold">{money(item.cost)}</span>
+                      {item.price > 0 && (
+                        <span className={cn('block text-[10px] font-bold', item.price >= item.cost ? 'text-brand-deep' : 'text-danger')}>
+                          {t('table.margin', {
+                            pct: format.number((item.price - item.cost) / item.price, { style: 'percent', maximumFractionDigits: 0, numberingSystem: 'latn' }),
+                          })}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
                 </td>
                 <td className={td}>
                   {level ? (

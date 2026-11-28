@@ -37,6 +37,10 @@ function sourceHref(e: JournalEntry) {
     return `/invoices/${e.invoice.number}`;
   }
   if (e.source === 'expense' || e.source === 'expensePayment') return '/expenses';
+  // Stock at cost: the invoice it was sold on, else the products.
+  if (e.source === 'stockSold' || e.source === 'stockLoss' || e.source === 'stockValue') {
+    return e.invoice ? `/invoices/${e.invoice.number}` : '/products';
+  }
   if ((e.source === 'payroll' || e.source === 'payrollPayment') && e.month) return `/payroll/${e.month}`;
   if (e.source === 'advance' && e.employee) return `/employees/${e.employee.id}`;
   return null;

@@ -22,6 +22,8 @@ export type CatalogItem = {
   category: ItemCategory
   stock?: number // للمنتجات بس
   lowStockAt?: number // حد التنبيه للمنتجات بس
+  /** What one unit costs us (the average of what's on hand); undefined: not known. */
+  cost?: number
   // E-invoicing (ETA): its GS1 / EGS code and unit
   etaCodeType?: 'GS1' | 'EGS'
   etaCode?: string

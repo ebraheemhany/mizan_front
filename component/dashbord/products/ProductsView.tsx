@@ -148,6 +148,7 @@ export default function ProductsView() {
         taxRate: [t('form.fields.tax'), 'tax', 'tax rate', 'taxrate', 'الضريبة'],
         category: [t('form.fields.category'), 'category', 'التصنيف'],
         stock: [t('form.fields.stock'), 'stock', 'quantity', 'المخزون', 'الكمية'],
+        cost: [t('form.fields.cost'), 'cost', 'unit cost', 'التكلفة', 'تكلفة الوحدة'],
         lowStockAt: [t('form.fields.lowStockAt'), 'low stock at', 'lowstockat', 'reorder level', 'حد التنبيه'],
       } satisfies Record<string, string[]>;
 
@@ -202,6 +203,7 @@ export default function ProductsView() {
           category: categoryValues[normalize(read(record, 'category'))] ?? 'software',
           stock: type === 'product' ? read(record, 'stock') || '0' : '',
           lowStockAt: type === 'product' ? read(record, 'lowStockAt') || '0' : '',
+          cost: read(record, 'cost'),
           etaCodeType: '',
           etaCode: '',
           etaUnit: '',

@@ -8,7 +8,12 @@ import { useMoney } from '@/lib/money';
 import type { ExpenseCategory } from '@/lib/mock/expenses';
 
 // TODO: لو اتعرّفت توكنز لألوان التصنيفات في globals.css نبدّل الألوان دي
-const BAR: Record<ExpenseCategory, string> = {
+/** The categories, and the month's cost of goods sold and stock lost (from inventory). */
+type Key = ExpenseCategory | 'costOfGoods' | 'stockLoss';
+
+const BAR: Record<Key, string> = {
+  costOfGoods: 'bg-danger',
+  stockLoss: 'bg-amber-500',
   salaries: 'bg-brand',
   rent: 'bg-info',
   purchases: 'bg-[#dba35a]',
@@ -21,7 +26,7 @@ export default function CategoryBreakdown({
   totals,
   loading = false,
 }: {
-  totals: { key: ExpenseCategory; amount: number }[];
+  totals: { key: Key; amount: number }[];
   /** While the totals aren't known yet (loading or failed): no "no expenses" message. */
   loading?: boolean;
 }) {

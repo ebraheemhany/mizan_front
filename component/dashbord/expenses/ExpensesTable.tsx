@@ -124,6 +124,12 @@ export default function ExpensesTable({
               </td>
               <td className={td}>
                 <p className="text-ink font-bold">{e.title}</p>
+                {/* A purchase of goods received into stock: inventory until they're sold. */}
+                {e.stock && (
+                  <span className="bg-brand-soft text-brand-deep mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold">
+                    {t('intoStock')}
+                  </span>
+                )}
                 {e.vendor &&
                   (e.supplierId ? (
                     <Link href={`/suppliers/${e.supplierId}`} className="text-muted hover:text-brand mt-0.5 inline-block text-[11px] hover:underline">

@@ -24,6 +24,8 @@ export type ApiProduct = {
   etaCodeType: 'GS1' | 'EGS' | null;
   etaCode: string | null;
   etaUnit: string | null;
+  /** Unit cost, up to 4 decimals ("115.5"); null: not known. */
+  cost: string | null;
   usageCount: number;
   createdAt: string;
 };
@@ -56,6 +58,8 @@ export type ProductInput = {
   category: ItemCategory;
   stock?: string;
   lowStockAt?: string;
+  /** Unit cost; '' clears. */
+  cost?: string;
   // E-invoicing (ETA); '' clears.
   etaCodeType?: string;
   etaCode?: string;
@@ -75,6 +79,7 @@ export function toUiItem(p: ApiProduct): CatalogItem {
     category: p.category,
     stock: p.stock ?? undefined,
     lowStockAt: p.lowStockAt ?? undefined,
+    cost: p.cost === null ? undefined : Number(p.cost),
     etaCodeType: p.etaCodeType ?? undefined,
     etaCode: p.etaCode ?? undefined,
     etaUnit: p.etaUnit ?? undefined,
@@ -95,6 +100,7 @@ export function formToInput(values: ItemFormValues, { withStock = true }: { with
     price: values.price.trim(),
     taxRate: values.taxRate.trim(),
     category: values.category,
+    cost: values.cost.trim(),
     etaCodeType: values.etaCodeType,
     etaCode: values.etaCode.trim(),
     etaUnit: values.etaUnit,
@@ -199,6 +205,11 @@ export type StockMovement = {
   by: string | null;
   invoice: { number: number; displayNumber: string; customer: string } | null;
   creditNote: string | null;
+  /** The cost per unit it moved at, and the value it moved in or out (signed); null: no cost. */
+  unitCost: string | null;
+  value: string | null;
+  /** Goods received as a purchase: its supplier, and whether it's still owed. */
+  purchase: { id: string; vendor: string | null; due: boolean } | null;
 };
 
 type MovementsPage = { items: StockMovement[]; total: number; page: number; pageSize: number };
@@ -222,6 +233,12 @@ export type StockAdjustment = {
   quantity: string;
   date?: string;
   note?: string;
+  /** Goods received at a cost: a purchase (cost per unit before VAT, how it was paid, from whom, its VAT). */
+  unitCost?: string;
+  paidFrom?: 'cash' | 'bank' | 'card' | 'due';
+  vendor?: string;
+  dueDate?: string;
+  vat?: string;
 };
 
 export function useAdjustStock() {
@@ -232,8 +249,12 @@ export function useAdjustStock() {
       api<{ product: ApiProduct }>(`/api/products/${id}/stock`, { method: 'POST', body }),
     onSuccess: () => {
       void invalidate();
-      // The dashboard's "running low" card.
+      // The dashboard's "running low" card; a purchase is an expense (and maybe owed to a supplier).
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.suppliers.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });
     },
   });
 }

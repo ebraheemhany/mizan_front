@@ -28,6 +28,8 @@ export type ApiExpense = {
   vat?: string;
   createdAt: string;
   receipt?: { contentType: string; size: number; name: string | null } | null;
+  /** Goods received into stock with this purchase. */
+  stock?: { productId: string; product: string; quantity: string } | null;
 };
 
 export type ExpenseListParams = {
@@ -44,7 +46,8 @@ export type ExpenseStats = {
   total: number;
   prevTotal: number;
   changePct: number | null;
-  byCategory: { key: ExpenseCategory; amount: number; share: number }[];
+  /** Also the month's cost of goods sold and stock lost (costOfGoods, stockLoss). */
+  byCategory: { key: ExpenseCategory | 'costOfGoods' | 'stockLoss'; amount: number; share: number }[];
   due: number;
   dueCount: number;
   dueVendors: number;
@@ -82,6 +85,7 @@ export function toUiExpense(e: ApiExpense): Expense {
     supplierId: e.supplier?.id,
     vat: Number(e.vat ?? 0),
     receipt: e.receipt ?? null,
+    stock: e.stock ? { productId: e.stock.productId, product: e.stock.product, quantity: Number(e.stock.quantity) } : null,
   };
 }
 
@@ -152,7 +156,7 @@ export function useExpenseStats() {
           due: string;
           revenue: string;
           netProfit: string;
-          byCategory: { category: ExpenseCategory; amount: string; share: number }[];
+          byCategory: { category: ExpenseCategory | 'costOfGoods' | 'stockLoss'; amount: string; share: number }[];
         };
       }>('/api/expenses/stats');
       return {

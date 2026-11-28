@@ -21,6 +21,8 @@ export const itemSchema = z
     ]),
     stock: z.string(),
     lowStockAt: z.string(),
+    // What one unit costs us; '' = not known.
+    cost: z.string().refine((v) => v.trim() === '' || (Number(v) >= 0 && /^\d+(\.\d{1,4})?$/.test(v.trim())), 'costInvalid'),
     // E-invoicing (ETA): '' = none.
     etaCodeType: z.enum(['', 'GS1', 'EGS']),
     etaCode: z.string().trim().refine((v) => v === '' || /^[A-Za-z0-9-]{1,100}$/.test(v), 'etaCodeInvalid'),

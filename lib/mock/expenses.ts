@@ -31,6 +31,8 @@ export type Expense = {
   vat?: number
   /** The attached receipt (an image or a PDF), if any. */
   receipt?: { contentType: string; size: number; name: string | null } | null
+  /** Goods received into stock with this purchase (it's inventory: a cost only when sold). */
+  stock?: { productId: string; product: string; quantity: number } | null
 }
 
 export const mockExpenses: Expense[] = [

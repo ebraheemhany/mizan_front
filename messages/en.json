@@ -2315,6 +2315,8 @@
 "pnl": {
   "title": "Profit & loss statement",
   "lines": {
+    "costOfGoods": "Cost of goods sold",
+    "stockLoss": "Stock losses",
     "salesRevenue": "Sales revenue",
     "purchases": "Purchases (cost of sales)",
     "grossProfit": "Gross profit",
@@ -2464,6 +2466,7 @@
 },
 
 "Expenses": {
+  "intoStock": "Into stock",
   "pay": {
     "title": "Pay an expense",
     "description": "{title} for {amount} to {supplier}",
@@ -2491,6 +2494,8 @@
     "netProfitHint": "Revenue − expenses"
   },
   "categories": {
+    "costOfGoods": "Cost of goods sold",
+    "stockLoss": "Stock losses",
     "salaries": "Salaries",
     "rent": "Rent",
     "purchases": "Purchases",
@@ -2883,6 +2888,26 @@
 },
 "Products": {
   "stockSheet": {
+    "unitCost": "Unit cost (optional)",
+    "unitCostHint": "Before VAT. With it, the receipt is recorded as a purchase and the average cost is updated.",
+    "paidFrom": "Paid from?",
+    "paid": {
+      "cash": "Cash box",
+      "bank": "Bank",
+      "card": "Card",
+      "due": "Owed"
+    },
+    "vendor": "Supplier",
+    "vat": "VAT on the purchase",
+    "vatFill": "Work out {rate}%",
+    "purchasePaid": "A paid purchase of {amount} will be recorded",
+    "purchaseDue": "A purchase of {amount} owed to the supplier will be recorded",
+    "cost": "Cost: {amount} a unit",
+    "noCost": "No cost recorded yet",
+    "worth": "Stock value: {amount}",
+    "value": "Value {amount}",
+    "owed": "Owed",
+    "paidNow": "Paid",
     "open": "{name} stock",
     "description": "On hand and every movement",
     "close": "Close",
@@ -2908,6 +2933,7 @@
     },
     "after": "Stock will be {count}",
     "errors": {
+      "cost": "Enter a valid cost.",
       "quantity": "Enter a valid quantity."
     },
     "done": {
@@ -2923,6 +2949,8 @@
     "logTitle": "Stock movements",
     "empty": "No movements yet.",
     "movements": {
+      "costed": "Valued at a new cost",
+      "receiptRemoved": "Purchase deleted",
       "opening": "Opening stock",
       "sale": "Sale",
       "saleCancelled": "Invoice cancelled",
@@ -2977,6 +3005,8 @@
   "product": "Product"
 },
 "table": {
+  "cost": "Cost",
+  "margin": "{pct} margin",
   "name": "Item",
   "type": "Type",
   "code": "Code",
@@ -2995,6 +3025,8 @@
 },
 "empty": "No items match these filters.",
 "form": {
+  "costHint": "What one unit costs you before VAT (optional). It gives the cost of sales and the real profit.",
+  "costHintEdit": "With stock on hand, it is valued at the new cost. Better: record purchases with \"Goods received\" in the stock so the average is worked out for you.",
   "eta": {
     "title": "E-invoicing",
     "hint": "The code the item is registered under in the Tax Authority system (a GS1 barcode or an approved EGS code).",
@@ -3040,6 +3072,7 @@
   "editTitle": "Edit item",
   "description": "Items appear in invoices and quotes.",
   "fields": {
+    "cost": "Unit cost",
     "openingStock": "Opening stock",
     "name": "Item name",
     "type": "Type",
@@ -3055,6 +3088,7 @@
   "saveEdit": "Save changes",
   "cancel": "Cancel",
   "errors": {
+    "costInvalid": "Enter a valid cost (up to 4 decimals)",
     "etaCodeInvalid": "Letters, digits and dashes only",
     "etaCodePair": "The code and its type go together",
     "nameRequired": "Enter the item name",
@@ -3910,6 +3944,9 @@
     "expense": "Expenses"
   },
   "names": {
+    "inventory": "Inventory",
+    "cogs": "Cost of goods sold",
+    "stockLoss": "Stock losses",
     "vatInput": "VAT on purchases (input)",
     "employeeAdvances": "Employee advances",
     "salariesPayable": "Salaries payable",
@@ -3938,6 +3975,9 @@
     "otherExpenses": "Other expenses"
   },
   "entries": {
+    "stockSold": "Cost of {memo} sold {ref}",
+    "stockLoss": "Stock difference: {memo}",
+    "stockValue": "Stock valued: {memo}",
     "creditNote": "Credit note {ref} on {invoice} — {party}",
     "creditNoteRefund": "Refund to {party} for credit note {ref}",
     "payroll": "Payroll, {month}",
@@ -4006,6 +4046,7 @@
     "toggleLines": "Show entry lines",
     "empty": "No matching entries",
     "sources": {
+      "stock": "Stock",
       "payroll": "Payroll",
       "invoice": "Invoice",
       "payment": "Payment",

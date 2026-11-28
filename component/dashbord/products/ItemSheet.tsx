@@ -68,6 +68,7 @@ function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
       category: 'software',
       stock: '',
       lowStockAt: '',
+      cost: '',
       etaCodeType: '',
       etaCode: '',
       etaUnit: '',
@@ -83,6 +84,7 @@ function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
     // Not edited here (it's shown read-only); a valid value so the form can be saved.
     stock: item.stock !== undefined ? String(Math.max(0, item.stock)) : '',
     lowStockAt: item.lowStockAt !== undefined ? String(item.lowStockAt) : '',
+    cost: item.cost !== undefined ? String(item.cost) : '',
     etaCodeType: item.etaCodeType ?? '',
     etaCode: item.etaCode ?? '',
     etaUnit: item.etaUnit ?? '',
@@ -318,6 +320,25 @@ export default function ItemSheet({
                 />
                 {error(errors.taxRate?.message)}
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="item-cost" className={label}>
+                {t('fields.cost')}
+              </label>
+              <Input
+                id="item-cost"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="any"
+                placeholder="0"
+                className={input}
+                {...register('cost')}
+              />
+              {errors.cost?.message ? error(errors.cost.message) : (
+                <p className="text-muted mt-1 text-[11px] leading-5">{item && type === 'product' ? t('costHintEdit') : t('costHint')}</p>
+              )}
             </div>
 
             {type === 'product' && (

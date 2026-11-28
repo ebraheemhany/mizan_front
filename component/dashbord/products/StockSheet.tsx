@@ -29,11 +29,15 @@ import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { useDate } from '@/lib/data';
 import { toIso } from '@/lib/iso-date';
 import type { CatalogItem } from '@/lib/mock/products';
+import { useMoney } from '@/lib/money';
 import { useAdjustStock, useStockMovements, type StockAdjustment } from '@/lib/products/hooks';
+import { useSettings } from '@/lib/settings/hooks';
+import { useSuppliers } from '@/lib/suppliers/hooks';
 import { cn } from '@/lib/utils';
 import { stockLevel } from './utils';
 
 const KINDS: StockAdjustment['kind'][] = ['received', 'counted', 'damaged'];
+const PAID_FROM = ['cash', 'bank', 'card', 'due'] as const;
 const label = 'text-ink-2 mb-1.5 block text-xs font-bold';
 const input =
   'rounded-btn border-line-strong bg-surface text-ink hover:border-brand/50 focus-visible:border-brand focus-visible:ring-brand/15 h-11 text-sm transition-colors focus-visible:ring-2';
@@ -75,6 +79,15 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
   const [day, setDay] = useState(() => toIso(new Date()));
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Goods received at a cost: a purchase.
+  const [unitCost, setUnitCost] = useState('');
+  const [paidFrom, setPaidFrom] = useState<(typeof PAID_FROM)[number]>('cash');
+  const [vendor, setVendor] = useState('');
+  const [vat, setVat] = useState('');
+  const money = useMoney({ cents: true });
+  const settings = useSettings();
+  const vatRate = Number(settings.data?.taxes.vatRate ?? 14);
+  const suppliers = useSuppliers();
 
   const num = (v: number, signed = false) =>
     format.number(v, { maximumFractionDigits: 3, numberingSystem: 'latn', ...(signed ? { signDisplay: 'exceptZero' } : {}) });
@@ -92,19 +105,41 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
           : amount
       : null;
 
+  // The purchase: what the goods cost (before VAT), and with the VAT.
+  const cost = kind === 'received' ? parse(unitCost) : NaN;
+  const costed = Number.isFinite(cost) && cost >= 0 && unitCost.trim() !== '';
+  const goodsValue = costed && Number.isFinite(amount) ? Math.round(amount * cost * 100) / 100 : 0;
+  const vatValue = Number.isFinite(parse(vat)) ? parse(vat) : 0;
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!Number.isFinite(amount) || amount < 0 || (kind !== 'counted' && amount === 0)) {
       return setError(t('errors.quantity'));
     }
+    if (kind === 'received' && unitCost.trim() !== '' && !costed) return setError(t('errors.cost'));
     try {
       await adjust.mutateAsync({
         id: item.id,
-        body: { kind, quantity: String(amount), date: day, ...(note.trim() ? { note: note.trim() } : {}) },
+        body: {
+          kind,
+          quantity: String(amount),
+          date: day,
+          ...(note.trim() ? { note: note.trim() } : {}),
+          ...(costed
+            ? {
+                unitCost: String(cost),
+                paidFrom,
+                ...(vendor.trim() ? { vendor: vendor.trim() } : {}),
+                ...(vatValue > 0 ? { vat: vatValue.toFixed(2) } : {}),
+              }
+            : {}),
+        },
       });
       toast.success(t(`done.${kind}`, { name: item.name }));
       setQuantity('');
       setNote('');
+      setUnitCost('');
+      setVat('');
       setError(null);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -151,6 +186,11 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
             <p className="text-muted mt-1 text-[11px]">{t('alertAt', { count: num(item.lowStockAt ?? 0) })}</p>
           </div>
         </div>
+        {/* What one costs (the average), and what's on hand is worth. */}
+        <div className="text-muted -mt-2 flex flex-wrap justify-between gap-2 px-1 text-[11px]">
+          <span>{item.cost !== undefined ? t('cost', { amount: money(item.cost) }) : t('noCost')}</span>
+          {item.cost !== undefined && onHand > 0 && <span>{t('worth', { amount: money(onHand * item.cost) })}</span>}
+        </div>
 
         {canAdjust && (
           <form onSubmit={(e) => void submit(e)} noValidate className="border-line rounded-btn space-y-3 border p-4">
@@ -193,6 +233,90 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
                 <DateField id="stock-date" value={day} onChange={setDay} placeholder={t('date')} />
               </div>
             </div>
+            {kind === 'received' && (
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="stock-cost" className={label}>
+                    {t('unitCost')}
+                  </label>
+                  <Input
+                    id="stock-cost"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={unitCost}
+                    placeholder={item.cost !== undefined ? String(item.cost) : '0'}
+                    onChange={(e) => {
+                      setUnitCost(e.target.value);
+                      setError(null);
+                    }}
+                    className={cn(input, 'tabular-nums')}
+                  />
+                  <p className="text-muted mt-1 text-[11px] leading-5">{t('unitCostHint')}</p>
+                </div>
+                {costed && (
+                  <>
+                    <div>
+                      <p id="stock-paid" className={label}>
+                        {t('paidFrom')}
+                      </p>
+                      <ChipGroup
+                        labelId="stock-paid"
+                        value={paidFrom}
+                        onChange={setPaidFrom}
+                        className="grid-cols-2 sm:grid-cols-4"
+                        options={PAID_FROM.map((p) => ({ value: p, label: t(`paid.${p}`) }))}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="stock-vendor" className={label}>
+                          {t('vendor')}
+                        </label>
+                        <Input
+                          id="stock-vendor"
+                          list="stock-vendors"
+                          autoComplete="off"
+                          value={vendor}
+                          onChange={(e) => setVendor(e.target.value)}
+                          className={input}
+                        />
+                        <datalist id="stock-vendors">
+                          {(suppliers.data?.items ?? []).map((s) => (
+                            <option key={s.id} value={s.name} />
+                          ))}
+                        </datalist>
+                      </div>
+                      <div>
+                        <label htmlFor="stock-vat" className={label}>
+                          {t('vat')}
+                        </label>
+                        <Input
+                          id="stock-vat"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={vat}
+                          placeholder="0"
+                          onChange={(e) => setVat(e.target.value)}
+                          className={cn(input, 'tabular-nums')}
+                        />
+                        {goodsValue > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setVat(((goodsValue * vatRate) / 100).toFixed(2))}
+                            className="text-brand-deep mt-1 text-[11px] font-bold hover:underline"
+                          >
+                            {t('vatFill', { rate: vatRate })}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="bg-canvas/60 rounded-btn text-ink-2 px-3 py-2 text-xs">
+                      {t(paidFrom === 'due' ? 'purchaseDue' : 'purchasePaid', { amount: money(goodsValue + vatValue) })}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
             <div>
               <label htmlFor="stock-note" className={label}>
                 {t('note')}
@@ -250,12 +374,21 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
                         {m.by && ` · ${m.by}`}
                       </p>
                       {m.note && <p className="text-ink-2 mt-0.5 text-xs break-words">{m.note}</p>}
+                      {m.purchase && (
+                        <p className="text-muted mt-0.5 text-[11px]">
+                          {m.purchase.vendor ? `${m.purchase.vendor} · ` : ''}
+                          {m.purchase.due ? t('owed') : t('paidNow')}
+                        </p>
+                      )}
                     </div>
                     <div className="shrink-0 text-end">
                       <p className={cn('text-sm font-extrabold tabular-nums', qty > 0 ? 'text-brand-deep' : qty < 0 ? 'text-danger' : 'text-muted')} dir="ltr">
                         {num(qty, true)}
                       </p>
                       <p className="text-muted text-[11px] tabular-nums">{t('balance', { count: num(Number(m.balance)) })}</p>
+                      {m.value !== null && Number(m.value) !== 0 && (
+                        <p className="text-muted text-[11px] tabular-nums">{t('value', { amount: money(Math.abs(Number(m.value))) })}</p>
+                      )}
                     </div>
                   </li>
                 );

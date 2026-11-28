@@ -32,11 +32,14 @@ export type EntrySource =
   | 'payroll'
   | 'payrollPayment'
   | 'advance'
+  | 'stockSold'
+  | 'stockLoss'
+  | 'stockValue'
   | 'manual';
 export type EntryStatus = 'posted' | 'draft';
 /** The journal's source filter: payments include cheques clearing; expenses include paying a due one. */
-export type SourceFilter = 'all' | 'invoice' | 'payment' | 'expense' | 'payroll' | 'manual';
-export const SOURCE_FILTERS: Exclude<SourceFilter, 'all'>[] = ['invoice', 'payment', 'expense', 'payroll', 'manual'];
+export type SourceFilter = 'all' | 'invoice' | 'payment' | 'expense' | 'payroll' | 'stock' | 'manual';
+export const SOURCE_FILTERS: Exclude<SourceFilter, 'all'>[] = ['invoice', 'payment', 'expense', 'payroll', 'stock', 'manual'];
 
 export type JournalLine = AccountRef & { debit: number; credit: number };
 export type JournalEntry = {
