@@ -4678,7 +4678,9 @@
       "NOTHING_TO_CONFIRM": "Nothing is waiting for confirmation.",
       "NETWORK_ERROR": "Couldn't reach the server. Check your connection.",
       "NOT_FOUND": "Conversation not found.",
-      "UNAUTHORIZED": "Your session ended, sign in again."
+      "UNAUTHORIZED": "Your session ended, sign in again.",
+      "ASSISTANT_SUSPENDED": "The assistant is paused for now. The rest of Mizan works as usual.",
+      "ASSISTANT_CONVERSATION_FULL": "This conversation is too long. Start a new one with the button at the top."
     },
     "method": {
       "POST": "Create / do",
