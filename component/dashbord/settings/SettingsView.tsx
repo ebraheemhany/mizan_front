@@ -14,6 +14,7 @@ import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { can } from '@/lib/auth/permissions';
 import { useSession } from '@/lib/auth/session';
 import { toApiBody, toFormValues, useSettings, useUpdateSettings } from '@/lib/settings/hooks';
+import { cn } from '@/lib/utils';
 import {
   settingsSchema,
   type SettingsValues,
@@ -130,6 +131,18 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
     return () => observer.disconnect();
   }, []);
 
+  // Refreshing or leaving with changes not saved: the browser asks first.
+  const unsaved = canEdit && isDirty;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
   function goTo(key: TabKey) {
     const el = sectionOf(key);
     if (el) {
@@ -158,7 +171,8 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(save)} noValidate className="space-y-5">
+      {/* A field that doesn't pass gets the focus (react-hook-form); the toast says why nothing saved. */}
+      <form onSubmit={form.handleSubmit(save, () => toast.error(t('toasts.invalid')))} noValidate className="space-y-5">
         <PageHeader
           title={t('title')}
           description={t('description')}
@@ -194,6 +208,36 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
           <SecuritySection />
           <SubscriptionSection />
         </div>
+
+        {/* While something is changed: save or discard, in sight wherever the page is scrolled. */}
+        {unsaved && (
+          <div className="pointer-events-none sticky bottom-4 z-30 flex justify-center">
+            <div
+              role="status"
+              className="border-line bg-surface shadow-float rounded-card pointer-events-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 border px-4 py-3"
+            >
+              <p className="text-ink flex items-center gap-2 text-xs font-bold">
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-amber-500" />
+                {t('unsaved.message')}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => form.reset()}
+                  disabled={isSubmitting}
+                  className="rounded-btn h-9 text-xs font-bold"
+                >
+                  {t('unsaved.discard')}
+                </Button>
+                <Button type="submit" disabled={isSubmitting} className={cn(primaryBtn, 'h-9')}>
+                  {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+                  {t('actions.save')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </form>
     </FormProvider>
   );
