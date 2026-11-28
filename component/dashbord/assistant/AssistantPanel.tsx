@@ -237,7 +237,9 @@ export default function AssistantPanel({ open, onClose, status }: Props) {
   if (!open) return null;
 
   const usage = status?.usage;
-  const limitReached = usage ? usage.used >= usage.limit : false;
+  const monthUsedUp = usage ? usage.used >= usage.limit : false;
+  const todayUsedUp = usage?.today ? usage.today.used >= usage.today.limit : false;
+  const limitReached = monthUsedUp || todayUsedUp;
   const lastPendingId = pending?.at(-1)?.id;
 
   return (
@@ -390,7 +392,7 @@ export default function AssistantPanel({ open, onClose, status }: Props) {
               }}
               rows={1}
               maxLength={4000}
-              placeholder={limitReached ? t('limitReached') : pending ? t('placeholderPending') : t('placeholder')}
+              placeholder={todayUsedUp && !monthUsedUp ? t('limitReachedToday') : limitReached ? t('limitReached') : pending ? t('placeholderPending') : t('placeholder')}
               disabled={limitReached}
               className="text-ink placeholder:text-muted max-h-36 min-h-9 flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none [field-sizing:content] disabled:cursor-not-allowed"
             />
@@ -408,7 +410,9 @@ export default function AssistantPanel({ open, onClose, status }: Props) {
             <span>{t('disclaimer')}</span>
             {usage && (
               <span className="shrink-0 tabular-nums">
-                {t('usage', { used: usage.used, limit: usage.limit })}
+                {usage.today
+                  ? t('usageToday', { used: usage.today.used, limit: usage.today.limit })
+                  : t('usage', { used: usage.used, limit: usage.limit })}
               </span>
             )}
           </div>

@@ -235,6 +235,17 @@ export function useAssignCustomers() {
   });
 }
 
+/** What reminding the selected customers did. */
+export type RemindResult = { sent: number; noEmail: number; recent: number; overLimit: number; customersReminded: number };
+
+/** Emails payment reminders for the selected customers' unpaid invoices. */
+export function useRemindCustomers() {
+  return useMutation({
+    mutationFn: (input: { ids: string[]; locale: string }) =>
+      api<RemindResult>('/api/customers/bulk-remind', { method: 'POST', body: input }),
+  });
+}
+
 export function useImportCustomers() {
   const invalidate = useInvalidateCustomers();
   return useMutation({

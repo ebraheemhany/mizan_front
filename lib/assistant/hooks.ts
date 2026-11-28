@@ -7,7 +7,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, apiStream } from '@/lib/api/client';
 import { queryKeys } from '@/lib/query/keys';
 
-export type AssistantUsage = { month: string; used: number; limit: number; plan: string };
+export type AssistantUsage = {
+  month: string;
+  used: number;
+  limit: number;
+  /** Today's share (older servers: missing). */
+  today?: { used: number; limit: number };
+  plan: string;
+};
 
 export type AssistantStatus = { enabled: boolean; usage: AssistantUsage };
 

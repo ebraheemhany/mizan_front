@@ -30,6 +30,8 @@ export const queryKeys = {
     list: (params: object) => ['invoices', 'list', params] as const,
     stats: ['invoices', 'stats'] as const,
     detail: (ref: string | number) => ['invoices', 'detail', String(ref)] as const,
+    /** Files attached to an invoice. */
+    attachments: (ref: string) => ['invoices', 'attachments', ref] as const,
   },
   payments: {
     all: ["payments"] as const,

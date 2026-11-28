@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Download, Loader2, Plus, TriangleAlert, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -20,6 +20,7 @@ import {
   useCustomers,
   useDeleteCustomers,
   useImportCustomers,
+  useRemindCustomers,
   useTeamDirectory,
   useUpdateCustomer,
   type CustomerInput,
@@ -58,6 +59,10 @@ export default function CustomersView() {
   const user = useSession();
   const canEdit = can(user.role, 'editCustomers');
   const canDelete = can(user.role, 'deleteData');
+  // Reminders email the customers about their invoices: for whoever issues invoices.
+  const canRemind = can(user.role, 'issueInvoices');
+  const locale = useLocale();
+  const remindCustomers = useRemindCustomers();
 
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -196,6 +201,27 @@ export default function CustomersView() {
       },
       onError: (error) => toast.error(errorMessage(error)),
     });
+  }
+
+  /** Emails the selected customers a reminder for each invoice they still owe. */
+  function remindSelected() {
+    remindCustomers.mutate(
+      { ids: [...selected.keys()], locale },
+      {
+        onSuccess: (r) => {
+          if (r.sent > 0) toast.success(t('toasts.reminded', { sent: r.sent, customers: r.customersReminded }));
+          else toast.info(t('toasts.nothingToRemind'));
+          const skipped = [
+            r.noEmail > 0 ? t('toasts.remindNoEmail', { count: r.noEmail }) : null,
+            r.recent > 0 ? t('toasts.remindRecent', { count: r.recent }) : null,
+            r.overLimit > 0 ? t('toasts.remindOverLimit', { count: r.overLimit }) : null,
+          ].filter(Boolean);
+          if (skipped.length > 0) toast.message(skipped.join(' · '));
+          setSelected(new Map());
+        },
+        onError: (error) => toast.error(errorMessage(error)),
+      },
+    );
   }
 
   function assignSelected(ownerId: string) {
@@ -408,7 +434,8 @@ export default function CustomersView() {
           <BulkActionsBar
             count={selected.size}
             owners={owners}
-            onRemind={() => toast.info(t('comingSoon'))}
+            onRemind={canRemind ? remindSelected : undefined}
+            reminding={remindCustomers.isPending}
             onAssign={canEdit ? assignSelected : undefined}
             onDelete={canDelete ? () => setDeleting([...selected.values()]) : undefined}
             onExport={() => downloadCustomers([...selected.values()], 'customers-selected')}

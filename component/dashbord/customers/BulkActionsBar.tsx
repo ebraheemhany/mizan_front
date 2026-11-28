@@ -20,13 +20,17 @@ export default function BulkActionsBar({
   count,
   owners,
   onRemind,
+  reminding,
   onAssign,
   onExport,
   onDelete,
 }: {
   count: number;
   owners: Owner[];
-  onRemind: () => void;
+  /** Omitted when the user's role can't send reminders (issueInvoices). */
+  onRemind?: () => void;
+  /** A reminder is being sent. */
+  reminding?: boolean;
   /** Omitted when the user's role can't edit customers. */
   onAssign?: (ownerId: string) => void;
   onExport: () => void;
@@ -41,9 +45,11 @@ export default function BulkActionsBar({
         {t('selected', { count })}
       </p>
 
-      <Button variant="outline" onClick={onRemind} className={cn(base, green)}>
-        {t('remind')}
-      </Button>
+      {onRemind && (
+        <Button variant="outline" onClick={onRemind} disabled={reminding} className={cn(base, green)}>
+          {t('remind')}
+        </Button>
+      )}
 
       {onAssign && (
       <DropdownMenu modal={false}>

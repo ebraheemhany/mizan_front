@@ -247,7 +247,7 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
           {/* Receipts customers sent on the link: they need a look first. */}
           {invoice.claims && invoice.claims.length > 0 && <ClaimsCard claims={invoice.claims} canReview={mayReview} />}
           <InvoiceDocument invoice={invoice} />
-          <AttachmentsCard />
+          <AttachmentsCard invoiceRef={invoice.id} canEdit={mayIssue} />
         </div>
 
         {/* العمود الجانبي */}

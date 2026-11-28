@@ -1166,7 +1166,12 @@
   "updated": "Changes to {name} saved",
   "deleted": "Customer {name} deleted",
   "deletedMany": "{count, plural, one {# customer} other {# customers}} deleted",
-  "assigned": "{count, plural, one {# customer} other {# customers}} assigned to {owner}"
+  "assigned": "{count, plural, one {# customer} other {# customers}} assigned to {owner}",
+  "reminded": "Sent {sent, plural, one {# reminder} other {# reminders}} to {customers, plural, one {# customer} other {# customers}}",
+  "nothingToRemind": "These customers have no unpaid invoices to remind them of.",
+  "remindNoEmail": "{count, plural, one {# invoice} other {# invoices}} for customers without an email",
+  "remindRecent": "{count, plural, one {# invoice} other {# invoices}} reminded in the last 3 days",
+  "remindOverLimit": "{count, plural, one {# invoice} other {# invoices}} over the limit (100 at a time)"
 },
 "deleteDialog": {
   "title": "Delete customer “{name}”?",
@@ -1514,12 +1519,15 @@
   },
   "attachments": {
     "title": "Attachments",
-    "drop": "Drag files here or click to upload — PDF and JPG up to 10MB",
+    "drop": "Drag files here or click to upload — PDF or images up to 5MB",
     "remove": "Remove {name}",
     "errors": {
-      "type": "Unsupported file type. Only PDF and JPG are allowed.",
-      "size": "File is larger than 10MB."
-    }
+      "type": "Unsupported file type. PDF and JPG, PNG or WebP images are allowed.",
+      "size": "File is larger than 5MB."
+    },
+    "uploading": "Uploading…",
+    "empty": "No attachments.",
+    "unnamed": "File"
   },
   "paymentDialog": {
     "reference": "Transaction number (optional)",
@@ -3806,7 +3814,9 @@
     "dealFollowedUp": "Follow-up logged",
     "dealAwaiting": "Follow-up logged, waiting for the customer",
     "dealDeleted": "Deal of {amount} deleted — {customer}",
-    "chequeBounced": "Cheque {payment} bounced; {amount} owed again"
+    "chequeBounced": "Cheque {payment} bounced; {amount} owed again",
+    "invoiceAttachmentAdded": "Attached a file to the invoice{name, select, none {} other { “{name}”}}",
+    "invoiceAttachmentRemoved": "Removed a file from the invoice{name, select, none {} other { “{name}”}}"
   },
   "methods": {
     "cash": "cash",
@@ -4917,7 +4927,8 @@
       "UNAUTHORIZED": "Your session ended, sign in again.",
       "ASSISTANT_SUSPENDED": "The assistant is paused for now. The rest of Mizan works as usual.",
       "ASSISTANT_CONVERSATION_FULL": "This conversation is too long. Start a new one with the button at the top.",
-      "ASSISTANT_QUOTA": "The assistant's free quota is used up for now. Try again a bit later; the rest of Mizan works as usual."
+      "ASSISTANT_QUOTA": "The assistant's free quota is used up for now. Try again a bit later; the rest of Mizan works as usual.",
+      "PLAN_LIMIT_ASSISTANT_DAY": "Your plan's assistant messages for today are used up (the free AI is shared by every company). They come back tomorrow, or upgrade for more."
     },
     "method": {
       "POST": "Create / do",
@@ -4950,6 +4961,8 @@
       "audit": "Audit log",
       "billing": "Plan",
       "team-members": "Team"
-    }
+    },
+    "usageToday": "{used} of {limit} messages today",
+    "limitReachedToday": "Your plan's assistant messages for today are used up. Back tomorrow."
   }
 }

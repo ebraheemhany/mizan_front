@@ -1166,7 +1166,12 @@
   "updated": "تم حفظ تعديلات {name}",
   "deleted": "تم حذف العميل {name}",
   "deletedMany": "تم حذف {count, plural, one {عميل واحد} two {عميلين} few {# عملاء} many {# عميلاً} other {# عميل}}",
-  "assigned": "تم إسناد {count, plural, one {عميل واحد} two {عميلين} few {# عملاء} many {# عميلاً} other {# عميل}} إلى {owner}"
+  "assigned": "تم إسناد {count, plural, one {عميل واحد} two {عميلين} few {# عملاء} many {# عميلاً} other {# عميل}} إلى {owner}",
+  "reminded": "تم إرسال {sent, plural, one {تذكير واحد} two {تذكيرين} few {# تذكيرات} many {# تذكيراً} other {# تذكير}} إلى {customers, plural, one {عميل واحد} two {عميلين} few {# عملاء} many {# عميلاً} other {# عميل}}",
+  "nothingToRemind": "لا توجد فواتير مستحقة لتذكير هؤلاء العملاء بها.",
+  "remindNoEmail": "{count} فاتورة لعملاء بلا بريد إلكتروني",
+  "remindRecent": "{count} فاتورة ذُكّر بها خلال آخر 3 أيام",
+  "remindOverLimit": "{count} فاتورة فوق الحد (100 في المرة)"
 },
 "deleteDialog": {
   "title": "حذف العميل «{name}»؟",
@@ -1514,12 +1519,15 @@
   },
   "attachments": {
     "title": "المرفقات",
-    "drop": "اسحب الملفات هنا أو اضغط للرفع — PDF وJPG حتى 10MB",
+    "drop": "اسحب الملفات هنا أو اضغط للرفع — PDF أو صور حتى 5MB",
     "remove": "حذف {name}",
     "errors": {
-      "type": "نوع الملف غير مدعوم. المسموح PDF وJPG فقط.",
-      "size": "حجم الملف أكبر من 10MB."
-    }
+      "type": "نوع الملف غير مدعوم. المسموح PDF وصور JPG وPNG وWebP.",
+      "size": "حجم الملف أكبر من 5MB."
+    },
+    "uploading": "جارٍ الرفع…",
+    "empty": "لا توجد مرفقات.",
+    "unnamed": "ملف"
   },
   "paymentDialog": {
     "reference": "رقم العملية (اختياري)",
@@ -3809,7 +3817,9 @@
     "dealFollowedUp": "تسجيل متابعة",
     "dealAwaiting": "تسجيل متابعة، ومستنيين رد العميل",
     "dealDeleted": "حذف صفقة بقيمة {amount} — {customer}",
-    "chequeBounced": "الشيك {payment} اترفض، و{amount} رجعت مستحقة"
+    "chequeBounced": "الشيك {payment} اترفض، و{amount} رجعت مستحقة",
+    "invoiceAttachmentAdded": "إرفاق ملف بالفاتورة{name, select, none {} other { «{name}»}}",
+    "invoiceAttachmentRemoved": "حذف مرفق من الفاتورة{name, select, none {} other { «{name}»}}"
   },
   "methods": {
     "cash": "نقدي",
@@ -4920,7 +4930,8 @@
       "UNAUTHORIZED": "انتهت الجلسة، سجّل الدخول مرة أخرى.",
       "ASSISTANT_SUSPENDED": "المساعد متوقف مؤقتاً، وباقي البرنامج يعمل بشكل طبيعي.",
       "ASSISTANT_CONVERSATION_FULL": "أصبحت هذه المحادثة طويلة. ابدأ محادثة جديدة من الزر في الأعلى.",
-      "ASSISTANT_QUOTA": "استُهلك الحد المجاني للمساعد مؤقتاً. حاول مرة أخرى بعد قليل، وباقي البرنامج يعمل بشكل طبيعي."
+      "ASSISTANT_QUOTA": "استُهلك الحد المجاني للمساعد مؤقتاً. حاول مرة أخرى بعد قليل، وباقي البرنامج يعمل بشكل طبيعي.",
+      "PLAN_LIMIT_ASSISTANT_DAY": "انتهت رسائل المساعد لليوم في باقتك (الحد المجاني مشترك بين كل الشركات). ترجع بكرة، أو رقِّ الباقة لحد أعلى."
     },
     "method": {
       "POST": "إنشاء / تنفيذ",
@@ -4953,6 +4964,8 @@
       "audit": "سجل النشاط",
       "billing": "الباقة",
       "team-members": "الفريق"
-    }
+    },
+    "usageToday": "{used} من {limit} رسالة اليوم",
+    "limitReachedToday": "انتهت رسائل المساعد لليوم في باقتك. ترجع بكرة."
   }
 }
