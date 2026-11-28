@@ -21,8 +21,16 @@ export const itemSchema = z
     ]),
     stock: z.string(),
     lowStockAt: z.string(),
+    // E-invoicing (ETA): '' = none.
+    etaCodeType: z.enum(['', 'GS1', 'EGS']),
+    etaCode: z.string().trim().refine((v) => v === '' || /^[A-Za-z0-9-]{1,100}$/.test(v), 'etaCodeInvalid'),
+    etaUnit: z.string(),
   })
   .superRefine((v, ctx) => {
+    // A code and its type go together.
+    if (Boolean(v.etaCode) !== Boolean(v.etaCodeType)) {
+      ctx.addIssue({ code: 'custom', path: [v.etaCode ? 'etaCodeType' : 'etaCode'], message: 'etaCodePair' });
+    }
     if (v.type !== 'product') return;
     for (const key of ['stock', 'lowStockAt'] as const) {
       if (v[key] === '' || Number(v[key]) < 0) {

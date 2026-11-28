@@ -303,6 +303,8 @@ export default function CustomersView() {
         phoneInvalid: t('addSheet.errors.phoneInvalid'),
         emailInvalid: t('addSheet.errors.emailInvalid'),
         notesMax: t('addSheet.errors.notesMax'),
+        nationalIdInvalid: t('addSheet.errors.nationalIdInvalid'),
+        countryInvalid: t('addSheet.errors.countryInvalid'),
       });
       const read = (record: string[], key: keyof typeof aliases) =>
         indexes[key] < 0 ? '' : (record[indexes[key]] ?? '').trim();
@@ -323,6 +325,12 @@ export default function CustomersView() {
           ownerId,
           taxNumber: read(record, 'taxNumber'),
           notes: read(record, 'notes'),
+          etaType: '',
+          nationalId: '',
+          country: '',
+          governorate: '',
+          street: '',
+          buildingNumber: '',
         });
         if (parsed.success) valid.push(formToInput(parsed.data));
         else invalidRows += 1;

@@ -22,6 +22,12 @@ export type ApiCustomer = {
   city: string | null;
   taxNumber: string | null;
   notes: string | null;
+  etaType: 'B' | 'P' | 'F' | null;
+  nationalId: string | null;
+  country: string | null;
+  governorate: string | null;
+  street: string | null;
+  buildingNumber: string | null;
   /** Money as a 2-decimal string, e.g. "8200.00". */
   balance: string;
   lastActivityAt: string;
@@ -59,6 +65,13 @@ export type CustomerInput = {
   taxNumber: string;
   notes: string;
   assignedToId: string | null;
+  // E-invoicing (ETA); '' clears, left out keeps (quick-add from other screens sends none).
+  etaType?: string;
+  nationalId?: string;
+  country?: string;
+  governorate?: string;
+  street?: string;
+  buildingNumber?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -83,6 +96,12 @@ export function toUiCustomer(c: ApiCustomer): Customer {
     status: c.status,
     taxNumber: c.taxNumber ?? undefined,
     notes: c.notes ?? undefined,
+    etaType: c.etaType ?? undefined,
+    nationalId: c.nationalId ?? undefined,
+    country: c.country ?? undefined,
+    governorate: c.governorate ?? undefined,
+    street: c.street ?? undefined,
+    buildingNumber: c.buildingNumber ?? undefined,
   };
 }
 
@@ -97,6 +116,12 @@ export function formToInput(values: CustomerFormValues): CustomerInput {
     taxNumber: values.taxNumber,
     notes: values.notes,
     assignedToId: values.ownerId || null,
+    etaType: values.etaType,
+    nationalId: values.nationalId,
+    country: values.country,
+    governorate: values.governorate,
+    street: values.street,
+    buildingNumber: values.buildingNumber,
   };
 }
 

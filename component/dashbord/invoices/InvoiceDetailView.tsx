@@ -23,6 +23,7 @@ import CancelInvoiceDialog from './CancelInvoiceDialog';
 import ClaimsCard from './ClaimsCard';
 import CreditNoteDialog from './CreditNoteDialog';
 import CreditNotesCard from './CreditNotesCard';
+import EtaCard from './EtaCard';
 import HistoryTimeline from './HistoryTimeline';
 import InvoiceDocument from './InvoiceDocument';
 import InvoicePrintSheet from './InvoicePrintSheet';
@@ -268,6 +269,13 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
           {invoice.creditNotes.length > 0 && (
             <CreditNotesCard invoiceId={invoice.id} notes={invoice.creditNotes} canDelete={mayDeleteCredit} />
           )}
+          {/* The tax authority's e-invoicing system (ETA). */}
+          <EtaCard
+            invoiceNumber={invoice.number}
+            issued={invoice.status !== 'draft' && invoice.status !== 'cancelled'}
+            canAct={mayIssue}
+            isOwner={can(user.role, 'settings')}
+          />
           <HistoryTimeline events={invoice.history} />
         </aside>
       </div>

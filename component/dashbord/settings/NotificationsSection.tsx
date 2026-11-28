@@ -17,7 +17,8 @@ const NOTIFICATIONS = [
 
 // The payment gateway has its own section now (CollectSection: Paymob + transfer details).
 // None of these is connected yet: shown as coming, not as switches that do nothing.
-const INTEGRATIONS = ['whatsapp', 'eta', 'calendar'] as const;
+// E-invoicing (ETA) has its own section now (EtaSection).
+const INTEGRATIONS = ['whatsapp', 'calendar'] as const;
 
 export default function NotificationsSection() {
   const t = useTranslations('Settings');

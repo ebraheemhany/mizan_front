@@ -202,6 +202,9 @@ export default function ProductsView() {
           category: categoryValues[normalize(read(record, 'category'))] ?? 'software',
           stock: type === 'product' ? read(record, 'stock') || '0' : '',
           lowStockAt: type === 'product' ? read(record, 'lowStockAt') || '0' : '',
+          etaCodeType: '',
+          etaCode: '',
+          etaUnit: '',
         });
         const code = parsed.success ? parsed.data.code.trim().toUpperCase() : '';
         if (!parsed.success || codesInFile.has(code)) {

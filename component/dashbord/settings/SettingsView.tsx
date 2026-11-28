@@ -28,6 +28,7 @@ import TemplateCard from './TemplateCard';
 import UsersSection from './UsersSection';
 import NotificationsSection from './NotificationsSection';
 import CollectSection from './CollectSection';
+import EtaSection from './EtaSection';
 import { SecuritySection } from './SecuritySection';
 import { SubscriptionSection } from './SubscriptionSection';
 type TabKey =
@@ -39,6 +40,7 @@ type TabKey =
   | 'notifications'
   | 'integrations'
   | 'collect'
+  | 'eta'
   | 'security'
   | 'subscription';
 
@@ -51,6 +53,7 @@ const TAB_KEYS: TabKey[] = [
   'notifications',
   'integrations',
   'collect',
+  'eta',
   'security',
   'subscription',
 ];
@@ -103,7 +106,8 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
   // for while rendering (read inside save() alone, isDirty stayed false and nothing saved).
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
 
-  const tabs = TAB_KEYS.map((key) => ({
+  // E-invoicing is the owner's (its link holds the company's ETA credentials).
+  const tabs = TAB_KEYS.filter((key) => key !== 'eta' || canEdit).map((key) => ({
     value: key,
     label: t(`tabs.${key}`),
   }));
@@ -217,6 +221,8 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
         </fieldset>
         {/* How customers pay on the invoice link (saved by itself, not with the form). */}
         <CollectSection />
+        {/* E-invoicing with the tax authority (saved by itself too). */}
+        {canEdit && <EtaSection />}
         <div className="grid gap-6 lg:grid-cols-2">
           <SecuritySection />
           <SubscriptionSection />

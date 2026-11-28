@@ -1109,6 +1109,24 @@
   },
   "empty": "No customers match your search",
   "addSheet": {
+  "eta": {
+    "title": "E-invoicing details",
+    "hint": "Optional: for sending their invoices to the Tax Authority",
+    "type": "Customer type",
+    "types": {
+      "auto": "Automatic",
+      "B": "Business",
+      "P": "Person",
+      "F": "Abroad"
+    },
+    "typeHint": "Automatic: a business if it has a tax number, otherwise a person.",
+    "nationalId": "National ID (people)",
+    "country": "Country (customers abroad)",
+    "governorate": "Governorate",
+    "street": "Street",
+    "buildingNumber": "Building number",
+    "cityNote": "The city comes from the city field above. Businesses need the full address; people only from 25,000 EGP per invoice."
+  },
   "title": "Add customer",
   "description": "Enter the new customer's details. Only the customer name is required.",
   "close": "Close",
@@ -1134,6 +1152,8 @@
 "editDescription": "Update the customer's details, then save your changes.",
 "saveChanges": "Save changes",
   "errors": {
+    "nationalIdInvalid": "A national ID is 14 digits",
+    "countryInvalid": "A 2-letter country code (e.g. SA)",
     "nameRequired": "Customer name is required",
     "nameMax": "Customer name is too long (80 characters max)",
     "phoneInvalid": "Enter a valid phone number",
@@ -1254,6 +1274,65 @@
 }
 },
 "InvoiceDetail": {
+  "eta": {
+    "title": "Tax Authority",
+    "preprod": "Test",
+    "notLinked": "Mizan isn't linked to the e-invoicing system yet.",
+    "linkIt": "Link it in Settings",
+    "notSent": "This invoice hasn't been sent to the system yet.",
+    "send": "Send to the system",
+    "resend": "Send again",
+    "refresh": "Refresh status",
+    "cancel": "Cancel in the system",
+    "creditNotes": "Credit notes",
+    "sentAt": "Sent {at}",
+    "cancelRequested": "Cancellation requested, waiting for the system.",
+    "total": "Its total in the system: {amount}",
+    "open": "Open in the system",
+    "statuses": {
+      "none": "Not sent",
+      "submitted": "Being checked",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "toasts": {
+      "submitted": "Sent; the system is checking it",
+      "valid": "The system accepted it",
+      "invalid": "The system found problems in it",
+      "rejected": "The system rejected it",
+      "cancelled": "Cancelled in the system"
+    },
+    "problems": {
+      "title": "Complete first:",
+      "SETUP_CREDENTIALS": "The link to the system (Settings)",
+      "TAX_NUMBER": "The company's tax number (9 digits)",
+      "ACTIVITY_CODE": "The company's activity code",
+      "ISSUER_ADDRESS": "The company's address in the e-invoicing settings",
+      "CURRENCY": "The system is in Egyptian pounds only: the company's currency must be EGP",
+      "SIGNING": "Production needs electronic signing (not available yet)",
+      "CUSTOMER_TAX_NUMBER": "The customer's tax number (9 digits)",
+      "CUSTOMER_NATIONAL_ID": "The customer's national ID (invoice of 25,000 EGP or more)",
+      "CUSTOMER_ADDRESS": "The customer's address (governorate, city, street, building number)",
+      "CUSTOMER_FOREIGN": "The tax ID and country of a customer abroad",
+      "LINE_CODE": "Line {line} ({description}) has no item code in the system",
+      "INVOICE_NOT_AT_ETA": "Send the invoice itself to the system first",
+      "CREDIT_LINE_ITEM": "Line {line} isn't one of the invoice's items"
+    },
+    "cancelDialog": {
+      "title": "Cancel it in the system?",
+      "description": "A cancellation request goes to the system; the customer can decline it. Cancelling is possible for a limited time after sending.",
+      "close": "Close",
+      "reason": "Reason",
+      "reasons": {
+        "details": "Wrong invoice details",
+        "buyer": "Wrong buyer details"
+      },
+      "keep": "Keep it",
+      "confirm": "Request cancellation"
+    }
+  },
   "creditNote": {
     "title": "Credit note on invoice {number}",
     "description": "When the customer returns something or gets a discount after the invoice: it lowers what they owe, and the revenue and VAT on it.",
@@ -2908,6 +2987,45 @@
 },
 "empty": "No items match these filters.",
 "form": {
+  "eta": {
+    "title": "E-invoicing",
+    "hint": "The code the item is registered under in the Tax Authority system (a GS1 barcode or an approved EGS code).",
+    "codeType": "Code type",
+    "codeTypes": {
+      "none": "None",
+      "EGS": "EGS",
+      "GS1": "GS1"
+    },
+    "code": "Item code in the system",
+    "unit": "Unit",
+    "unitDefault": "Default",
+    "units": {
+      "EA": "Each",
+      "C62": "Unit",
+      "KGM": "Kilogram",
+      "GRM": "Gram",
+      "TNE": "Tonne",
+      "LTR": "Litre",
+      "MLT": "Millilitre",
+      "M": "Metre",
+      "CMT": "Centimetre",
+      "MTK": "Square metre",
+      "MTQ": "Cubic metre",
+      "MIN": "Minute",
+      "HUR": "Hour",
+      "DAY": "Day",
+      "WEE": "Week",
+      "MON": "Month",
+      "ANN": "Year",
+      "BOX": "Box",
+      "PK": "Pack",
+      "CT": "Carton",
+      "SET": "Set",
+      "PR": "Pair",
+      "DZN": "Dozen",
+      "JOB": "Job / service"
+    }
+  },
   "stockEdit": "Adjust stock",
   "close": "Close",
   "newTitle": "New item",
@@ -2929,6 +3047,8 @@
   "saveEdit": "Save changes",
   "cancel": "Cancel",
   "errors": {
+    "etaCodeInvalid": "Letters, digits and dashes only",
+    "etaCodePair": "The code and its type go together",
     "nameRequired": "Enter the item name",
     "codeRequired": "Enter a code",
     "codeTaken": "This code is used by another item",
@@ -2954,6 +3074,96 @@
 }
 },
 "Settings": {
+  "eta": {
+    "title": "E-invoicing (Tax Authority)",
+    "description": "Link Mizan to the Egyptian Tax Authority's e-invoicing system, then send invoices and credit notes from the invoice page.",
+    "loadError": "Couldn't load the settings.",
+    "retry": "Try again",
+    "saved": "E-invoicing settings saved",
+    "invalid": "This value is not valid",
+    "verified": "The link works: the system accepted the credentials",
+    "disconnected": "Disconnected",
+    "verify": "Test connection",
+    "disconnect": "Disconnect",
+    "save": "Save",
+    "secretSaved": "••••••• (saved)",
+    "signingSoon": "Production needs documents signed with your eSeal token, which Mizan can't do yet. Use pre-production for now.",
+    "environmentHint": "Start with pre-production: documents there have no tax effect.",
+    "taxNumberHint": "The tax number must be 9 digits. Change it in the company details at the top.",
+    "branchHint": "The main branch is usually 0 (see the taxpayer profile on the portal).",
+    "activityPlaceholder": "Choose the company's activity",
+    "activitySearch": "Search by code or activity",
+    "activityEmpty": "No activity matches.",
+    "loading": "Loading...",
+    "link": {
+      "title": "Link to the system",
+      "hint": "ERP credentials from the e-invoicing portal",
+      "verified": "Connected",
+      "unverified": "Not tested",
+      "none": "Not linked",
+      "where": "On the portal: Manage Profile → Taxpayer Profile → Representatives → Register ERP. The secret is shown once only, so copy it then.",
+      "verifiedAt": "Last successful test: {at}"
+    },
+    "company": {
+      "title": "The company in the system",
+      "hint": "As registered with the Tax Authority"
+    },
+    "defaultCode": {
+      "title": "Default item code",
+      "hint": "For invoice lines not linked to an item with its own code: register a general code (e.g. for your services) and enter it here. ETA must approve a code before it's used."
+    },
+    "environments": {
+      "preprod": "Pre-production",
+      "production": "Production"
+    },
+    "fields": {
+      "environment": "Environment",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret",
+      "taxNumber": "Tax number",
+      "branchId": "Branch number",
+      "activityCode": "Activity code",
+      "governorate": "Governorate",
+      "regionCity": "City / area",
+      "street": "Street",
+      "buildingNumber": "Building number",
+      "postalCode": "Postal code (optional)",
+      "codeType": "Code type",
+      "code": "Code",
+      "unit": "Unit"
+    },
+    "codeTypes": {
+      "none": "None",
+      "EGS": "EGS (company code)",
+      "GS1": "GS1 (barcode)"
+    },
+    "units": {
+      "EA": "Each",
+      "C62": "Unit",
+      "KGM": "Kilogram",
+      "GRM": "Gram",
+      "TNE": "Tonne",
+      "LTR": "Litre",
+      "MLT": "Millilitre",
+      "M": "Metre",
+      "CMT": "Centimetre",
+      "MTK": "Square metre",
+      "MTQ": "Cubic metre",
+      "MIN": "Minute",
+      "HUR": "Hour",
+      "DAY": "Day",
+      "WEE": "Week",
+      "MON": "Month",
+      "ANN": "Year",
+      "BOX": "Box",
+      "PK": "Pack",
+      "CT": "Carton",
+      "SET": "Set",
+      "PR": "Pair",
+      "DZN": "Dozen",
+      "JOB": "Job / service"
+    }
+  },
   "collect": {
     "title": "Receiving payments from customers",
     "description": "What you set here shows on every invoice link, so customers can pay online or transfer and send the receipt.",
@@ -3019,6 +3229,7 @@
     "save": "Save changes"
   },
   "tabs": {
+    "eta": "E-invoicing",
     "collect": "Receiving payments",
     "company": "Company",
     "taxes": "Taxes & currency",
@@ -3462,6 +3673,11 @@
     "expense": "Expense"
   },
   "events": {
+    "etaSetupSaved": "Changed the e-invoicing settings",
+    "etaDisconnected": "Disconnected the e-invoicing link",
+    "etaInvoiceSent": "Sent invoice {number} to the Tax Authority system",
+    "etaCreditNoteSent": "Sent credit note {number} to the Tax Authority system",
+    "etaCancelRequested": "Requested cancelling {number} in the Tax Authority system",
     "stockAdjusted": "Stock adjusted ({stockKind}): {fromQty} to {toQty}",
     "creditNoteIssued": "Credit note {number} for {amount} to {customer}",
     "creditNoteDeleted": "Deleted credit note {number} for {amount}",
@@ -3970,6 +4186,22 @@
   }
 },
   "ApiErrors": {
+    "ETA_UNREACHABLE": "The Tax Authority system isn't answering. Try again later.",
+    "ETA_BUSY": "The system asks to wait a little before trying again.",
+    "ETA_BAD_CREDENTIALS": "The system didn't accept the Client ID or Secret.",
+    "ETA_NO_CREDENTIALS": "Enter the link credentials first.",
+    "ETA_DUPLICATE": "This document was sent to the system a few minutes ago.",
+    "ETA_NOT_READY": "Some details are missing before sending to the system.",
+    "ETA_INVOICE_NOT_ISSUED": "Only issued invoices go to the system.",
+    "ETA_ALREADY_SUBMITTED": "This document is in the system already.",
+    "ETA_BUSY_SENDING": "It is being sent.",
+    "ETA_NOT_SUBMITTED": "This document hasn't been sent to the system.",
+    "ETA_NOT_VALID": "Only documents valid in the system can be cancelled there.",
+    "ETA_CANCEL_PERIOD_OVER": "The cancellation period is over. Issue a credit note instead.",
+    "ETA_CANCEL_HAS_CREDIT_NOTES": "Cancel its credit notes in the system first.",
+    "ETA_CANCEL_WRONG_STATE": "The document's state in the system doesn't allow cancelling.",
+    "ETA_CANCEL_REFUSED": "The system refused the cancellation.",
+    "ETA_DOCUMENT_ACTIVE": "This document is registered in the Tax Authority system: cancel it there first.",
     "STOCK_DATE_IN_FUTURE": "The date is in the future.",
     "NOT_STOCKED": "Services have no stock.",
     "RETURN_EXCEEDS_SOLD": "More is returned than the invoice sold (after earlier returns).",

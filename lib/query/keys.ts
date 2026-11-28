@@ -128,6 +128,12 @@ export const queryKeys = {
   },
   /** Employees (paid plans): the list, the cards, one employee (with a year's attendance). */
   /** Suppliers (who the company buys from) and what is owed to them. */
+  /** E-invoicing (ETA): the company link, and an invoice (with its credit notes) at ETA. */
+  eta: {
+    all: ['eta'] as const,
+    setup: ['eta', 'setup'] as const,
+    invoice: (ref: string | number) => ['eta', 'invoice', String(ref)] as const,
+  },
   suppliers: {
     all: ['suppliers'] as const,
     list: (q: string) => ['suppliers', 'list', q] as const,

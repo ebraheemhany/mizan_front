@@ -45,6 +45,7 @@ import { newDocumentVatRate, useSettings } from '@/lib/settings/hooks';
 import { cn } from '@/lib/utils';
 import { itemSchema, type ItemFormValues } from '@/lib/validations/products';
 import { CATEGORIES } from './ProductsToolbar';
+import { ETA_UNITS } from '@/lib/eta/codes';
 
 const label = 'text-ink-2 mb-1.5 block text-xs font-bold';
 const input =
@@ -67,6 +68,9 @@ function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
       category: 'software',
       stock: '',
       lowStockAt: '',
+      etaCodeType: '',
+      etaCode: '',
+      etaUnit: '',
     };
   }
   return {
@@ -79,6 +83,9 @@ function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
     // Not edited here (it's shown read-only); a valid value so the form can be saved.
     stock: item.stock !== undefined ? String(Math.max(0, item.stock)) : '',
     lowStockAt: item.lowStockAt !== undefined ? String(item.lowStockAt) : '',
+    etaCodeType: item.etaCodeType ?? '',
+    etaCode: item.etaCode ?? '',
+    etaUnit: item.etaUnit ?? '',
   };
 }
 
@@ -364,6 +371,73 @@ export default function ItemSheet({
                 </div>
               </div>
             )}
+
+            {/* كود الصنف في منظومة الفاتورة الإلكترونية */}
+            <div className="border-line space-y-3 border-t pt-4">
+              <div>
+                <p className="text-ink text-xs font-extrabold">{t('eta.title')}</p>
+                <p className="text-muted mt-0.5 text-[11px] leading-5">{t('eta.hint')}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label id="item-eta-type-label" className={label}>
+                    {t('eta.codeType')}
+                  </label>
+                  <Controller
+                    name="etaCodeType"
+                    control={control}
+                    render={({ field: f }) => (
+                      <Select value={f.value || 'none'} onValueChange={(v) => f.onChange(v === 'none' || !v ? '' : v)}>
+                        <SelectTrigger id="item-eta-type" aria-labelledby="item-eta-type-label" ref={f.ref} onBlur={f.onBlur} className={selectTrigger}>
+                          <SelectValue>{t(`eta.codeTypes.${f.value || 'none'}`)}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent className={selectContent}>
+                          {(['none', 'EGS', 'GS1'] as const).map((v) => (
+                            <SelectItem key={v} value={v} className={selectItem}>
+                              {t(`eta.codeTypes.${v}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  {error(errors.etaCodeType?.message)}
+                </div>
+                <div>
+                  <label id="item-eta-unit-label" className={label}>
+                    {t('eta.unit')}
+                  </label>
+                  <Controller
+                    name="etaUnit"
+                    control={control}
+                    render={({ field: f }) => (
+                      <Select value={f.value || 'none'} onValueChange={(v) => f.onChange(v === 'none' || !v ? '' : v)}>
+                        <SelectTrigger id="item-eta-unit" aria-labelledby="item-eta-unit-label" ref={f.ref} onBlur={f.onBlur} className={selectTrigger}>
+                          <SelectValue>{f.value ? `${t(`eta.units.${f.value}`)} (${f.value})` : t('eta.unitDefault')}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent className={selectContent}>
+                          <SelectItem value="none" className={selectItem}>
+                            {t('eta.unitDefault')}
+                          </SelectItem>
+                          {ETA_UNITS.map((u) => (
+                            <SelectItem key={u} value={u} className={selectItem}>
+                              {t(`eta.units.${u}`)} ({u})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="item-eta-code" className={label}>
+                  {t('eta.code')}
+                </label>
+                <Input id="item-eta-code" dir="ltr" placeholder="EG-123456789-0001" className={input} {...register('etaCode')} />
+                {error(errors.etaCode?.message)}
+              </div>
+            </div>
           </div>
 
           <div className={sheetFooterBar}>

@@ -1,11 +1,11 @@
 // components/customers/AddCustomerSheet.tsx
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
-import { Loader2, Pencil, UserPlus, X } from 'lucide-react';
+import { ChevronDown, FileCheck2, Loader2, Pencil, UserPlus, X } from 'lucide-react';
 import { FieldError } from '@/component/form-parts';
 import {
   dialogClose,
@@ -32,6 +32,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { rtlLocales } from '@/i18n/routing';
 import type { Owner } from '@/lib/mock/customers';
 import { cn } from '@/lib/utils';
+import { GOVERNORATES_AR } from '@/lib/eta/codes';
+import { ChipGroup } from '@/component/form-parts';
 import OwnerPicker, { useOwnerInvite } from '@/component/dashbord/team/OwnerPicker';
 import {
   createCustomerSchema,
@@ -53,6 +55,12 @@ const emptyValues = (ownerId: string): CustomerFormValues => ({
   ownerId,
   taxNumber: '',
   notes: '',
+  etaType: '',
+  nationalId: '',
+  country: '',
+  governorate: '',
+  street: '',
+  buildingNumber: '',
 });
 
 function CustomerForm({
@@ -80,6 +88,8 @@ function CustomerForm({
         phoneInvalid: t('errors.phoneInvalid'),
         emailInvalid: t('errors.emailInvalid'),
         notesMax: t('errors.notesMax'),
+        nationalIdInvalid: t('errors.nationalIdInvalid'),
+        countryInvalid: t('errors.countryInvalid'),
       }),
     [t],
   );
@@ -95,6 +105,11 @@ function CustomerForm({
   });
   // Someone new can be invited onto the team from the owner picker.
   const ownerInvite = useOwnerInvite();
+  // The e-invoicing details: open when any is filled (or after a failed check inside).
+  const [etaOpen, setEtaOpen] = useState(() =>
+    Boolean(initial && (initial.etaType || initial.nationalId || initial.governorate || initial.street || initial.buildingNumber)),
+  );
+  const etaErrors = Boolean(errors.nationalId || errors.country);
 
   return (
     <>
@@ -224,6 +239,91 @@ function CustomerForm({
               {...register('taxNumber')}
             />
             <FieldError message={errors.taxNumber?.message} />
+          </div>
+
+          {/* بيانات الفاتورة الإلكترونية (منظومة الضرائب) */}
+          <div className="border-line rounded-btn border">
+            <button
+              type="button"
+              onClick={() => setEtaOpen(!etaOpen)}
+              aria-expanded={etaOpen || etaErrors}
+              className="text-ink flex w-full items-center gap-2 px-4 py-3 text-start text-sm font-bold"
+            >
+              <FileCheck2 className="text-brand size-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {t('eta.title')}
+                <span className="text-muted block text-[11px] font-normal">{t('eta.hint')}</span>
+              </span>
+              <ChevronDown className={cn('text-muted size-4 shrink-0 transition-transform', (etaOpen || etaErrors) && 'rotate-180')} />
+            </button>
+            {(etaOpen || etaErrors) && (
+              <div className="border-line space-y-4 border-t p-4">
+                <div>
+                  <p id="c-eta-type" className={labelClass}>
+                    {t('eta.type')}
+                  </p>
+                  <Controller
+                    control={control}
+                    name="etaType"
+                    render={({ field }) => (
+                      <ChipGroup
+                        labelId="c-eta-type"
+                        value={field.value}
+                        onChange={field.onChange}
+                        className="grid-cols-2 sm:grid-cols-4"
+                        options={[
+                          { value: '', label: t('eta.types.auto') },
+                          { value: 'B', label: t('eta.types.B') },
+                          { value: 'P', label: t('eta.types.P') },
+                          { value: 'F', label: t('eta.types.F') },
+                        ]}
+                      />
+                    )}
+                  />
+                  <p className="text-muted mt-1.5 text-[11px] leading-5">{t('eta.typeHint')}</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="c-nid" className={labelClass}>
+                      {t('eta.nationalId')}
+                    </Label>
+                    <Input id="c-nid" dir="ltr" inputMode="numeric" autoComplete="off" placeholder="29001011234567" aria-invalid={!!errors.nationalId} className={fieldClass} {...register('nationalId')} />
+                    <FieldError message={errors.nationalId?.message} />
+                  </div>
+                  <div>
+                    <Label htmlFor="c-country" className={labelClass}>
+                      {t('eta.country')}
+                    </Label>
+                    <Input id="c-country" dir="ltr" autoComplete="off" placeholder="EG" maxLength={2} aria-invalid={!!errors.country} className={cn(fieldClass, 'uppercase')} {...register('country')} />
+                    <FieldError message={errors.country?.message} />
+                  </div>
+                  <div>
+                    <Label htmlFor="c-gov" className={labelClass}>
+                      {t('eta.governorate')}
+                    </Label>
+                    <Input id="c-gov" list="c-governorates" autoComplete="off" className={fieldClass} {...register('governorate')} />
+                    <datalist id="c-governorates">
+                      {GOVERNORATES_AR.map((g) => (
+                        <option key={g} value={g} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <Label htmlFor="c-street" className={labelClass}>
+                      {t('eta.street')}
+                    </Label>
+                    <Input id="c-street" autoComplete="off" className={fieldClass} {...register('street')} />
+                  </div>
+                  <div>
+                    <Label htmlFor="c-building" className={labelClass}>
+                      {t('eta.buildingNumber')}
+                    </Label>
+                    <Input id="c-building" autoComplete="off" className={fieldClass} {...register('buildingNumber')} />
+                  </div>
+                </div>
+                <p className="text-muted text-[11px] leading-5">{t('eta.cityNote')}</p>
+              </div>
+            )}
           </div>
 
           {/* ملاحظات */}

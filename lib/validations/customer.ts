@@ -7,6 +7,8 @@ type CustomerMessages = {
   phoneInvalid: string;
   emailInvalid: string;
   notesMax: string;
+  nationalIdInvalid: string;
+  countryInvalid: string;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,6 +24,13 @@ export const createCustomerSchema = (m: CustomerMessages) =>
     ownerId: z.string().min(1),
     taxNumber: z.string().trim().max(30),
     notes: z.string().max(500, m.notesMax),
+    // E-invoicing (ETA): '' = decided by the tax number (B with one, else P).
+    etaType: z.enum(['', 'B', 'P', 'F']),
+    nationalId: z.string().trim().refine((v) => v === '' || /^\d{14}$/.test(v), m.nationalIdInvalid),
+    country: z.string().trim().refine((v) => v === '' || /^[A-Za-z]{2}$/.test(v), m.countryInvalid),
+    governorate: z.string().trim().max(100),
+    street: z.string().trim().max(200),
+    buildingNumber: z.string().trim().max(100),
   });
 
 export type CustomerFormValues = z.infer<ReturnType<typeof createCustomerSchema>>;
@@ -39,5 +48,11 @@ export function customerToFormValues(c: Customer): CustomerFormValues {
     ownerId: c.ownerId,
     taxNumber: c.taxNumber ?? '',
     notes: c.notes ?? '',
+    etaType: c.etaType ?? '',
+    nationalId: c.nationalId ?? '',
+    country: c.country ?? '',
+    governorate: c.governorate ?? '',
+    street: c.street ?? '',
+    buildingNumber: c.buildingNumber ?? '',
   };
 }

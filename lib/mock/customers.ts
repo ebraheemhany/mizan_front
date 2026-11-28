@@ -15,6 +15,13 @@ export type Customer = {
   status: CustomerStatus;
   taxNumber?: string;
   notes?: string;
+  /** E-invoicing (ETA): B business, P person, F abroad (unset: B with a tax number, else P). */
+  etaType?: 'B' | 'P' | 'F';
+  nationalId?: string;
+  country?: string;
+  governorate?: string;
+  street?: string;
+  buildingNumber?: string;
 };
 
 export const OWNERS: Owner[] = [

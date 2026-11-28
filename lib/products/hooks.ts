@@ -21,6 +21,9 @@ export type ApiProduct = {
   category: ItemCategory;
   stock: number | null;
   lowStockAt: number | null;
+  etaCodeType: 'GS1' | 'EGS' | null;
+  etaCode: string | null;
+  etaUnit: string | null;
   usageCount: number;
   createdAt: string;
 };
@@ -53,6 +56,10 @@ export type ProductInput = {
   category: ItemCategory;
   stock?: string;
   lowStockAt?: string;
+  // E-invoicing (ETA); '' clears.
+  etaCodeType?: string;
+  etaCode?: string;
+  etaUnit?: string;
 };
 
 /** API product -> the shape the existing table and sheet use. */
@@ -68,6 +75,9 @@ export function toUiItem(p: ApiProduct): CatalogItem {
     category: p.category,
     stock: p.stock ?? undefined,
     lowStockAt: p.lowStockAt ?? undefined,
+    etaCodeType: p.etaCodeType ?? undefined,
+    etaCode: p.etaCode ?? undefined,
+    etaUnit: p.etaUnit ?? undefined,
     usageCount: p.usageCount,
   };
 }
@@ -85,6 +95,9 @@ export function formToInput(values: ItemFormValues, { withStock = true }: { with
     price: values.price.trim(),
     taxRate: values.taxRate.trim(),
     category: values.category,
+    etaCodeType: values.etaCodeType,
+    etaCode: values.etaCode.trim(),
+    etaUnit: values.etaUnit,
   };
   if (values.type === 'product') {
     if (withStock) input.stock = values.stock.trim() || '0';
