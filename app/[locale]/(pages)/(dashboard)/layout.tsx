@@ -1,6 +1,7 @@
 // app/[locale]/(pages)/(dashboard)/layout.tsx
 import { setRequestLocale } from 'next-intl/server';
 import AppSidebar from '@/component/dashbord/AppSidebar';
+import AssistantLauncher from '@/component/dashbord/assistant/AssistantLauncher';
 import MobileHeader from '@/component/dashbord/MobileHeader';
 import TopBar from '@/component/dashbord/TopBar';
 import VerifyEmailBanner from '@/component/dashbord/VerifyEmailBanner';
@@ -26,6 +27,7 @@ export default async function DashboardLayout({
           <VerifyEmailBanner />
           <main className="p-4 sm:p-6 lg:p-8">{children}</main>
         </div>
+        <AssistantLauncher />
       </div>
     </SessionProvider>
   );

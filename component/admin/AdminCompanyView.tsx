@@ -294,6 +294,9 @@ function Plan({ data }: { data: AdminCompanyDetail }) {
         {[
           { label: t('limits.users'), used: data.plan.users.used, limit: data.plan.users.limit },
           { label: t('limits.invoices'), used: data.plan.invoicesThisMonth.used, limit: data.plan.invoicesThisMonth.limit },
+          ...(data.plan.assistantThisMonth
+            ? [{ label: t('limits.assistant'), used: data.plan.assistantThisMonth.used, limit: data.plan.assistantThisMonth.limit }]
+            : []),
         ].map((row) => {
           const percent = meter(row.used, row.limit);
           return (
@@ -313,6 +316,16 @@ function Plan({ data }: { data: AdminCompanyDetail }) {
           );
         })}
       </div>
+
+      {data.plan.assistantThisMonth?.tokens && (
+        <p className="text-muted mt-2 text-[11px] leading-5 tabular-nums">
+          {t('limits.assistantTokens', {
+            input: n(data.plan.assistantThisMonth.tokens.input + data.plan.assistantThisMonth.tokens.cacheWrite),
+            cached: n(data.plan.assistantThisMonth.tokens.cacheRead),
+            output: n(data.plan.assistantThisMonth.tokens.output),
+          })}
+        </p>
+      )}
 
       {s && s.status !== 'ended' && (
         <dl className="border-line mt-4 space-y-2 border-t pt-4 text-xs">

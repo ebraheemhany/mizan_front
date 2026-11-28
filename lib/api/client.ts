@@ -245,6 +245,25 @@ async function withSession(init: (token: string | null) => RequestInit, path: st
 }
 
 /**
+ * A signed-in POST whose answer streams (server-sent events): returns the open response
+ * for the caller to read. An error before the stream starts throws ApiError as api() does.
+ */
+export async function apiStream(path: string, body: unknown): Promise<Response> {
+  return withSession(
+    (token) => ({
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    }),
+    path,
+  );
+}
+
+/**
  * Uploads a file as the request body (PUT): the server checks its real type and
  * size. Its name travels in X-File-Name (URI-encoded, so Arabic names survive).
  */

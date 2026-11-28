@@ -61,6 +61,12 @@ export type AdminCompanyDetail = {
     price: number;
     users: { used: number; limit: number };
     invoicesThisMonth: { used: number; limit: number | null };
+    /** The assistant (Claude): messages against the plan, and the tokens Mizan pays for (older servers: missing). */
+    assistantThisMonth?: {
+      used: number;
+      limit: number;
+      tokens: { input: number; output: number; cacheRead: number; cacheWrite: number } | null;
+    };
   };
   subscription: {
     plan: PlanId;

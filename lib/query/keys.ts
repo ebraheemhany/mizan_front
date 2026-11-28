@@ -147,4 +147,10 @@ export const queryKeys = {
   },
   /** Public: what an invite link points to (no login). */
   invitationPreview: (token: string) => ['invitation-preview', token] as const,
+  /** The assistant (Claude): on or off with the month's usage, and the user's conversations. */
+  assistant: {
+    status: ['assistant', 'status'] as const,
+    conversations: ['assistant', 'conversations'] as const,
+    conversation: (id: string) => ['assistant', 'conversation', id] as const,
+  },
 };
