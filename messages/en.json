@@ -4683,7 +4683,8 @@
       "NOT_FOUND": "Conversation not found.",
       "UNAUTHORIZED": "Your session ended, sign in again.",
       "ASSISTANT_SUSPENDED": "The assistant is paused for now. The rest of Mizan works as usual.",
-      "ASSISTANT_CONVERSATION_FULL": "This conversation is too long. Start a new one with the button at the top."
+      "ASSISTANT_CONVERSATION_FULL": "This conversation is too long. Start a new one with the button at the top.",
+      "ASSISTANT_QUOTA": "The assistant's free quota is used up for now. Try again a bit later; the rest of Mizan works as usual."
     },
     "method": {
       "POST": "Create / do",
