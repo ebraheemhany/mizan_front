@@ -25,6 +25,10 @@ export type Expense = {
   paidFrom?: ExpenseSource // بيتحدد لما المصروف يتدفع
   dueDate?: string // للمستحق بس
   vendor?: string
+  /** The supplier in the list (the page at /suppliers/<id>); vendor is its name. */
+  supplierId?: string
+  /** The VAT included in amount (input VAT); 0 when none. */
+  vat?: number
   /** The attached receipt (an image or a PDF), if any. */
   receipt?: { contentType: string; size: number; name: string | null } | null
 }

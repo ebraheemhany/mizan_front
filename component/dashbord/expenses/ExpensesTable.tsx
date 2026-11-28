@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FileText, ImageIcon, Paperclip, X } from 'lucide-react';
 
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { useMoney } from '@/lib/money';
 import type { Expense } from '@/lib/mock/expenses';
@@ -78,7 +79,16 @@ function ReceiptCell({ expense, actions }: { expense: Expense; actions?: Receipt
 const th = 'text-ink-2 px-4 py-3 text-start text-xs font-bold';
 const td = 'px-4 py-3.5 text-xs';
 
-export default function ExpensesTable({ rows, receipts }: { rows: Expense[]; receipts?: ReceiptActions }) {
+export default function ExpensesTable({
+  rows,
+  receipts,
+  onPay,
+}: {
+  rows: Expense[];
+  receipts?: ReceiptActions;
+  /** Paying a due expense (for roles that can change expenses). */
+  onPay?: (expense: Expense) => void;
+}) {
   const t = useTranslations('Expenses');
   const format = useFormatter();
   const money = useMoney();
@@ -112,7 +122,17 @@ export default function ExpensesTable({ rows, receipts }: { rows: Expense[]; rec
               <td className={cn(td, 'text-ink-2 tabular-nums')}>
                 {date(e.date, true)}
               </td>
-              <td className={cn(td, 'text-ink font-bold')}>{e.title}</td>
+              <td className={td}>
+                <p className="text-ink font-bold">{e.title}</p>
+                {e.vendor &&
+                  (e.supplierId ? (
+                    <Link href={`/suppliers/${e.supplierId}`} className="text-muted hover:text-brand mt-0.5 inline-block text-[11px] hover:underline">
+                      {e.vendor}
+                    </Link>
+                  ) : (
+                    <p className="text-muted mt-0.5 text-[11px]">{e.vendor}</p>
+                  ))}
+              </td>
               <td className={td}>
                 <span className="bg-neutral-soft text-ink-2 rounded-md px-2 py-1 text-[11px] font-semibold">
                   {t(`categories.${e.category}`)}
@@ -123,6 +143,9 @@ export default function ExpensesTable({ rows, receipts }: { rows: Expense[]; rec
               </td>
               <td className={cn(td, 'text-ink font-bold tabular-nums')}>
                 {money(e.amount)}
+                {(e.vat ?? 0) > 0 && (
+                  <p className="text-muted mt-0.5 text-[11px] font-semibold">{t('table.vatIncluded', { vat: money(e.vat ?? 0) })}</p>
+                )}
               </td>
               <td className={td}>
                 <span
@@ -145,6 +168,15 @@ export default function ExpensesTable({ rows, receipts }: { rows: Expense[]; rec
                       ? t('status.due', { date: date(e.dueDate, false) })
                       : t('status.unpaid')}
                 </span>
+                {e.status === 'due' && onPay && (
+                  <button
+                    type="button"
+                    onClick={() => onPay(e)}
+                    className="text-brand hover:bg-brand-soft ms-1.5 rounded-md px-2 py-1 text-[11px] font-bold"
+                  >
+                    {t('table.pay')}
+                  </button>
+                )}
               </td>
               <td className={td}>
                 <ReceiptCell expense={e} actions={receipts} />

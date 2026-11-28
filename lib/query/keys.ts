@@ -120,6 +120,12 @@ export const queryKeys = {
     nextCode: (type: string) => ['products', 'next-code', type] as const,
   },
   /** Employees (paid plans): the list, the cards, one employee (with a year's attendance). */
+  /** Suppliers (who the company buys from) and what is owed to them. */
+  suppliers: {
+    all: ['suppliers'] as const,
+    list: (q: string) => ['suppliers', 'list', q] as const,
+    detail: (id: string) => ['suppliers', 'detail', id] as const,
+  },
   employees: {
     all: ['employees'] as const,
     list: (params: object) => ['employees', 'list', params] as const,

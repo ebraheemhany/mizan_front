@@ -3,11 +3,13 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { receiptProblem } from '@/lib/expenses/hooks';
+import { useSettings } from '@/lib/settings/hooks';
+import { useSuppliers } from '@/lib/suppliers/hooks';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +42,12 @@ const inputClass =
 const label = 'text-ink-2 mb-1.5 block text-xs font-bold';
 
 const SOURCES: ExpenseSource[] = ['cash', 'bank', 'card'];
+/** "due": bought now, paid later (owed to the supplier until then). */
+type PaidFrom = ExpenseSource | 'due';
+const PAID_FROM: PaidFrom[] = [...SOURCES, 'due'];
+
+/** The VAT inside an amount that includes it, at `rate` percent, to the piastre. */
+const vatIn = (amount: number, rate: number) => Math.round((amount * rate * 100) / (100 + rate)) / 100;
 
 export default function QuickAddCard({
   onAdd,
@@ -55,11 +63,19 @@ export default function QuickAddCard({
   const [receipt, setReceipt] = useState<File | null>(null);
   const receiptName = receipt?.name ?? null;
 
+  // VAT on purchases only matters to a company that charges VAT; its rate fills the field.
+  const settings = useSettings();
+  const vatOn = settings.data?.taxes.vatEnabled ?? false;
+  const vatRate = Number(settings.data?.taxes.vatRate ?? 14);
+  // The supplier field suggests the ones in the list; a new name is added on save.
+  const suppliers = useSuppliers();
+
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<QuickExpenseValues>({
     resolver: zodResolver(quickExpenseSchema),
@@ -70,8 +86,17 @@ export default function QuickAddCard({
       // Today on the user's device.
       date: toIso(new Date()),
       paidFrom: 'cash',
+      vendor: '',
+      vat: '',
     },
   });
+  const paidFrom = useWatch({ control, name: 'paidFrom' });
+  const amount = useWatch({ control, name: 'amount' });
+
+  function fillVat() {
+    const value = Number(String(amount ?? '').replace(/,/g, ''));
+    if (value > 0) setValue('vat', vatIn(value, vatRate).toFixed(2), { shouldValidate: true });
+  }
 
   const error = (key?: string) =>
     key ? (
@@ -82,7 +107,7 @@ export default function QuickAddCard({
 
   async function submit(values: QuickExpenseValues) {
     if (!(await onAdd(values, receipt))) return;
-    reset({ ...values, title: '', amount: '' });
+    reset({ ...values, title: '', amount: '', vat: '' });
     setReceipt(null);
     if (fileRef.current) fileRef.current.value = '';
   }
@@ -123,6 +148,51 @@ export default function QuickAddCard({
           {...register('amount')}
         />
         {error(errors.amount?.message)}
+      </div>
+
+      {vatOn && (
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label htmlFor="qa-vat" className="text-ink-2 block text-xs font-bold">
+              {t('fields.vat')}
+            </label>
+            <button
+              type="button"
+              onClick={fillVat}
+              className="text-brand hover:text-brand-deep rounded-sm text-[11px] font-bold hover:underline"
+            >
+              {t('vatFill', { rate: vatRate })}
+            </button>
+          </div>
+          <Input
+            id="qa-vat"
+            inputMode="decimal"
+            placeholder={t('placeholders.vat')}
+            aria-invalid={!!errors.vat}
+            className={inputClass}
+            {...register('vat')}
+          />
+          {errors.vat?.message ? error(errors.vat.message) : <p className="text-muted mt-1 text-[11px] leading-5">{t('vatHint')}</p>}
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="qa-vendor" className={label}>
+          {t('fields.vendor')}
+        </label>
+        <Input
+          id="qa-vendor"
+          list="qa-vendor-list"
+          maxLength={120}
+          autoComplete="off"
+          placeholder={t('placeholders.vendor')}
+          className={inputClass}
+          {...register('vendor')}
+        />
+        <datalist id="qa-vendor-list">
+          {suppliers.data?.items.map((s) => <option key={s.id} value={s.name} />)}
+        </datalist>
+        {error(errors.vendor?.message)}
       </div>
 
       <div>
@@ -180,16 +250,16 @@ export default function QuickAddCard({
                 onBlur={sourceField.onBlur}
                 className="rounded-btn border-line-strong bg-surface text-ink hover:border-brand/50 focus-visible:border-brand focus-visible:ring-brand/15 h-11 w-full text-xs font-semibold shadow-sm transition-colors focus-visible:ring-2"
               >
-                <SelectValue>{tSources(sourceField.value)}</SelectValue>
+                <SelectValue>{sourceField.value === 'due' ? t('due') : tSources(sourceField.value)}</SelectValue>
               </SelectTrigger>
               <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
-                {SOURCES.map((source) => (
+                {PAID_FROM.map((source) => (
                   <SelectItem
                     key={source}
                     value={source}
                     className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                   >
-                    {tSources(source)}
+                    {source === 'due' ? t('due') : tSources(source)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -197,6 +267,28 @@ export default function QuickAddCard({
           )}
         />
       </div>
+
+      {paidFrom === 'due' && (
+        <div>
+          <label htmlFor="qa-due-date" className={label}>
+            {t('fields.dueDate')}
+          </label>
+          <Controller
+            name="dueDate"
+            control={control}
+            render={({ field: dueField }) => (
+              <DateField
+                id="qa-due-date"
+                value={dueField.value ?? ''}
+                onChange={dueField.onChange}
+                placeholder={t('placeholders.dueDate')}
+                invalid={!!errors.dueDate}
+              />
+            )}
+          />
+          {errors.dueDate?.message ? error(errors.dueDate.message) : <p className="text-muted mt-1 text-[11px] leading-5">{t('dueHint')}</p>}
+        </div>
+      )}
 
       <div>
         <label htmlFor="qa-date" className={label}>

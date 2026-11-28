@@ -48,6 +48,7 @@ function itemHref(line: AuditLine) {
   if (type === 'customer') return id ? `/customers/${id}` : null;
   if (type === 'recurring') return id ? `/invoices/recurring/${id}/edit` : null;
   if (type === 'expense') return '/expenses';
+  if (type === 'supplier') return id ? `/suppliers/${id}` : '/suppliers';
   if (type === 'product') return '/products';
   if (type === 'entry' || type === 'ledgerAccount' || type === 'period') return '/accounts';
   if (type === 'user') return '/settings';

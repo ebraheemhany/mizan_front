@@ -8,7 +8,7 @@ import { useMoney } from '@/lib/money';
 import { vatRatesOf, type VatReport } from '@/lib/reports/hooks';
 import VatCard from './VatCard';
 
-/** Output VAT is the VAT stored on issued invoices; expenses carry no input VAT yet. */
+/** Output VAT is the VAT stored on issued invoices; input VAT the VAT entered on expenses. */
 export default function VatTab({ vat }: { vat: VatReport }) {
   const t = useTranslations('Reports.vatTab');
   const tApi = useTranslations('ReportsApi');
@@ -31,9 +31,10 @@ export default function VatTab({ vat }: { vat: VatReport }) {
           hint={t('stats.inputHint')}
         />
         <StatCard
-          label={t('stats.due')}
-          value={money(vat.due)}
-          hint={t('stats.dueHint')}
+          // More VAT paid on purchases than charged on sales: a credit, carried to the next return.
+          label={vat.due < 0 ? t('stats.credit') : t('stats.due')}
+          value={money(Math.abs(vat.due))}
+          hint={vat.due < 0 ? t('stats.creditHint') : t('stats.dueHint')}
           tone={vat.due > 0 ? 'danger' : 'brand'}
           hintTone="default"
         />
@@ -70,6 +71,12 @@ export default function VatTab({ vat }: { vat: VatReport }) {
             <li className={row}>
               <span className="text-ink-2 font-semibold">{tApi('exemptSales')}</span>
               <span className="text-ink font-bold tabular-nums">{money(vat.exemptSales)}</span>
+            </li>
+            <li className={row}>
+              <span className="text-ink-2 font-semibold">
+                {t('details.taxablePurchases', { count: vat.purchasesCount })}
+              </span>
+              <span className="text-ink font-bold tabular-nums">{money(vat.taxablePurchases)}</span>
             </li>
             <li className={row}>
               <span className="text-ink-2 font-semibold">{tApi('invoicesCount')}</span>

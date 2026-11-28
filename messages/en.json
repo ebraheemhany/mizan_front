@@ -1,4 +1,89 @@
 {
+    "Suppliers": {
+      "title": "Suppliers",
+      "description": "Who you buy from: what you bought from each, and what you still owe them.",
+      "add": "New supplier",
+      "addFirst": "Add your first supplier",
+      "search": "Search by name, mobile or email",
+      "empty": "No suppliers yet. They're added when you type a supplier's name on an expense, or add them here.",
+      "noMatch": "No suppliers match this search.",
+      "stats": {
+        "count": "Suppliers",
+        "countHint": "In your list",
+        "due": "Owed to suppliers",
+        "dueHint": "{count, plural, =0 {Nothing owed} one {To one supplier} other {To # suppliers}}",
+        "how": "How is money owed recorded?",
+        "howValue": "An expense \"due later\"",
+        "howHint": "Save the expense as \"due later\", then press \"Pay\" when you pay it."
+      },
+      "columns": {
+        "supplier": "Supplier",
+        "expenses": "Expenses",
+        "billed": "Total bought",
+        "due": "Owed",
+        "last": "Last expense",
+        "date": "Date",
+        "expense": "Description",
+        "amount": "Amount",
+        "status": "Status"
+      },
+      "back": "Back",
+      "backToList": "Back to suppliers",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "{name} was deleted",
+      "detail": {
+        "subtitle": "{count, plural, =0 {No expenses yet} one {1 expense} other {# expenses}}",
+        "billed": "Total bought",
+        "billedHint": "VAT included",
+        "paid": "Paid",
+        "paidHint": "Of the total bought",
+        "due": "You owe",
+        "dueHint": "Expenses \"due later\" not paid yet",
+        "nothingDue": "Nothing owed",
+        "vat": "VAT on purchases",
+        "vatHint": "Comes off the VAT on sales",
+        "details": "Details",
+        "statement": "Statement",
+        "statementHint": "Every expense recorded for this supplier, newest first.",
+        "noExpenses": "No expenses for this supplier yet. Pick them in \"Quick add\" on the expenses page.",
+        "paidOn": "Paid {date}"
+      },
+      "deleteDialog": {
+        "title": "Delete the supplier?",
+        "description": "{name} will be removed from your suppliers.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      },
+      "dialog": {
+        "addTitle": "New supplier",
+        "editTitle": "Edit supplier",
+        "description": "Only the name is required; the rest is optional.",
+        "close": "Close",
+        "cancel": "Cancel",
+        "add": "Add supplier",
+        "save": "Save",
+        "added": "{name} was added",
+        "updated": "{name}'s details were saved",
+        "fields": {
+          "name": "Supplier name",
+          "phone": "Mobile",
+          "email": "Email",
+          "taxNumber": "Tax number",
+          "notes": "Notes"
+        },
+        "placeholders": {
+          "name": "e.g. Nile Supplies Co.",
+          "phone": "01012345678",
+          "email": "sales@example.com",
+          "taxNumber": "123-456-789",
+          "notes": "Anything useful: payment terms, the contact person..."
+        },
+        "errors": {
+          "nameRequired": "Enter the supplier's name"
+        }
+      }
+    },
     "OwnerPicker": {
       "search": "Search for an owner",
       "empty": "No owner found",
@@ -898,6 +983,7 @@
   }
 },
 "Nav": {
+  "suppliers": "Suppliers",
   "employees": "Employees & payroll",
   "openMenu": "Open menu",
   "menuTitle": "Navigation menu",
@@ -2072,6 +2158,7 @@
   "cta": "Follow up on collection"
 },
 "vat": {
+  "credit": "Credit in your favour (carried forward)",
   "title": "VAT summary",
   "output": "Output VAT (collected)",
   "input": "Input VAT (deductible)",
@@ -2147,14 +2234,17 @@
 },
 "vatTab": {
   "stats": {
+    "credit": "Credit in your favour",
+    "creditHint": "More VAT on purchases than on sales; the difference carries to the next return",
     "output": "Output VAT",
     "outputHint": "Collected from customers",
     "input": "Input VAT",
-    "inputHint": "Not recorded on expenses yet",
+    "inputHint": "Entered on expenses",
     "due": "Net due",
     "dueHint": "Payable to the tax authority"
   },
   "details": {
+    "taxablePurchases": "{count, plural, =0 {Purchases with VAT} one {Purchases with VAT (1 expense)} other {Purchases with VAT (# expenses)}}",
     "title": "Calculation details",
     "rate": "VAT rate",
     "taxableSales": "Taxable sales",
@@ -2191,6 +2281,16 @@
 },
 
 "Expenses": {
+  "pay": {
+    "title": "Pay an expense",
+    "description": "{title} for {amount} to {supplier}",
+    "from": "Paid from",
+    "hint": "It's recorded as paid today and no longer owed to the supplier.",
+    "cancel": "Cancel",
+    "confirm": "Paid",
+    "close": "Close",
+    "done": "{title} recorded as paid"
+  },
   "title": "Expenses",
   "summary": "{month} · {total}",
   "actions": {
@@ -2235,6 +2335,8 @@
   "all": "All time"
 },
 "table": {
+  "vatIncluded": "Incl. VAT {vat}",
+  "pay": "Pay",
   "receipt": "Receipt",
   "date": "Date",
   "title": "Description",
@@ -2261,14 +2363,24 @@
 },
 
 "quickAdd": {
+  "vatFill": "Work out {rate}%",
+  "vatHint": "As written on the bill. It comes off the VAT on sales in the VAT report.",
+  "due": "Due later (pay later)",
+  "dueHint": "It's recorded as owed to the supplier until you pay it.",
   "title": "Quick add",
   "fields": {
+    "vat": "VAT (if any)",
+    "vendor": "Supplier",
+    "dueDate": "Pay by",
     "title": "Description",
     "amount": "Amount",
     "category": "Category",
     "date": "Date"
   },
   "placeholders": {
+    "vat": "0.00",
+    "vendor": "Pick a supplier or type a new name",
+    "dueDate": "Optional",
     "title": "e.g. Internet bill"
   },
   "categories": {
@@ -2282,6 +2394,10 @@
   "receipt": "Upload receipt photo",
   "save": "Save expense",
   "errors": {
+    "vatInvalid": "Enter a valid number, with at most 2 decimals",
+    "vatTooHigh": "The VAT must be less than the amount",
+    "vendorTooLong": "The name is too long; keep it to 120 characters",
+    "dueBeforeDate": "The pay-by date can't be before the expense date",
     "titleRequired": "Enter a description",
     "amountInvalid": "Enter an amount above zero, with up to 2 decimals",
     "titleTooLong": "Keep the description to 120 characters",
@@ -3114,6 +3230,7 @@
     "books": "Books"
   },
   "items": {
+    "supplier": "Supplier: {ref}",
     "employee": "Employee: {ref}",
     "payroll": "Payroll {ref}",
     "subscription": "Subscription {ref}",
@@ -3132,6 +3249,7 @@
     "deal": "Deal: {ref}"
   },
   "itemTypes": {
+    "supplier": "Supplier",
     "employee": "Employees",
     "payroll": "Payroll",
     "subscription": "Subscription",
@@ -3143,6 +3261,9 @@
     "expense": "Expense"
   },
   "events": {
+    "supplierAdded": "Supplier added",
+    "supplierUpdated": "Supplier details changed: {fields}",
+    "supplierDeleted": "Supplier deleted",
     "employeeAdded": "Employee added",
     "employeeUpdated": "Employee updated: {fields}",
     "employeeEnded": "End of service",
@@ -3356,6 +3477,7 @@
     "expense": "Expenses"
   },
   "names": {
+    "vatInput": "VAT on purchases (input)",
     "employeeAdvances": "Employee advances",
     "salariesPayable": "Salaries payable",
     "socialInsurance": "Social insurance payable",
@@ -3577,6 +3699,9 @@
   }
 },
   "ApiErrors": {
+    "SUPPLIER_EXISTS": "There is already a supplier with this name",
+    "SUPPLIER_HAS_EXPENSES": "This supplier has expenses, so it can't be deleted",
+    "INVALID_SUPPLIER": "That supplier isn't in your list",
     "EMPLOYEE_HAS_HISTORY": "This employee has pay or advances, so they can’t be deleted. End their service instead.",
     "EMPLOYEE_ENDED": "This employee’s service has ended.",
     "ADVANCE_REPAID": "Part of this advance has been paid back, so it can’t be deleted.",

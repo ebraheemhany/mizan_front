@@ -91,6 +91,9 @@ export type VatReport = {
   due: number;
   taxableSales: number;
   exemptSales: number;
+  /** Purchases (expenses) with VAT on them: their cost (VAT excluded), and how many. */
+  taxablePurchases: number;
+  purchasesCount: number;
   invoicesCount: number;
   filingDueDate: string;
 };
@@ -141,7 +144,7 @@ type ApiAging = Money<Omit<AgingReport, 'buckets' | 'rows'>, 'total' | 'overdue'
   rows: Money<AgingRow, AgingBucketKey | 'total'>[];
 };
 
-type ApiVat = Money<VatReport, 'output' | 'input' | 'due' | 'taxableSales' | 'exemptSales'>;
+type ApiVat = Money<VatReport, 'output' | 'input' | 'due' | 'taxableSales' | 'exemptSales' | 'taxablePurchases'>;
 
 type ApiStatement = Money<Omit<CustomerStatement, 'txns'>, 'opening' | 'invoiced' | 'paid' | 'closing'> & {
   txns: Money<StatementTxn, 'amount' | 'balance'>[];
@@ -201,6 +204,8 @@ function toVat(v: ApiVat): VatReport {
     due: Number(v.due),
     taxableSales: Number(v.taxableSales),
     exemptSales: Number(v.exemptSales),
+    taxablePurchases: Number(v.taxablePurchases ?? 0),
+    purchasesCount: v.purchasesCount ?? 0,
   };
 }
 

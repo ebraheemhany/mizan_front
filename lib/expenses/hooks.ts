@@ -22,6 +22,10 @@ export type ApiExpense = {
   paidFrom: ExpenseSource | null;
   dueDate: string | null;
   vendor: string | null;
+  /** The supplier as it is now; null when none (vendor keeps the name it had). */
+  supplier?: { id: string; name: string } | null;
+  /** The VAT included in amount, 2-decimal string ("0.00" when none). */
+  vat?: string;
   createdAt: string;
   receipt?: { contentType: string; size: number; name: string | null } | null;
 };
@@ -53,7 +57,14 @@ export type NewExpense = {
   amount: string;
   category: ExpenseCategory;
   date: string;
-  paidFrom: ExpenseSource;
+  /** Paid now (from paidFrom), or due: owed to the supplier until paid. */
+  status: 'paid' | 'due';
+  paidFrom?: ExpenseSource;
+  dueDate?: string;
+  /** A supplier's name: the one in the list, or a new one the server adds. */
+  vendor?: string;
+  /** The VAT included in amount. */
+  vat?: string;
 };
 
 export function toUiExpense(e: ApiExpense): Expense {
@@ -67,7 +78,9 @@ export function toUiExpense(e: ApiExpense): Expense {
     status: e.status,
     paidFrom: e.paidFrom ?? undefined,
     dueDate: e.dueDate ?? undefined,
-    vendor: e.vendor ?? undefined,
+    vendor: e.supplier?.name ?? e.vendor ?? undefined,
+    supplierId: e.supplier?.id,
+    vat: Number(e.vat ?? 0),
     receipt: e.receipt ?? null,
   };
 }
@@ -199,6 +212,8 @@ function useAfterExpenseChange() {
     // The profit and loss report sums expenses.
     void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.ledger.all });
+    // A supplier's totals and statement come from its expenses.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.suppliers.all });
   };
 }
 
@@ -206,8 +221,17 @@ export function useAddExpense() {
   const after = useAfterExpenseChange();
   return useMutation({
     mutationFn: async (input: NewExpense) =>
-      (await api<{ expense: ApiExpense }>('/api/expenses', { method: 'POST', body: { ...input, status: 'paid' } }))
-        .expense,
+      (await api<{ expense: ApiExpense }>('/api/expenses', { method: 'POST', body: input })).expense,
+    onSuccess: after,
+  });
+}
+
+/** A due expense has been paid (from the cash box, the bank or a card). */
+export function usePayExpense() {
+  const after = useAfterExpenseChange();
+  return useMutation({
+    mutationFn: ({ id, paidFrom }: { id: string; paidFrom: ExpenseSource }) =>
+      api<{ expense: ApiExpense }>(`/api/expenses/${id}/pay`, { method: 'POST', body: { paidFrom } }),
     onSuccess: after,
   });
 }

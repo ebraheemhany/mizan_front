@@ -26,7 +26,7 @@ import {
   useExpenseList,
   useExpenseStats,
 } from '@/lib/expenses/hooks';
-import type { Expense } from '@/lib/mock/expenses';
+import type { Expense, ExpenseSource } from '@/lib/mock/expenses';
 import { useCurrency, useMoney } from '@/lib/money';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { QuickExpenseValues } from '@/lib/validations/expenses';
@@ -35,6 +35,7 @@ import { monthToDate } from '../reports/utils';
 import CategoryBreakdown from './CategoryBreakdown';
 import ExpensesTable from './ExpensesTable';
 import ExpensesToolbar from './ExpensesToolbar';
+import PayExpenseDialog from './PayExpenseDialog';
 import QuickAddCard from './QuickAddCard';
 import { DEFAULT_FILTERS, PAGE_SIZE, shiftMonth, type Filters } from './utils';
 
@@ -63,6 +64,8 @@ function ExpensesContent() {
 
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
+  // A due expense being paid (the dialog asks where the money came from).
+  const [paying, setPaying] = useState<Expense | null>(null);
 
   const query = useDebouncedValue(filters.query.trim(), 300);
   const listParams = { q: query || undefined, category: filters.category, period: filters.period };
@@ -118,12 +121,16 @@ function ExpensesContent() {
 
   async function add(values: QuickExpenseValues, receipt: File | null) {
     try {
+      const due = values.paidFrom === 'due';
       const expense = await addExpense.mutateAsync({
         title: values.title.trim(),
         amount: values.amount,
         category: values.category,
         date: values.date,
-        paidFrom: values.paidFrom,
+        status: due ? 'due' : 'paid',
+        ...(due ? (values.dueDate ? { dueDate: values.dueDate } : {}) : { paidFrom: values.paidFrom as ExpenseSource }),
+        ...(values.vendor?.trim() ? { vendor: values.vendor.trim() } : {}),
+        ...(values.vat && Number(values.vat) > 0 ? { vat: values.vat } : {}),
       });
       // The receipt goes up once the expense exists; if that fails the expense stays (attach it from the table).
       if (receipt) {
@@ -274,7 +281,7 @@ function ExpensesContent() {
             <div className="border-line text-muted border-t px-4 py-14 text-center text-sm">{t('empty')}</div>
           ) : (
             <div className={listQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-              <ExpensesTable rows={rows} receipts={receiptActions} />
+              <ExpensesTable rows={rows} receipts={receiptActions} onPay={setPaying} />
               <Pagination page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPageChange={setPage} />
             </div>
           )}
@@ -285,6 +292,7 @@ function ExpensesContent() {
           <QuickAddCard onAdd={add} />
         </div>
       </div>
+      <PayExpenseDialog expense={paying} onClose={() => setPaying(null)} />
     </div>
   );
 }

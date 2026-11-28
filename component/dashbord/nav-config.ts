@@ -14,6 +14,7 @@ import {
   Receipt,
   Settings,
   ShieldCheck,
+  Truck,
   Users,
   Wallet,
   type LucideIcon,
@@ -22,7 +23,7 @@ import {
 import type { Permission } from '@/lib/auth/permissions';
 
 export type NavKey =
-  | 'dashboard' | 'customers' | 'deals' | 'quotes' | 'invoices' | 'expenses'
+  | 'dashboard' | 'customers' | 'deals' | 'quotes' | 'invoices' | 'expenses' | 'suppliers'
   | 'reports' | 'products' | 'payments' | 'tasks' | 'employees' | 'settings' | 'accounts' | 'auditLog'
   | 'desktopApp' | 'admin';
 
@@ -46,6 +47,7 @@ export const NAV_GROUPS: NavItem[][] = [
     { key: 'quotes', href: '/quotes', icon: FileSignature },
     { key: 'invoices', href: '/invoices', icon: Receipt },
     { key: 'expenses', href: '/expenses', icon: Wallet, permission: 'expenses' },
+    { key: 'suppliers', href: '/suppliers', icon: Truck, permission: 'expenses' },
     { key: 'reports', href: '/reports', icon: BarChart3, permission: 'reports' },
     { key: 'products', href: '/products', icon: Package },
     { key: 'payments', href: '/payments', icon: CreditCard },

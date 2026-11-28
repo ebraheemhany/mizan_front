@@ -32,9 +32,9 @@ export default function VatCard({ vat }: { vat: VatReport }) {
           </span>
         </li>
         <li className={row}>
-          <span className="text-ink font-extrabold">{t('due')}</span>
-          <span className="text-danger font-extrabold tabular-nums">
-            {money(vat.due)}
+          <span className="text-ink font-extrabold">{vat.due < 0 ? t('credit') : t('due')}</span>
+          <span className={vat.due < 0 ? 'text-brand-deep font-extrabold tabular-nums' : 'text-danger font-extrabold tabular-nums'}>
+            {money(Math.abs(vat.due))}
           </span>
         </li>
         <li className={row}>
