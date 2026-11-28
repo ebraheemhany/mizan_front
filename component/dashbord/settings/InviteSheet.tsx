@@ -26,8 +26,8 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ApiError } from '@/lib/api/client';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
-import { INVITE_ROLES } from '@/lib/auth/permissions';
-import { useInviteMutation } from '@/lib/team/hooks';
+import { INVITE_ROLES, parseRoleValue, roleValue } from '@/lib/auth/permissions';
+import { useCustomRoles, useInviteMutation } from '@/lib/team/hooks';
 import { cn } from '@/lib/utils';
 import { inviteSchema, type InviteValues } from '@/lib/validations/invite';
 import SettingsSelect from './SettingsSelect';
@@ -45,6 +45,7 @@ export default function InviteSheet({
   const t = useTranslations('Settings.users.invite');
   const tTeam = useTranslations('Team');
   const tr = useTranslations('Settings.users.roles');
+  const customRoles = useCustomRoles(open);
   const locale = useLocale();
   const errorMessage = useApiErrorMessage();
   const invite = useInviteMutation();
@@ -83,7 +84,8 @@ export default function InviteSheet({
 
   async function submit(values: InviteValues) {
     try {
-      const result = await invite.mutateAsync({ ...values, locale: locale === 'en' ? 'en' : 'ar' });
+      const { role, ...person } = values;
+      const result = await invite.mutateAsync({ ...person, ...parseRoleValue(role), locale: locale === 'en' ? 'en' : 'ar' });
       const { email } = result.invitation;
       setCreated({ name: values.name, email, url: result.inviteUrl, emailSent: result.emailSent });
       if (result.emailSent) toast.success(tTeam('toasts.invited', { email }));
@@ -205,7 +207,11 @@ export default function InviteSheet({
                       id="invite-role"
                       value={field.value}
                       onValueChange={field.onChange}
-                      options={INVITE_ROLES.map((role) => ({ value: role, label: tr(role) }))}
+                      options={[
+                        ...INVITE_ROLES.map((role) => ({ value: role, label: tr(role) })),
+                        // The company's own roles, by the names the owner gave them.
+                        ...(customRoles.data ?? []).map((r) => ({ value: roleValue('custom', r.id), label: r.name })),
+                      ]}
                     />
                   )}
                 />

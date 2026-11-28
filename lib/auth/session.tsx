@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/navigation';
 import { safeNextPath } from '@/lib/auth/constants';
+import { setSessionPermissions } from '@/lib/auth/permissions';
 import { api, continueWithGoogle, login, logout, refreshSession, type SessionUser } from '@/lib/api/client';
 import { CurrencyProvider } from '@/lib/money';
 import { queryKeys } from '@/lib/query/keys';
@@ -56,7 +57,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Nothing of the app is shown until we know who is logged in; then every amount is
   // in the company's currency.
-  return user ? <CurrencyProvider currency={user.company.currency}>{children}</CurrencyProvider> : <SessionLoading />;
+  if (!user) return <SessionLoading />;
+  // Before anything below asks can(): a custom role's permissions come from the session.
+  setSessionPermissions(user.permissions);
+  return <CurrencyProvider currency={user.company.currency}>{children}</CurrencyProvider>;
 }
 
 function SessionUnreachable({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {

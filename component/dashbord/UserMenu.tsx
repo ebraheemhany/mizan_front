@@ -12,18 +12,19 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { useRoleLabel } from '@/lib/auth/role-label';
 import { useLogoutMutation, useSession } from '@/lib/auth/session';
 
 export default function UserMenu() {
   const t = useTranslations('UserMenu');
-  const tTop = useTranslations('TopBar');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const session = useSession();
   const logoutMutation = useLogoutMutation();
 
-  const user = { name: session.fullName, role: session.role };
+  const roleLabel = useRoleLabel('TopBar.roles');
+  const user = { name: session.fullName, role: roleLabel(session.role, session.customRole) };
 
   const initial = Array.from(user.name)[0];
   const nextLocale = locale === 'ar' ? 'en' : 'ar';
@@ -39,7 +40,7 @@ export default function UserMenu() {
             {user.name}
           </span>
           <span className="text-muted mt-0.5 block text-[10px] leading-4 font-semibold">
-            {tTop(`roles.${user.role}`)}
+            {user.role}
           </span>
         </span>
         <span
@@ -67,7 +68,7 @@ export default function UserMenu() {
               {user.name}
             </p>
             <p className="text-muted mt-0.5 truncate text-[11px] font-medium">
-              {tTop(`roles.${user.role}`)}
+              {user.role}
             </p>
           </div>
         </div>

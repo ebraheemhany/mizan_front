@@ -9,10 +9,12 @@ import { toast } from 'sonner';
 import ConfirmDialog from '@/component/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
-import { INVITE_ROLES, PERMISSIONS, ROLES, can, type InvitableRole } from '@/lib/auth/permissions';
+import { INVITE_ROLES, PERMISSIONS, ROLES, can, parseRoleValue, roleValue, type RoleValue } from '@/lib/auth/permissions';
+import { useRoleLabel } from '@/lib/auth/role-label';
 import { useSession } from '@/lib/auth/session';
 import {
   useChangeRoleMutation,
+  useCustomRoles,
   usePendingInvitations,
   useRemoveMemberMutation,
   useRevokeInvitationMutation,
@@ -20,6 +22,7 @@ import {
   type PendingInvitation,
   type TeamMember,
 } from '@/lib/team/hooks';
+import CustomRolesCard from './CustomRolesCard';
 import InviteSheet from './InviteSheet';
 import SettingsSelect from './SettingsSelect';
 
@@ -32,7 +35,8 @@ export default function UsersSection() {
 
   return (
     <div id="settings-users" className="grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-2">
-      {can(user.role, 'settings') ? (
+      {/* Team management is the owner's, whatever another role may do in settings. */}
+      {user.role === 'owner' ? (
         <TeamCard currentUserId={user.id} />
       ) : (
         <section className={card}>
@@ -41,6 +45,7 @@ export default function UsersSection() {
         </section>
       )}
       <PermissionsCard />
+      {user.role === 'owner' && <CustomRolesCard />}
     </div>
   );
 }
@@ -62,6 +67,13 @@ function TeamCard({ currentUserId }: { currentUserId: string }) {
 
   const members = useTeamMembers();
   const invitations = usePendingInvitations();
+  const customRoles = useCustomRoles();
+  const roleLabel = useRoleLabel();
+  // Built-in roles, then the company's own (by the names the owner gave them).
+  const roleOptions = [
+    ...INVITE_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) })),
+    ...(customRoles.data ?? []).map((r) => ({ value: roleValue('custom', r.id), label: r.name })),
+  ];
   const changeRole = useChangeRoleMutation();
   const removeMember = useRemoveMemberMutation();
   const revokeInvitation = useRevokeInvitationMutation();
@@ -71,11 +83,12 @@ function TeamCard({ currentUserId }: { currentUserId: string }) {
 
   const total = (members.data?.length ?? 0) + (invitations.data?.length ?? 0);
 
-  function onRoleChange(member: TeamMember, role: InvitableRole) {
+  function onRoleChange(member: TeamMember, value: RoleValue) {
+    const label = roleOptions.find((o) => o.value === value)?.label ?? value;
     changeRole.mutate(
-      { id: member.id, role },
+      { id: member.id, ...parseRoleValue(value) },
       {
-        onSuccess: () => toast.success(tTeam('toasts.roleChanged', { name: member.fullName, role: t(`roles.${role}`) })),
+        onSuccess: () => toast.success(tTeam('toasts.roleChanged', { name: member.fullName, role: label })),
         onError: (error) => toast.error(errorMessage(error)),
       },
     );
@@ -154,12 +167,12 @@ function TeamCard({ currentUserId }: { currentUserId: string }) {
                 </span>
               ) : (
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <div className="w-32" aria-label={tTeam('roleLabel', { name: member.fullName })}>
+                  <div className="w-36" aria-label={tTeam('roleLabel', { name: member.fullName })}>
                     <SettingsSelect
                       id={`role-${member.id}`}
-                      value={member.role}
-                      onValueChange={(role) => onRoleChange(member, role as InvitableRole)}
-                      options={INVITE_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) }))}
+                      value={roleValue(member.role, member.customRole?.id)}
+                      onValueChange={(value) => onRoleChange(member, value)}
+                      options={roleOptions}
                     />
                   </div>
                   <button
@@ -192,7 +205,7 @@ function TeamCard({ currentUserId }: { currentUserId: string }) {
             </div>
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
               <span className="size-1.5 rounded-full bg-amber-500" />
-              {t(`roles.${invitation.role}`)} · {t('pendingBadge')}
+              {roleLabel(invitation.role, invitation.customRole)} · {t('pendingBadge')}
             </span>
             <button
               type="button"
@@ -257,6 +270,9 @@ function Avatar({ name, muted = false }: { name: string; muted?: boolean }) {
 
 function PermissionsCard() {
   const t = useTranslations('Settings.users');
+  const user = useSession();
+  // Someone with one of the company's own roles sees it next to the built-in ones.
+  const own = user.role === 'custom' ? { name: user.customRole?.name ?? t('roles.custom'), permissions: user.permissions ?? [] } : null;
 
   return (
     <section className={card}>
@@ -273,6 +289,7 @@ function PermissionsCard() {
                   {t(`roles.${r}`)}
                 </th>
               ))}
+              {own && <th className="text-brand-deep px-3 py-2.5 text-center text-[11px] font-bold">{t('matrix.yourRole', { name: own.name })}</th>}
             </tr>
           </thead>
           <tbody>
@@ -290,6 +307,17 @@ function PermissionsCard() {
                     )}
                   </td>
                 ))}
+                {own && (
+                  <td className="bg-brand-soft/30 px-3 py-3 text-center">
+                    {own.permissions.includes(p.key) ? (
+                      <Check className="text-brand mx-auto size-4" aria-label={t('matrix.allowed')} />
+                    ) : (
+                      <span className="text-muted" aria-label={t('matrix.denied')}>
+                        —
+                      </span>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

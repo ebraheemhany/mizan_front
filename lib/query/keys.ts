@@ -15,6 +15,8 @@ export const queryKeys = {
     all: ['team'] as const,
     members: ['team', 'members'] as const,
     invitations: ['team', 'invitations'] as const,
+    /** The owner's own roles (name + permissions). */
+    roles: ['team', 'roles'] as const,
   },
   /** Names of everyone in the company (any role), for "assigned to" pickers. */
   teamDirectory: ['team-directory'] as const,

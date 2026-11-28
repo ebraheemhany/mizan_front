@@ -6,11 +6,33 @@ import type { Role } from '@/lib/api/client';
 
 export type { Role };
 
+/** The built-in roles (a company's own roles come on top: role "custom"). */
 export const ROLES: Role[] = ['owner', 'accountant', 'sales', 'viewer'];
 
-/** Roles you can invite someone as. A company has one owner: whoever registered it. */
+/** Built-in roles you can invite someone as. A company has one owner: whoever registered it. */
 export const INVITE_ROLES = ['accountant', 'sales', 'viewer'] as const satisfies readonly Role[];
-export type InvitableRole = (typeof INVITE_ROLES)[number];
+export type InvitableRole = (typeof INVITE_ROLES)[number] | 'custom';
+
+/**
+ * A role as one select value: a built-in role's key, or "custom:<id>" for one of the
+ * company's own roles (so both kinds can sit in the same list).
+ */
+export type RoleValue = string;
+export const roleValue = (role: Role, customRoleId?: string | null): RoleValue =>
+  role === 'custom' && customRoleId ? `custom:${customRoleId}` : role;
+export function parseRoleValue(value: RoleValue): { role: InvitableRole; customRoleId?: string } {
+  return value.startsWith('custom:') ? { role: 'custom', customRoleId: value.slice(7) } : { role: value as InvitableRole };
+}
+
+/**
+ * The signed-in user's permissions, as the backend worked them out (SessionProvider sets
+ * them). A custom role's permissions are only known this way; can() reads them for it.
+ * Every can(role, ...) call in the app asks about the signed-in user.
+ */
+let sessionPermissions: readonly string[] = [];
+export function setSessionPermissions(permissions: readonly string[] | undefined) {
+  sessionPermissions = permissions ?? [];
+}
 
 export const PERMISSIONS = [
   { key: 'viewCustomers', roles: ['owner', 'accountant', 'sales', 'viewer'] },
@@ -44,6 +66,8 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number]['key'];
 
 export function can(role: Role, permission: Permission) {
+  // One of the owner's own roles: what was picked for it.
+  if (role === 'custom') return sessionPermissions.includes(permission);
   const rule = PERMISSIONS.find((p) => p.key === permission);
   return (rule?.roles as readonly Role[] | undefined)?.includes(role) ?? false;
 }

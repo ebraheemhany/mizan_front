@@ -2571,7 +2571,8 @@
     "accountant": "محاسب",
     "staff": "موظف",
     "sales": "مبيعات",
-    "viewer": "مشاهد"
+    "viewer": "مشاهد",
+    "custom": "دور مخصّص"
   },
   "toasts": {
     "soon": "الميزة دي هتتفعّل في الخطوات الجاية"
@@ -3041,11 +3042,50 @@
   "inviteButton": "دعوة مستخدم",
   "pendingInvite": "دعوة معلّقة",
   "pendingBadge": "بانتظار القبول",
+  "customRoles": {
+    "title": "أدوار الشركة",
+    "description": "اعمل دور بالاسم اللي تحبه واختار بالظبط هو يقدر يعمل إيه، وبعدين اديه لعضو في الفريق أو لدعوة.",
+    "new": "دور جديد",
+    "empty": "لسه مفيش أدوار خاصة بيك. اعمل واحد، مثلاً «أمين خزنة» يسجّل الدفعات والمصروفات بس.",
+    "summary": "{perms, plural, one {صلاحية واحدة} two {صلاحيتين} few {{permsText} صلاحيات} other {{permsText} صلاحية}} · {members, plural, =0 {محدش عنده} one {عضو واحد} two {عضوين} few {{membersText} أعضاء} other {{membersText} عضو}}",
+    "edit": "تعديل {name}",
+    "delete": "مسح {name}",
+    "inUse": "الدور ده مينفعش يتمسح وهو مستخدم ({members, plural, =0 {} one {عضو واحد} two {عضوين} other {# أعضاء}}{invitations, plural, =0 {} one {، ودعوة مستنية} other {، و# دعوات مستنية}}). اديهم دور تاني الأول.",
+    "deleteConfirm": {
+      "title": "مسح الدور {name}؟",
+      "description": "الدور بيتمسح بس لما ميبقاش عند أي عضو ولا في أي دعوة مستنية.",
+      "confirm": "مسح الدور",
+      "cancel": "سيبه"
+    },
+    "dialog": {
+      "titleNew": "دور جديد",
+      "titleEdit": "تعديل {name}",
+      "description": "اسم الدور، واللي عنده يقدر يعمل إيه. التعديل بيطبّق على أعضائه على طول.",
+      "name": "اسم الدور",
+      "namePlaceholder": "مثلاً: أمين خزنة، مندوب مبيعات",
+      "permissions": "يقدر يعمل إيه",
+      "startFrom": "ابدأ من:",
+      "sensitive": "حساسة",
+      "ownerOnly": "دعوة أعضاء الفريق ومسحهم وتغيير أدوارهم بيفضل للمالك بس.",
+      "save": "حفظ الدور",
+      "cancel": "إلغاء",
+      "errors": {
+        "nameRequired": "اكتب اسم الدور",
+        "permissionsRequired": "اختار صلاحية واحدة على الأقل"
+      }
+    },
+    "toasts": {
+      "created": "اتعمل الدور {name}",
+      "updated": "اتحفظ الدور {name}",
+      "deleted": "اتمسح الدور {name}"
+    }
+  },
   "roles": {
     "owner": "مالك",
     "accountant": "محاسب",
     "sales": "مبيعات",
-    "viewer": "مشاهد"
+    "viewer": "مشاهد",
+    "custom": "دور مخصّص"
   },
   "matrix": {
     "title": "مصفوفة الصلاحيات",
@@ -3053,6 +3093,7 @@
     "permission": "الصلاحية",
     "allowed": "مسموح",
     "denied": "غير مسموح",
+    "yourRole": "دورك ({name})",
     "perms": {
       "payroll": "الموظفين والمرتبات",
       "viewCustomers": "عرض العملاء والصفقات",
@@ -3081,6 +3122,7 @@
     "cancel": "إلغاء",
     "errors": {
       "nameRequired": "اكتب الاسم",
+      "roleRequired": "اختار الدور",
       "emailInvalid": "اكتب إيميل صحيح",
       "emailTaken": "الإيميل ده موجود بالفعل"
     }
@@ -3369,6 +3411,9 @@
     "signedInWithGoogle": "تسجيل دخول بجوجل",
     "signedInDesktop": "تسجيل دخول من برنامج الكمبيوتر",
     "googleLinked": "ربط الحساب بجوجل",
+    "roleCreated": "عمل الدور «{name}»",
+    "roleUpdated": "عدّل الدور «{name}»",
+    "roleDeleted": "مسح الدور «{name}»",
     "subscriptionStarted": "اشتراك في باقة {plan} بقيمة {amount} لحد {through}",
     "subscriptionActivatedByMizan": "ميزان فعّل باقة {plan} بقيمة {amount} لحد {through}",
     "subscriptionEndedByMizan": "ميزان أنهى باقة {plan}: الرجوع للمجانية{count, plural, =0 {} one {؛ اتوقف قالب فاتورة متكررة} two {؛ اتوقف قالبين} other {؛ اتوقف # قوالب}}",
@@ -3872,6 +3917,9 @@
     "GOOGLE_LINKED_ELSEWHERE": "الحساب ده مربوط بحساب جوجل تاني. ادخل بيه أو بالإيميل وكلمة المرور",
     "GOOGLE_EMAIL_MISMATCH": "الدعوة دي لإيميل تاني. ادخل بحساب جوجل اللي بنفس إيميل الدعوة",
     "GOOGLE_NO_ACCOUNT": "مفيش حساب بالإيميل ده",
+    "ROLE_NAME_TAKEN": "فيه دور بنفس الاسم ده",
+    "ROLE_IN_USE": "الدور ده مستخدم: ادي أعضاءه دور تاني الأول",
+    "ROLE_LIMIT": "الشركة ليها لحد 30 دور",
     "INVALID_DESKTOP_CODE": "لينك الدخول ده خلص أو اتستخدم قبل كده. جرّب تاني من البرنامج",
     "PLAN_LIMIT_INVOICES": "خلصت فواتير الشهر ده في باقتك. رقّي الباقة من الإعدادات علشان تعمل فواتير أكتر",
     "PLAN_LIMIT_USERS": "فريقك وصل لحد الباقة. رقّي الباقة من الإعدادات علشان تضيف أعضاء",
@@ -4029,7 +4077,8 @@
       "owner": "مالك الشركة",
       "accountant": "محاسب",
       "sales": "مبيعات",
-      "viewer": "مشاهد"
+      "viewer": "مشاهد",
+      "custom": "دور مخصّص"
     },
     "subscription": {
       "pastDue": "التجديد ما اتدفعش",

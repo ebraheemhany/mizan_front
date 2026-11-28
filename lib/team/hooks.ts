@@ -5,7 +5,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, type Role } from '@/lib/api/client';
-import type { InvitableRole } from '@/lib/auth/permissions';
+import type { InvitableRole, Permission } from '@/lib/auth/permissions';
 import { queryKeys } from '@/lib/query/keys';
 
 export type TeamMember = {
@@ -13,14 +13,30 @@ export type TeamMember = {
   email: string;
   fullName: string;
   role: Role;
+  /** The owner's own role, while role = custom. */
+  customRole: { id: string; name: string } | null;
   createdAt: string;
 };
+
+/** One of the owner's own roles: a name and what it may do. */
+export type CustomRole = {
+  id: string;
+  name: string;
+  permissions: Permission[];
+  members: number;
+  pendingInvitations: number;
+  createdAt: string;
+};
+
+/** A built-in role, or "custom" with the owner's role id. */
+export type RoleChoice = { role: InvitableRole; customRoleId?: string };
 
 export type PendingInvitation = {
   id: string;
   email: string;
   name: string;
   role: InvitableRole;
+  customRole: { id: string; name: string } | null;
   expiresAt: string;
   createdAt: string;
   invitedBy: { id: string; fullName: string } | null;
@@ -30,6 +46,7 @@ export type InvitationPreview = {
   email: string;
   name: string;
   role: InvitableRole;
+  customRole: { name: string } | null;
   expiresAt: string;
   company: { name: string };
 };
@@ -57,7 +74,7 @@ export function usePendingInvitations(enabled = true) {
 export function useInviteMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { name: string; email: string; role: InvitableRole; locale: 'ar' | 'en' }) =>
+    mutationFn: (input: RoleChoice & { name: string; email: string; locale: 'ar' | 'en' }) =>
       // emailSent: false when the invitation email couldn't go (the link can still be copied).
       api<{ invitation: PendingInvitation; inviteUrl: string; emailSent: boolean }>('/api/invitations', {
         method: 'POST',
@@ -65,6 +82,7 @@ export function useInviteMutation() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.team.invitations });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.roles });
       // Pending invitations take a seat of the plan.
       void queryClient.invalidateQueries({ queryKey: queryKeys.billing.all });
     },
@@ -82,13 +100,16 @@ export function useRevokeInvitationMutation() {
 export function useChangeRoleMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, role }: { id: string; role: InvitableRole }) =>
-      api<{ user: TeamMember }>(`/api/users/${id}`, { method: 'PATCH', body: { role } }),
+    mutationFn: ({ id, ...choice }: RoleChoice & { id: string }) =>
+      api<{ user: TeamMember }>(`/api/users/${id}`, { method: 'PATCH', body: choice }),
     // Show the new role right away, without refetching the list.
-    onSuccess: ({ user }) =>
+    onSuccess: ({ user }) => {
       queryClient.setQueryData<TeamMember[]>(queryKeys.team.members, (list) =>
         list?.map((member) => (member.id === user.id ? user : member)),
-      ),
+      );
+      // The roles' member counts.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.roles });
+    },
   });
 }
 
@@ -100,6 +121,44 @@ export function useRemoveMemberMutation() {
       queryClient.setQueryData<TeamMember[]>(queryKeys.team.members, (list) =>
         list?.filter((member) => member.id !== id),
       ),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Owner: the company's own roles
+// ---------------------------------------------------------------------------
+
+export function useCustomRoles(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.team.roles,
+    queryFn: async () => (await api<{ roles: CustomRole[] }>('/api/roles')).roles,
+    enabled,
+  });
+}
+
+/** Creates a role, or changes one (with its id). */
+export function useSaveRoleMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id?: string; name: string; permissions: Permission[] }) =>
+      id
+        ? api<{ role: CustomRole }>(`/api/roles/${id}`, { method: 'PATCH', body: input })
+        : api<{ role: CustomRole }>('/api/roles', { method: 'POST', body: input }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.roles });
+      // Members and invitations show the role's (new) name.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.members });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.invitations });
+    },
+  });
+}
+
+/** Only a role nobody has can go (409 ROLE_IN_USE otherwise). */
+export function useDeleteRoleMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api(`/api/roles/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.team.roles }),
   });
 }
 

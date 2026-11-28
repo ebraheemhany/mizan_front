@@ -2570,7 +2570,8 @@
     "accountant": "Accountant",
     "staff": "Staff",
     "sales": "Sales",
-    "viewer": "Viewer"
+    "viewer": "Viewer",
+    "custom": "Custom role"
   },
   "toasts": {
     "soon": "This will be enabled in the next steps"
@@ -3038,11 +3039,50 @@
   "inviteButton": "Invite user",
   "pendingInvite": "Pending invitation",
   "pendingBadge": "Awaiting acceptance",
+  "customRoles": {
+    "title": "The company's own roles",
+    "description": "Make a role with the name you want and choose exactly what it may do, then give it to a team member or an invitation.",
+    "new": "New role",
+    "empty": "No roles of your own yet. Make one, for example a \"Cashier\" who records payments and expenses only.",
+    "summary": "{perms, plural, one {# permission} other {{permsText} permissions}} · {members, plural, =0 {nobody has it} one {one member} other {{membersText} members}}",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "inUse": "This role can't be deleted while it's in use ({members, plural, =0 {} one {one member} other {# members}}{invitations, plural, =0 {} one {, one pending invitation} other {, # pending invitations}}). Give them another role first.",
+    "deleteConfirm": {
+      "title": "Delete the role {name}?",
+      "description": "It can only be deleted when no member or pending invitation has it.",
+      "confirm": "Delete role",
+      "cancel": "Keep it"
+    },
+    "dialog": {
+      "titleNew": "New role",
+      "titleEdit": "Edit {name}",
+      "description": "The role's name, and what whoever has it may do. Changes apply to its members at once.",
+      "name": "Role name",
+      "namePlaceholder": "e.g. Cashier, Sales rep",
+      "permissions": "What it may do",
+      "startFrom": "Start from:",
+      "sensitive": "Sensitive",
+      "ownerOnly": "Inviting and removing team members and changing their roles stays with the owner.",
+      "save": "Save role",
+      "cancel": "Cancel",
+      "errors": {
+        "nameRequired": "Write the role's name",
+        "permissionsRequired": "Choose at least one permission"
+      }
+    },
+    "toasts": {
+      "created": "Role {name} created",
+      "updated": "Role {name} saved",
+      "deleted": "Role {name} deleted"
+    }
+  },
   "roles": {
     "owner": "Owner",
     "accountant": "Accountant",
     "sales": "Sales",
-    "viewer": "Viewer"
+    "viewer": "Viewer",
+    "custom": "Custom role"
   },
   "matrix": {
     "title": "Permissions matrix",
@@ -3050,6 +3090,7 @@
     "permission": "Permission",
     "allowed": "Allowed",
     "denied": "Not allowed",
+    "yourRole": "Your role ({name})",
     "perms": {
       "payroll": "Employees and payroll",
       "viewCustomers": "View customers and deals",
@@ -3078,6 +3119,7 @@
     "cancel": "Cancel",
     "errors": {
       "nameRequired": "Enter the name",
+      "roleRequired": "Choose a role",
       "emailInvalid": "Enter a valid email",
       "emailTaken": "This email is already on the list"
     }
@@ -3366,6 +3408,9 @@
     "signedInWithGoogle": "Signed in with Google",
     "signedInDesktop": "Signed in to the desktop app",
     "googleLinked": "Linked the account to Google",
+    "roleCreated": "Created the role «{name}»",
+    "roleUpdated": "Changed the role «{name}»",
+    "roleDeleted": "Deleted the role «{name}»",
     "subscriptionStarted": "Subscribed to {plan} for {amount} until {through}",
     "subscriptionActivatedByMizan": "Mizan activated {plan} for {amount} until {through}",
     "subscriptionEndedByMizan": "Mizan ended {plan}: back to the free plan{count, plural, =0 {} one {; paused a recurring template} other {; paused # recurring templates}}",
@@ -3869,6 +3914,9 @@
     "GOOGLE_LINKED_ELSEWHERE": "This account is linked to a different Google account. Use that one, or your email and password",
     "GOOGLE_EMAIL_MISMATCH": "This invitation is for a different email. Sign in with the Google account that matches it",
     "GOOGLE_NO_ACCOUNT": "There's no account with this email",
+    "ROLE_NAME_TAKEN": "A role with this name already exists",
+    "ROLE_IN_USE": "This role is in use: give its members another role first",
+    "ROLE_LIMIT": "A company can have up to 30 roles",
     "INVALID_DESKTOP_CODE": "This sign-in link has expired or was already used. Try again from the app",
     "PLAN_LIMIT_INVOICES": "Your plan's invoices for this month are used up. Upgrade in settings to make more",
     "PLAN_LIMIT_USERS": "Your team has reached the plan's limit. Upgrade in settings to add members",
@@ -4026,7 +4074,8 @@
       "owner": "Owner",
       "accountant": "Accountant",
       "sales": "Sales",
-      "viewer": "Viewer"
+      "viewer": "Viewer",
+      "custom": "Custom role"
     },
     "subscription": {
       "pastDue": "Renewal not paid",

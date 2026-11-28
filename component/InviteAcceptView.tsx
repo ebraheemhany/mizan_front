@@ -144,7 +144,7 @@ function AcceptForm({
         {t('title', { company: invitation.company.name })}
       </h1>
       <p className="text-body mt-3 text-sm leading-7 sm:text-base">
-        {t('subtitle', { role: tRoles(invitation.role) })}
+        {t('subtitle', { role: invitation.role === 'custom' ? (invitation.customRole?.name ?? tRoles('custom')) : tRoles(invitation.role) })}
       </p>
 
       {/* With Google the invited address must be the Google account's own. */}

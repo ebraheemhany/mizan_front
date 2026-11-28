@@ -5,7 +5,8 @@ import { z } from 'zod';
 export const inviteSchema = z.object({
   name: z.string().trim().min(1, 'nameRequired'),
   email: z.string().trim().email('emailInvalid'),
-  role: z.enum(['accountant', 'sales', 'viewer']),
+  // A built-in role's key, or "custom:<id>" for one of the company's own roles (roleValue).
+  role: z.string().min(1, 'roleRequired'),
 });
 
 export type InviteValues = z.infer<typeof inviteSchema>;

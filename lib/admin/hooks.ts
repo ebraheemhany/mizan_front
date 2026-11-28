@@ -76,7 +76,7 @@ export type AdminCompanyDetail = {
     id: string;
     fullName: string;
     email: string;
-    role: 'owner' | 'accountant' | 'sales' | 'viewer';
+    role: 'owner' | 'accountant' | 'sales' | 'viewer' | 'custom';
     createdAt: string;
     emailVerified: boolean;
     google: boolean;

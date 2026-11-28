@@ -6,7 +6,8 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
-export type Role = 'owner' | 'accountant' | 'sales' | 'viewer';
+/** "custom": one of the owner's own roles (SessionUser.customRole), with the permissions picked there. */
+export type Role = 'owner' | 'accountant' | 'sales' | 'viewer' | 'custom';
 
 export type SessionUser = {
   id: string;
@@ -22,6 +23,10 @@ export type SessionUser = {
   hasPassword?: boolean;
   /** One of Mizan's own staff: also sees the platform admin pages (/admin). */
   isPlatformAdmin?: boolean;
+  /** The owner's own role for this member (role = custom), by name. */
+  customRole?: { id: string; name: string } | null;
+  /** What this user may do (the backend works it out from the role). */
+  permissions?: string[];
 };
 
 export class ApiError extends Error {
