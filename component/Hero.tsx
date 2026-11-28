@@ -3,6 +3,22 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import DashboardPreview from './DashboardPreview';
+import ForVisitor from './ForVisitor';
+
+function HeroCta({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="rounded-btn bg-brand focus-visible:outline-brand group inline-flex items-center gap-2 px-7 py-3 text-base font-bold text-white shadow-md transition hover:shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
+    >
+      {label}
+      <ArrowLeft
+        aria-hidden
+        className="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none ltr:rotate-180 ltr:group-hover:translate-x-0.5"
+      />
+    </Link>
+  );
+}
 
 export default function Hero() {
   const t = useTranslations('Hero');
@@ -33,16 +49,11 @@ export default function Hero() {
       </p>
 
       <div className="animate-fade-up mt-7 flex justify-center motion-reduce:animate-none" style={delay(300)}>
-        <Link
-          href="/register"
-          className="rounded-btn bg-brand focus-visible:outline-brand group inline-flex items-center gap-2 px-7 py-3 text-base font-bold text-white shadow-md transition hover:shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
-        >
-          {t('primaryCta')}
-          <ArrowLeft
-            aria-hidden
-            className="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none ltr:rotate-180 ltr:group-hover:translate-x-0.5"
-          />
-        </Link>
+        {/* Signed in: straight to the dashboard instead of "Get started free". */}
+        <ForVisitor
+          guest={<HeroCta href="/register" label={t('primaryCta')} />}
+          member={<HeroCta href="/dashboard" label={t('memberCta')} />}
+        />
       </div>
 
       <p

@@ -1,5 +1,17 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import ForVisitor from './ForVisitor';
+
+function CtaLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex transform items-center justify-center rounded-xl bg-[#00704a] px-8 py-3.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-[#005739] hover:shadow-lg active:scale-95"
+    >
+      {label}
+    </Link>
+  );
+}
 
 export default function CtaSection() {
   const t = useTranslations('CTA');
@@ -29,12 +41,10 @@ export default function CtaSection() {
           </p>
 
           <div className="pt-2">
-            <Link
-              href="/register"
-              className="inline-flex transform items-center justify-center rounded-xl bg-[#00704a] px-8 py-3.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-[#005739] hover:shadow-lg active:scale-95"
-            >
-              {t('buttonText')}
-            </Link>
+            <ForVisitor
+              guest={<CtaLink href="/register" label={t('buttonText')} />}
+              member={<CtaLink href="/dashboard" label={t('memberButton')} />}
+            />
           </div>
         </div>
       </div>

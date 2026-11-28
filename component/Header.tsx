@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { setVisitorSignedIn } from '@/lib/auth/visitor';
 
 import { Scale, Languages, ChevronDown, Check, LayoutDashboard, Menu, X } from 'lucide-react';
 
@@ -113,6 +114,8 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  // The page's own "Get started" buttons follow it too (ForVisitor).
+  useEffect(() => setVisitorSignedIn(signedIn), [signedIn]);
 
   const isArabic = locale === 'ar';
 

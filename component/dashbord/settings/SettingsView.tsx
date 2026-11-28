@@ -1,7 +1,8 @@
 // component/dashbord/settings/SettingsView.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useIsFetching } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { FormProvider, useForm, useFormState } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -130,6 +131,18 @@ function SettingsForm({ initial }: { initial: SettingsValues }) {
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
+
+  // Opened at a section (/settings#subscription): the sections only exist once the settings
+  // have loaded, so the browser's own jump found nothing. Go there once the sections'
+  // own data is in too (before that, their heights still change).
+  const fetching = useIsFetching();
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || fetching > 0) return;
+    jumped.current = true;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, [fetching]);
 
   // Refreshing or leaving with changes not saved: the browser asks first.
   const unsaved = canEdit && isDirty;

@@ -715,7 +715,8 @@
   "CTA": {
     "title": "Start organizing your clients and invoices today",
     "subtitle": "Create your free account and send your first invoice within minutes.",
-    "buttonText": "Create Free Account"
+    "buttonText": "Create Free Account",
+    "memberButton": "Open your dashboard"
   },
   "PricingPlan": {
     "label": "Pricing",
@@ -740,6 +741,7 @@
     "feature3": "Permissions and audit logs",
     "feature4": "Priority support",
     "buttonText": "Choose this plan",
+    "memberButton": "Manage your plan",
     "proFeature1": "Up to 10 users",
     "proFeature2": "Unlimited invoices",
     "proFeature3": "All financial reports",
@@ -790,6 +792,7 @@
   "title": "From the first customer message to the payment in your account, all in one place",
   "description": "Mizan brings customers, quotes, invoices, expenses and reports together in one simple platform, with no accounting knowledge required.",
   "primaryCta": "Get started free",
+  "memberCta": "Open your dashboard",
   "note": "No credit card needed · Set up in minutes"
 },
 "DashboardPreview": {

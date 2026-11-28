@@ -1,11 +1,28 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import ForVisitor from './ForVisitor';
 
 export default function PricingCard() {
   const locale = useLocale();
   const t = useTranslations('PricingPlan');
   const isArabic = locale === 'ar';
+
+  /** Signed in, a plan's button leads to the subscription in the settings instead of signing up. */
+  const planButton = (className: string, label: string) => (
+    <ForVisitor
+      guest={
+        <Link href="/register" className={className}>
+          {label}
+        </Link>
+      }
+      member={
+        <Link href="/settings#subscription" className={className}>
+          {t('memberButton')}
+        </Link>
+      }
+    />
+  );
 
   const features = [t('feature1'), t('feature2'), t('feature3'), t('feature4')];
 
@@ -84,12 +101,10 @@ export default function PricingCard() {
             ))}
           </ul>
 
-          <Link
-            href="/register"
-            className="mt-auto block w-full text-center rounded-xl bg-white px-4 py-3.5 text-base font-bold text-[#0a7b5a] shadow-sm transition hover:bg-emerald-50"
-          >
-            {t('professionalButton')}
-          </Link>
+          {planButton(
+            'mt-auto block w-full text-center rounded-xl bg-white px-4 py-3.5 text-base font-bold text-[#0a7b5a] shadow-sm transition hover:bg-emerald-50',
+            t('professionalButton'),
+          )}
         </article>
 
         <article
@@ -131,12 +146,10 @@ export default function PricingCard() {
             ))}
           </ul>
 
-          <Link
-            href="/register"
-            className="mt-auto block w-full text-center rounded-xl border border-[#dfe9e5] bg-[#f6f9f7] px-4 py-3.5 text-base font-bold text-[#0b251d] transition hover:bg-[#edf5f1]"
-          >
-            {t('freeButton')}
-          </Link>
+          {planButton(
+            'mt-auto block w-full text-center rounded-xl border border-[#dfe9e5] bg-[#f6f9f7] px-4 py-3.5 text-base font-bold text-[#0b251d] transition hover:bg-[#edf5f1]',
+            t('freeButton'),
+          )}
         </article>
       </div>
 
@@ -184,12 +197,10 @@ export default function PricingCard() {
         </div>
 
         <div className="relative z-10 mt-8 flex justify-center lg:justify-end">
-          <Link
-            href="/register"
-            className="inline-flex items-center justify-center rounded-xl bg-[#00704a] px-8 py-3.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-[#005739] hover:shadow-lg active:scale-95"
-          >
-            {t('buttonText')}
-          </Link>
+          {planButton(
+            'inline-flex items-center justify-center rounded-xl bg-[#00704a] px-8 py-3.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-[#005739] hover:shadow-lg active:scale-95',
+            t('buttonText'),
+          )}
         </div>
       </div>
     </section>
