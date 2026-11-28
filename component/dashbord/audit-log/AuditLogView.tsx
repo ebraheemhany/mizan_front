@@ -103,6 +103,8 @@ function useAuditText() {
       amount: v['amount'] != null ? money(Number(v['amount'])) : '',
       price: v['price'] != null ? money(Number(v['price'])) : '',
       customer: String(v['customer'] ?? ''),
+      // A credit note's number (CN-0001).
+      number: String(v['number'] ?? ''),
       payment: String(v['payment'] ?? ''),
       method: word(tMethods, v['method']),
       role: word(tRoles, v['role']),

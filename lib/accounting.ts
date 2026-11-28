@@ -19,7 +19,7 @@ export type JournalLine = { account: AccountKey; debit: number; credit: number }
 
 export type JournalEntry = {
   id: string;
-  kind: 'invoice' | 'payment';
+  kind: 'invoice' | 'payment' | 'creditNote' | 'creditNoteRefund';
   date: string; // yyyy-mm-dd
   reference: string;
   lines: JournalLine[];
@@ -88,6 +88,36 @@ export function buildJournalEntries(invoice: InvoiceDetail): JournalEntry[] {
           { account: 'receivable', debit: 0, credit: p.amount },
         ],
       });
+    });
+
+  // Credit notes: sales and VAT taken back from what the customer owes; past what was still owed,
+  // the money went back to them from the account picked.
+  [...invoice.creditNotes]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((c) => {
+      entries.push({
+        id: `je-${c.id}`,
+        kind: 'creditNote',
+        date: c.date,
+        reference: c.number,
+        lines: [
+          { account: 'revenue', debit: c.subtotal, credit: 0 },
+          ...(c.vat > 0 ? [{ account: 'vat' as const, debit: c.vat, credit: 0 }] : []),
+          { account: 'receivable', debit: 0, credit: c.total },
+        ],
+      });
+      if (c.refund > 0) {
+        entries.push({
+          id: `je-${c.id}-refund`,
+          kind: 'creditNoteRefund',
+          date: c.date,
+          reference: c.number,
+          lines: [
+            { account: 'receivable', debit: c.refund, credit: 0 },
+            { account: c.refundAccount === 'bank' ? 'bank' : c.refundAccount === 'wallet' ? 'wallet' : 'cash', debit: 0, credit: c.refund },
+          ],
+        });
+      }
     });
 
   return entries;

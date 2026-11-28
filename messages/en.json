@@ -1241,6 +1241,62 @@
 }
 },
 "InvoiceDetail": {
+  "creditNote": {
+    "title": "Credit note on invoice {number}",
+    "description": "When the customer returns something or gets a discount after the invoice: it lowers what they owe, and the revenue and VAT on it.",
+    "close": "Close",
+    "reason": "Reason",
+    "reasons": {
+      "return": "Return",
+      "discount": "Discount",
+      "correction": "Correction",
+      "other": "Other"
+    },
+    "lines": "Quantities returned",
+    "columns": {
+      "item": "Item",
+      "sold": "Sold",
+      "price": "Unit price",
+      "returned": "Returned",
+      "returnedOf": "Quantity of {item} returned"
+    },
+    "amount": "Amount before VAT",
+    "amountHint": "VAT at {rate}% is added, as on the invoice.",
+    "date": "Date",
+    "note": "Note",
+    "notePlaceholder": "e.g. The chair arrived broken",
+    "subtotal": "Before VAT",
+    "vat": "VAT {rate}%",
+    "total": "Credit note total",
+    "creditable": "The most that can come off this invoice: {amount}",
+    "refund": "{amount} goes back to the customer",
+    "refundHint": "The customer had paid more than they now owe. Pick where the money comes from.",
+    "accounts": {
+      "cashbox": "Cash box",
+      "bank": "Bank",
+      "wallet": "Wallet"
+    },
+    "errors": {
+      "pickQuantity": "Enter the quantity returned for at least one item.",
+      "amount": "Enter the amount.",
+      "tooMuch": "The credit note is more than what is left of the invoice ({amount}).",
+      "overSold": "A quantity returned is more than was sold."
+    },
+    "done": "Credit note {number} recorded",
+    "cancel": "Cancel",
+    "submit": "Record credit note"
+  },
+  "creditNotes": {
+    "title": "Credit notes",
+    "delete": "Delete credit note {number}",
+    "refunded": "{amount} refunded from {account}",
+    "deleted": "Credit note {number} deleted",
+    "confirmTitle": "Delete credit note {number}?",
+    "confirmBody": "The invoice will ask again for what the credit note took off, and its entry goes away.",
+    "confirmRefund": "The invoice will ask again for the amount, and the refund ({amount}) comes off the books as if it never went back.",
+    "cancel": "Keep it",
+    "confirm": "Delete credit note"
+  },
   "emailDialog": {
     "title": "Email the invoice",
     "description": "Invoice {number} — {customer}",
@@ -1264,6 +1320,7 @@
     "issuedBy": "Issued by {name}"
   },
   "summary": {
+    "credited": "Credit notes",
     "subtotal": "Subtotal",
     "vat": "VAT {rate}%",
     "rounding": "Rounding",
@@ -1272,6 +1329,7 @@
   },
   "note": "Notes",
   "quickActions": {
+    "creditNote": "Credit note (return or discount)",
     "sendEmail": "Send by email",
     "title": "Quick actions",
     "recordPayment": "Record payment",
@@ -1303,6 +1361,13 @@
   "history": {
     "title": "History",
     "events": {
+      "creditNote": {
+        "title": "Credit note {number}",
+        "detail": "For {total}{refund, select, none {} other { — {refund} refunded}}"
+      },
+      "creditNoteDeleted": {
+        "title": "Credit note {number} deleted"
+      },
       "reminderSentAuto": {
         "title": "Automatic payment reminder sent",
         "detail": "Via {channel}{to, select, none {} other { to {to}}}"
@@ -1421,6 +1486,8 @@
     "close": "Close",
     "empty": "There is no accounting entry for this invoice. Drafts and cancelled invoices are not posted.",
     "entries": {
+      "creditNote": "Credit note entry",
+      "creditNoteRefund": "Refund to the customer",
       "invoice": "Invoice issue entry",
       "payment": "Payment received entry"
     },
@@ -2244,6 +2311,7 @@
     "dueHint": "Payable to the tax authority"
   },
   "details": {
+    "creditNotes": "VAT on credit notes ({count})",
     "taxablePurchases": "{count, plural, =0 {Purchases with VAT} one {Purchases with VAT (1 expense)} other {Purchases with VAT (# expenses)}}",
     "title": "Calculation details",
     "rate": "VAT rate",
@@ -2254,6 +2322,7 @@
 "statementTab": {
   "customer": "Customer",
   "stats": {
+    "closingCreditedHint": "After credit notes of {amount}",
     "opening": "Opening balance",
     "openingHint": "Before this period's activity",
     "invoiced": "Invoiced",
@@ -2273,6 +2342,8 @@
     "opening": "Opening balance",
     "closing": "Totals and balance due",
     "types": {
+      "creditNote": "Credit note",
+      "refund": "Refund",
       "invoice": "Invoice",
       "payment": "Payment"
     }
@@ -3261,6 +3332,8 @@
     "expense": "Expense"
   },
   "events": {
+    "creditNoteIssued": "Credit note {number} for {amount} to {customer}",
+    "creditNoteDeleted": "Deleted credit note {number} for {amount}",
     "supplierAdded": "Supplier added",
     "supplierUpdated": "Supplier details changed: {fields}",
     "supplierDeleted": "Supplier deleted",
@@ -3505,6 +3578,8 @@
     "otherExpenses": "Other expenses"
   },
   "entries": {
+    "creditNote": "Credit note {ref} on {invoice} — {party}",
+    "creditNoteRefund": "Refund to {party} for credit note {ref}",
     "payroll": "Payroll, {month}",
     "payrollPayment": "Payroll paid, {month}",
     "advance": "Advance to {party}",
@@ -3761,6 +3836,11 @@
   }
 },
   "ApiErrors": {
+    "INVOICE_NOT_CREDITABLE": "A credit note goes on an issued invoice only, not a draft or a cancelled one.",
+    "CREDIT_EXCEEDS_INVOICE": "The credit note is more than what is left of the invoice.",
+    "CREDIT_NOTE_BEFORE_INVOICE": "The credit note is dated before the invoice.",
+    "CREDIT_NOTE_DATE_IN_FUTURE": "The credit note is dated in the future.",
+    "REFUND_ACCOUNT_REQUIRED": "The customer had paid, so pick where the refund comes from.",
     "SUPPLIER_EXISTS": "There is already a supplier with this name",
     "SUPPLIER_HAS_EXPENSES": "This supplier has expenses, so it can't be deleted",
     "INVALID_SUPPLIER": "That supplier isn't in your list",

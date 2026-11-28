@@ -95,13 +95,17 @@ export type VatReport = {
   taxablePurchases: number;
   purchasesCount: number;
   invoicesCount: number;
+  /** Credit notes in the period (already taken off the sales and output VAT), and their VAT. */
+  creditNotesCount: number;
+  creditedVat: number;
   filingDueDate: string;
 };
 
 export type StatementTxn = {
   id: string;
   date: string;
-  type: 'invoice' | 'payment';
+  /** creditNote lowers what's owed (credit), refund raises it (debit: money given back). */
+  type: 'invoice' | 'payment' | 'creditNote' | 'refund';
   ref: string;
   /** The invoice a payment was made on. */
   invoiceRef: string | null;
@@ -119,6 +123,9 @@ export type CustomerStatement = {
   opening: number;
   invoiced: number;
   paid: number;
+  /** Taken off by credit notes, and paid back to the customer (refunds). */
+  credited: number;
+  refunded: number;
   closing: number;
   txns: StatementTxn[];
 };
@@ -144,9 +151,15 @@ type ApiAging = Money<Omit<AgingReport, 'buckets' | 'rows'>, 'total' | 'overdue'
   rows: Money<AgingRow, AgingBucketKey | 'total'>[];
 };
 
-type ApiVat = Money<VatReport, 'output' | 'input' | 'due' | 'taxableSales' | 'exemptSales' | 'taxablePurchases'>;
+type ApiVat = Money<
+  VatReport,
+  'output' | 'input' | 'due' | 'taxableSales' | 'exemptSales' | 'taxablePurchases' | 'creditedVat'
+>;
 
-type ApiStatement = Money<Omit<CustomerStatement, 'txns'>, 'opening' | 'invoiced' | 'paid' | 'closing'> & {
+type ApiStatement = Money<
+  Omit<CustomerStatement, 'txns'>,
+  'opening' | 'invoiced' | 'paid' | 'credited' | 'refunded' | 'closing'
+> & {
   txns: Money<StatementTxn, 'amount' | 'balance'>[];
 };
 
@@ -206,6 +219,8 @@ function toVat(v: ApiVat): VatReport {
     exemptSales: Number(v.exemptSales),
     taxablePurchases: Number(v.taxablePurchases ?? 0),
     purchasesCount: v.purchasesCount ?? 0,
+    creditNotesCount: v.creditNotesCount ?? 0,
+    creditedVat: Number(v.creditedVat ?? 0),
   };
 }
 
@@ -215,6 +230,8 @@ function toStatement(s: ApiStatement): CustomerStatement {
     opening: Number(s.opening),
     invoiced: Number(s.invoiced),
     paid: Number(s.paid),
+    credited: Number(s.credited ?? 0),
+    refunded: Number(s.refunded ?? 0),
     closing: Number(s.closing),
     txns: s.txns.map((t) => ({ ...t, amount: Number(t.amount), balance: Number(t.balance) })),
   };

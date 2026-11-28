@@ -1241,6 +1241,62 @@
 }
 },
 "InvoiceDetail": {
+  "creditNote": {
+    "title": "إشعار دائن على الفاتورة {number}",
+    "description": "لما العميل يرجّع حاجة أو تديله خصم بعد الفاتورة: بيقلّل اللي عليه، والإيراد والضريبة بتوعهم.",
+    "close": "إغلاق",
+    "reason": "السبب",
+    "reasons": {
+      "return": "مرتجع",
+      "discount": "خصم",
+      "correction": "تصحيح",
+      "other": "سبب تاني"
+    },
+    "lines": "الكميات المرتجعة",
+    "columns": {
+      "item": "الصنف",
+      "sold": "المُباع",
+      "price": "سعر الوحدة",
+      "returned": "المرتجع",
+      "returnedOf": "الكمية المرتجعة من {item}"
+    },
+    "amount": "المبلغ قبل الضريبة",
+    "amountHint": "هيتحسب عليه ضريبة {rate}% زي الفاتورة.",
+    "date": "التاريخ",
+    "note": "ملاحظة",
+    "notePlaceholder": "مثلاً: الكرسي وصل مكسور",
+    "subtotal": "قبل الضريبة",
+    "vat": "الضريبة {rate}%",
+    "total": "إجمالي الإشعار",
+    "creditable": "أقصى حاجة ممكن تتخصم من الفاتورة دي: {amount}",
+    "refund": "هترجع للعميل {amount}",
+    "refundHint": "العميل كان دافع أكتر من اللي بقى عليه. اختار الفلوس هترجعله منين.",
+    "accounts": {
+      "cashbox": "الخزنة",
+      "bank": "البنك",
+      "wallet": "المحفظة"
+    },
+    "errors": {
+      "pickQuantity": "اكتب الكمية المرتجعة من صنف واحد على الأقل.",
+      "amount": "اكتب المبلغ.",
+      "tooMuch": "الإشعار أكبر من اللي فاضل في الفاتورة ({amount}).",
+      "overSold": "الكمية المرتجعة أكبر من اللي اتباع."
+    },
+    "done": "اتسجل الإشعار الدائن {number}",
+    "cancel": "إلغاء",
+    "submit": "سجّل الإشعار"
+  },
+  "creditNotes": {
+    "title": "الإشعارات الدائنة",
+    "delete": "امسح الإشعار {number}",
+    "refunded": "اترد {amount} من {account}",
+    "deleted": "اتمسح الإشعار {number}",
+    "confirmTitle": "تمسح الإشعار {number}؟",
+    "confirmBody": "الفاتورة هترجع تطلب المبلغ اللي الإشعار كان خاصمه، والقيد بتاعه هيتشال.",
+    "confirmRefund": "الفاتورة هترجع تطلب المبلغ، والمبلغ اللي اترد ({amount}) هيتشال من الحسابات كأنه مارجعش.",
+    "cancel": "تراجع",
+    "confirm": "امسح الإشعار"
+  },
   "emailDialog": {
     "title": "إرسال الفاتورة بالإيميل",
     "description": "فاتورة {number} — {customer}",
@@ -1264,6 +1320,7 @@
     "issuedBy": "صادرة عن {name}"
   },
   "summary": {
+    "credited": "إشعارات دائنة",
     "subtotal": "المجموع الفرعي",
     "vat": "ضريبة القيمة المضافة {rate}%",
     "rounding": "تقريب",
@@ -1272,6 +1329,7 @@
   },
   "note": "ملاحظات",
   "quickActions": {
+    "creditNote": "إشعار دائن (مرتجع أو خصم)",
     "sendEmail": "إرسال بالإيميل",
     "title": "إجراءات سريعة",
     "recordPayment": "تسجيل دفعة",
@@ -1303,6 +1361,13 @@
   "history": {
     "title": "السجل",
     "events": {
+      "creditNote": {
+        "title": "إشعار دائن {number}",
+        "detail": "بقيمة {total}{refund, select, none {} other { — اترد للعميل {refund}}}"
+      },
+      "creditNoteDeleted": {
+        "title": "اتمسح الإشعار الدائن {number}"
+      },
       "reminderSentAuto": {
         "title": "اتبعت تذكير تلقائي بالدفع",
         "detail": "عبر {channel}{to, select, none {} other { إلى {to}}}"
@@ -1421,6 +1486,8 @@
     "close": "إغلاق",
     "empty": "لا يوجد قيد محاسبي لهذه الفاتورة. المسودات والفواتير الملغاة لا تُرحَّل.",
     "entries": {
+      "creditNote": "قيد إشعار دائن",
+      "creditNoteRefund": "قيد رد مبلغ للعميل",
       "invoice": "قيد إصدار الفاتورة",
       "payment": "قيد تحصيل دفعة"
     },
@@ -2245,6 +2312,7 @@
     "dueHint": "للسداد لمصلحة الضرائب"
   },
   "details": {
+    "creditNotes": "ضريبة الإشعارات الدائنة ({count})",
     "taxablePurchases": "{count, plural, =0 {مشتريات عليها ضريبة} one {مشتريات عليها ضريبة (مصروف واحد)} two {مشتريات عليها ضريبة (مصروفين)} few {مشتريات عليها ضريبة (# مصروفات)} other {مشتريات عليها ضريبة (# مصروف)}}",
     "title": "تفاصيل الحساب",
     "rate": "نسبة الضريبة",
@@ -2255,6 +2323,7 @@
 "statementTab": {
   "customer": "العميل",
   "stats": {
+    "closingCreditedHint": "بعد إشعارات دائنة بـ {amount}",
     "opening": "رصيد أول المدة",
     "openingHint": "قبل حركة الفترة",
     "invoiced": "الفواتير",
@@ -2274,6 +2343,8 @@
     "opening": "رصيد أول المدة",
     "closing": "الإجمالي والرصيد المستحق",
     "types": {
+      "creditNote": "إشعار دائن",
+      "refund": "رد مبلغ",
       "invoice": "فاتورة",
       "payment": "دفعة"
     }
@@ -3264,6 +3335,8 @@
     "expense": "مصروف"
   },
   "events": {
+    "creditNoteIssued": "إشعار دائن {number} بقيمة {amount} للعميل {customer}",
+    "creditNoteDeleted": "مسح الإشعار الدائن {number} بقيمة {amount}",
     "supplierAdded": "إضافة مورد",
     "supplierUpdated": "تعديل بيانات المورد: {fields}",
     "supplierDeleted": "حذف المورد",
@@ -3508,6 +3581,8 @@
     "otherExpenses": "مصروفات أخرى"
   },
   "entries": {
+    "creditNote": "إشعار دائن {ref} على {invoice} — {party}",
+    "creditNoteRefund": "رد مبلغ لـ {party} عن الإشعار {ref}",
     "payroll": "مرتبات {month}",
     "payrollPayment": "صرف مرتبات {month}",
     "advance": "سلفة لـ {party}",
@@ -3764,6 +3839,11 @@
   }
 },
   "ApiErrors": {
+    "INVOICE_NOT_CREDITABLE": "الإشعار الدائن بيتعمل على فاتورة مُصدرة بس، مش مسودة ولا ملغية.",
+    "CREDIT_EXCEEDS_INVOICE": "الإشعار أكبر من اللي فاضل في الفاتورة.",
+    "CREDIT_NOTE_BEFORE_INVOICE": "تاريخ الإشعار قبل تاريخ الفاتورة.",
+    "CREDIT_NOTE_DATE_IN_FUTURE": "تاريخ الإشعار لسه مجاش.",
+    "REFUND_ACCOUNT_REQUIRED": "العميل كان دافع، فلازم تختار الفلوس هترجعله منين.",
     "SUPPLIER_EXISTS": "فيه مورد بنفس الاسم ده",
     "SUPPLIER_HAS_EXPENSES": "المورد ده عليه مصروفات، فمينفعش يتحذف",
     "INVALID_SUPPLIER": "المورد ده مش موجود في قايمتك",

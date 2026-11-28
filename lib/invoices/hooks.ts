@@ -5,7 +5,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, publicLogoUrl } from '@/lib/api/client';
-import type { HistoryEvent, InvoiceDetail, InvoicePaymentMethod } from '@/lib/mock/invoice-details';
+import type { CreditNoteReason, HistoryEvent, InvoiceDetail, InvoicePaymentMethod } from '@/lib/mock/invoice-details';
 import type { Invoice, InvoiceStatus } from '@/lib/mock/invoices';
 import { queryKeys } from '@/lib/query/keys';
 
@@ -68,6 +68,31 @@ export type ApiInvoiceDetail = ApiInvoice & {
   /** The recurring template that made it, if any (logged-in users only). */
   recurring?: { id: string; name: string } | null;
   history?: { id: string; type: HistoryEvent['type']; at: string; values: Record<string, string | number> }[];
+  credited?: string;
+  creditNotes?: ApiCreditNote[];
+};
+
+type ApiCreditNote = {
+  id: string;
+  number: string;
+  date: string;
+  reason: CreditNoteReason;
+  note: string | null;
+  subtotal: string;
+  vat: string;
+  total: string;
+  refund: string;
+  refundAccount: 'bank' | 'cashbox' | 'wallet' | null;
+  lines: { description: string; quantity: string; unitPrice: string; amount: string }[];
+};
+
+/** A new credit note: lines taken back (before VAT), and where a refund comes from if one is due. */
+export type NewCreditNote = {
+  date: string;
+  reason: CreditNoteReason;
+  note?: string;
+  lines: { description: string; quantity: string; unitPrice: string }[];
+  refundAccount?: 'bank' | 'cashbox' | 'wallet';
 };
 
 export type ApiClaim = {
@@ -214,6 +239,20 @@ export function toUiDetail(d: ApiInvoiceDetail): InvoiceDetail {
       source: p.source ?? null,
     })),
     history: (d.history ?? []).map((h) => ({ id: h.id, type: h.type, at: h.at, values: h.values })),
+    credited: Number(d.credited ?? 0),
+    creditNotes: (d.creditNotes ?? []).map((c) => ({
+      id: c.id,
+      number: c.number,
+      date: c.date,
+      reason: c.reason,
+      note: c.note ?? undefined,
+      subtotal: Number(c.subtotal),
+      vat: Number(c.vat),
+      total: Number(c.total),
+      refund: Number(c.refund),
+      refundAccount: c.refundAccount ?? undefined,
+      lines: c.lines.map((l) => ({ description: l.description, quantity: Number(l.quantity), unitPrice: Number(l.unitPrice), amount: Number(l.amount) })),
+    })),
     claims: (d.claims ?? []).map((c) => ({
       id: c.id,
       amount: Number(c.amount),
@@ -381,6 +420,26 @@ export function useRecordInvoicePayment() {
   return useMutation({
     mutationFn: ({ ref, body }: { ref: string | number; body: { amount: string; date: string; method: string; reference?: string; note: string } }) =>
       api<InvoiceResponse & { paymentId: string }>(`/api/invoices/${ref}/payments`, { method: 'POST', body }),
+    onSuccess: (res) => after(res.invoice),
+  });
+}
+
+/** Issues a credit note on an invoice (a return, a discount after the fact). */
+export function useCreateCreditNote() {
+  const after = useAfterInvoiceChange();
+  return useMutation({
+    mutationFn: ({ ref, body }: { ref: string | number; body: NewCreditNote }) =>
+      api<InvoiceResponse>(`/api/invoices/${ref}/credit-notes`, { method: 'POST', body }),
+    onSuccess: (res) => after(res.invoice),
+  });
+}
+
+/** Takes a credit note back (the owner): the invoice owes again what it took off. */
+export function useDeleteCreditNote() {
+  const after = useAfterInvoiceChange();
+  return useMutation({
+    mutationFn: ({ ref, id }: { ref: string | number; id: string }) =>
+      api<InvoiceResponse>(`/api/invoices/${ref}/credit-notes/${id}`, { method: 'DELETE' }),
     onSuccess: (res) => after(res.invoice),
   });
 }

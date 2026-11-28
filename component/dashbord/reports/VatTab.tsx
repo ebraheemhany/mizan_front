@@ -84,6 +84,15 @@ export default function VatTab({ vat }: { vat: VatReport }) {
                 {format.number(vat.invoicesCount, { numberingSystem: 'latn' })}
               </span>
             </li>
+            {/* Returns and discounts after the fact: their VAT is already off the output VAT. */}
+            {vat.creditNotesCount > 0 && (
+              <li className={row}>
+                <span className="text-ink-2 font-semibold">
+                  {t('details.creditNotes', { count: vat.creditNotesCount })}
+                </span>
+                <span className="text-danger font-bold tabular-nums">−{money(vat.creditedVat)}</span>
+              </li>
+            )}
           </ul>
           <p className="text-muted mt-3 text-[11px] leading-5">
             {t('details.note')}

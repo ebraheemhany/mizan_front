@@ -22,7 +22,9 @@ export function useAccountName() {
 
 /** The filter group an entry belongs to (cheques clearing are payments; paying a due expense is an expense). */
 export const sourceGroup = (s: EntrySource): Exclude<SourceFilter, 'all'> =>
-  s === 'chequeCleared' || s === 'chequeBounced'
+  s === 'creditNote' || s === 'creditNoteRefund'
+    ? 'invoice'
+    : s === 'chequeCleared' || s === 'chequeBounced'
     ? 'payment'
     : s === 'expensePayment'
       ? 'expense'

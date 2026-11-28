@@ -11,23 +11,28 @@ export default function QuickActionsCard({
   canPay,
   canShare,
   canEmail,
+  canCredit = false,
   onRecordPayment,
   onEmail,
   onSendReminder,
   onCopyLink,
   onPreview,
   onViewEntry,
+  onCreditNote,
 }: {
   canPay: boolean;
   canShare: boolean;
   /** Issued, not cancelled, and this user may issue invoices. */
   canEmail: boolean;
+  /** Issued, something left to take back, and this user may record payments. */
+  canCredit?: boolean;
   onRecordPayment: () => void;
   onEmail: () => void;
   onSendReminder: () => void;
   onCopyLink: () => void;
   onPreview: () => void;
   onViewEntry: () => void;
+  onCreditNote?: () => void;
 }) {
   const t = useTranslations('InvoiceDetail.quickActions');
 
@@ -62,6 +67,11 @@ export default function QuickActionsCard({
         >
           {t('copyLink')}
         </Button>
+        {canCredit && onCreditNote && (
+          <Button variant="outline" onClick={onCreditNote} className={outline}>
+            {t('creditNote')}
+          </Button>
+        )}
         <Button variant="outline" onClick={onPreview} className={outline}>
           {t('preview')}
         </Button>

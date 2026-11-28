@@ -29,6 +29,12 @@ export default function HistoryTimeline({
             e.type === 'paymentClaimed' ||
             e.type === 'paymentClaimRejected'
               ? { ...e.values, amount: money(Number(e.values?.amount ?? 0)) }
+              : e.type === 'creditNote'
+                ? {
+                    number: String(e.values?.number ?? ''),
+                    total: money(Number(e.values?.total ?? 0)),
+                    refund: e.values?.refund != null ? money(Number(e.values.refund)) : 'none',
+                  }
               : e.type === 'reminderSent'
                 ? { channel: tChannels(String(e.values?.channel ?? 'email')), to: String(e.values?.to ?? 'none') }
                 : e.values;

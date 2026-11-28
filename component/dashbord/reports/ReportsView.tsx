@@ -397,6 +397,9 @@ function ReportsContent() {
         [t('vatTab.details.taxableSales'), vat.taxableSales],
         [tApi('exemptSales'), vat.exemptSales],
         [tApi('invoicesCount'), vat.invoicesCount],
+        ...(vat.creditNotesCount > 0
+          ? [[t('vatTab.details.creditNotes', { count: vat.creditNotesCount }), vat.creditedVat] as CsvRow]
+          : []),
         [t('vat.dueDate'), vat.filingDueDate],
       ];
     }
@@ -425,11 +428,18 @@ function ReportsContent() {
             .filter(Boolean)
             .join(' '),
           txn.ref,
-          txn.type === 'invoice' ? txn.amount : null,
-          txn.type === 'payment' ? txn.amount : null,
+          txn.type === 'invoice' || txn.type === 'refund' ? txn.amount : null,
+          txn.type === 'payment' || txn.type === 'creditNote' ? txn.amount : null,
           txn.balance,
         ]),
-        ['', t('statementTab.table.closing'), '', statement.invoiced, statement.paid, statement.closing],
+        [
+          '',
+          t('statementTab.table.closing'),
+          '',
+          statement.invoiced + statement.refunded,
+          statement.paid + statement.credited,
+          statement.closing,
+        ],
       ];
     }
 

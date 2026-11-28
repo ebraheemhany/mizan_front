@@ -93,7 +93,11 @@ export default function StatementTab({
           <StatCard
             label={t('stats.closing')}
             value={money(statement.closing)}
-            hint={t('stats.closingHint')}
+            hint={
+              statement.credited > 0
+                ? t('stats.closingCreditedHint', { amount: money(statement.credited) })
+                : t('stats.closingHint')
+            }
             tone={statement.closing > 0 ? 'danger' : 'brand'}
             hintTone="default"
           />
@@ -153,10 +157,10 @@ export default function StatementTab({
                       )}
                     </td>
                     <td className={cn(td, 'text-ink')}>
-                      {cell(row.type === 'invoice' ? row.amount : 0)}
+                      {cell(row.type === 'invoice' || row.type === 'refund' ? row.amount : 0)}
                     </td>
                     <td className={cn(td, 'text-brand-deep font-bold')}>
-                      {cell(row.type === 'payment' ? row.amount : 0)}
+                      {cell(row.type === 'payment' || row.type === 'creditNote' ? row.amount : 0)}
                     </td>
                     <td className={cn(td, 'text-ink font-bold')}>
                       {money(row.balance)}
@@ -171,10 +175,10 @@ export default function StatementTab({
                     {t('table.closing')}
                   </td>
                   <td className={cn(td, 'text-ink font-extrabold')}>
-                    {money(statement.invoiced)}
+                    {money(statement.invoiced + statement.refunded)}
                   </td>
                   <td className={cn(td, 'text-brand-deep font-extrabold')}>
-                    {money(statement.paid)}
+                    {money(statement.paid + statement.credited)}
                   </td>
                   <td
                     className={cn(

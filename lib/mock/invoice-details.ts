@@ -73,7 +73,9 @@ type:
     | 'chequeBounced'
     | 'cancelled'
     | 'paymentClaimed'
-    | 'paymentClaimRejected';
+    | 'paymentClaimRejected'
+    | 'creditNote'
+    | 'creditNoteDeleted';
   at: string; // yyyy-mm-dd أو ISO كامل لو فيه وقت
   values?: Record<string, string | number>;
   
@@ -92,6 +94,26 @@ export type InvoiceDetail = Invoice & {
   history: HistoryEvent[];
   /** Customers' receipts waiting for review, and recent refusals (logged-in users only). */
   claims?: PaymentClaim[];
+  /** Taken off by credit notes (returns, discounts after the fact). */
+  credited: number;
+  creditNotes: CreditNote[];
+};
+
+export type CreditNoteReason = 'return' | 'discount' | 'correction' | 'other';
+
+/** Part of the invoice taken back; refund: what was paid back to the customer, and from where. */
+export type CreditNote = {
+  id: string;
+  number: string;
+  date: string;
+  reason: CreditNoteReason;
+  note?: string;
+  subtotal: number;
+  vat: number;
+  total: number;
+  refund: number;
+  refundAccount?: 'bank' | 'cashbox' | 'wallet';
+  lines: { description: string; quantity: number; unitPrice: number; amount: number }[];
 };
 
 export const ISSUER: Party = {
@@ -203,5 +225,7 @@ export function getInvoiceDetail(number: number): InvoiceDetail | undefined {
     note: NOTE,
     payments,
     history,
+    credited: 0,
+    creditNotes: [],
   };
 }

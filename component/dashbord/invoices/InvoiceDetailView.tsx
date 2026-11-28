@@ -21,6 +21,8 @@ import SendEmailDialog, { type SendEmailInput } from '../SendEmailDialog';
 import AttachmentsCard from './AttachmentsCard';
 import CancelInvoiceDialog from './CancelInvoiceDialog';
 import ClaimsCard from './ClaimsCard';
+import CreditNoteDialog from './CreditNoteDialog';
+import CreditNotesCard from './CreditNotesCard';
 import HistoryTimeline from './HistoryTimeline';
 import InvoiceDocument from './InvoiceDocument';
 import InvoicePrintSheet from './InvoicePrintSheet';
@@ -93,6 +95,10 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
   // Issued and owed or paid (a draft has no page yet; a cancelled one isn't owed).
   const mayEmail =
     mayIssue && Boolean(data.publicToken) && invoice.status !== 'draft' && invoice.status !== 'cancelled';
+  // A return or a discount after the fact: on an issued invoice, while something is left to take back.
+  const mayCredit =
+    mayReview && invoice.status !== 'draft' && invoice.status !== 'cancelled' && invoice.credited < invoice.total;
+  const mayDeleteCredit = can(user.role, 'deleteData');
   const mailLocale: 'ar' | 'en' = locale === 'en' ? 'en' : 'ar';
   const sendReminderTo = useSendReminder();
 
@@ -102,6 +108,7 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
   const [previewOpen, setPreviewOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [creditOpen, setCreditOpen] = useState(false);
 
   async function run(promise: Promise<unknown>, success: string) {
     try {
@@ -248,6 +255,8 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
             canPay={mayPay}
             canShare={Boolean(data.publicToken)}
             canEmail={mayEmail}
+            canCredit={mayCredit}
+            onCreditNote={() => setCreditOpen(true)}
             onEmail={() => setEmailOpen(true)}
             onRecordPayment={() => setPaymentOpen(true)}
             onSendReminder={() => (mayRemind ? setReminderOpen(true) : undefined)}
@@ -256,6 +265,9 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
             onViewEntry={() => setLedgerOpen(true)}
           />
           <PaymentsCard payments={invoice.payments} canAttach={mayReview} />
+          {invoice.creditNotes.length > 0 && (
+            <CreditNotesCard invoiceId={invoice.id} notes={invoice.creditNotes} canDelete={mayDeleteCredit} />
+          )}
           <HistoryTimeline events={invoice.history} />
         </aside>
       </div>
@@ -280,6 +292,8 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
         hint={t('emailDialog.hint')}
         onSend={emailInvoice}
       />
+
+      <CreditNoteDialog open={creditOpen} onOpenChange={setCreditOpen} invoice={invoice} />
 
       <PreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} invoice={invoice} />
 

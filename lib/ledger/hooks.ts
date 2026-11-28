@@ -22,6 +22,8 @@ export type LedgerAccount = AccountRef & { system: boolean; balance: number; use
 
 export type EntrySource =
   | 'invoice'
+  | 'creditNote'
+  | 'creditNoteRefund'
   | 'payment'
   | 'chequeCleared'
   | 'chequeBounced'

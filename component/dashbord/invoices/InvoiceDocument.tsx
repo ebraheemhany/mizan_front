@@ -168,6 +168,10 @@ export default function InvoiceDocument({
           />
         </div>
 
+        {invoice.credited > 0 && (
+          <SummaryRow label={t('summary.credited')} value={`−${money(invoice.credited)}`} />
+        )}
+
         <SummaryRow
           label={t('summary.remaining')}
           value={money(invoice.remaining)}
