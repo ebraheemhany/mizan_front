@@ -3630,7 +3630,69 @@
       "linesMin": "An entry needs at least two lines",
       "unbalanced": "Total debit does not equal total credit"
     },
-    "autoAccountHint": "Invoices, payments and expenses keep this account up to date. A manual entry here won't show on customer statements or due expenses."
+    "autoAccountHint": "Invoices, payments and expenses keep this account up to date. A manual entry here won't show on customer statements or due expenses.",
+    "templates": {
+      "title": "Ready-made entry",
+      "hint": "Pick the movement and Mizan puts the debit and the credit in the right places.",
+      "items": {
+        "capital": {
+          "label": "Capital paid in",
+          "hint": "Money from the company's owner",
+          "memo": "Capital paid in"
+        },
+        "transfer": {
+          "label": "Transfer between accounts",
+          "hint": "From the bank to the cashbox, for example",
+          "memo": "Transfer from {from} to {to}"
+        },
+        "drawings": {
+          "label": "Owner drawings",
+          "hint": "The owner took money for themselves",
+          "memo": "Owner drawings"
+        },
+        "loanIn": {
+          "label": "Loan received",
+          "hint": "A loan paid into the bank or the cashbox",
+          "memo": "Loan received"
+        },
+        "loanRepay": {
+          "label": "Loan repayment",
+          "hint": "Paid back part of a loan",
+          "memo": "Loan repayment"
+        },
+        "insurance": {
+          "label": "Pay social insurance",
+          "hint": "The insurance owed from payroll",
+          "memo": "Social insurance paid"
+        },
+        "payrollTax": {
+          "label": "Pay payroll tax",
+          "hint": "The income tax owed from payroll",
+          "memo": "Payroll tax paid"
+        },
+        "asset": {
+          "label": "Buy a fixed asset",
+          "hint": "A device, a car, furniture",
+          "memo": "Fixed asset bought"
+        },
+        "otherIncome": {
+          "label": "Other income",
+          "hint": "Money in that isn't from an invoice",
+          "memo": "Other income"
+        }
+      },
+      "amount": "Amount",
+      "moneyIn": "Where did the money go?",
+      "moneyOut": "Where did the money come from?",
+      "from": "From",
+      "to": "To",
+      "sameAccount": "Choose two different accounts.",
+      "preview": "It records: debit {debit} · credit {credit}, {amount}",
+      "apply": "Fill in the entry",
+      "back": "Back",
+      "applied": "Filled in: {name}. Check the lines below; you can still change them.",
+      "another": "Another ready-made entry"
+    }
   },
   "trialTab": {
     "periodLabel": "Period",

@@ -33,6 +33,7 @@ import {
 } from '@/lib/ledger/hooks';
 import { cn } from '@/lib/utils';
 import { manualEntrySchema, toCents, type ManualEntryValues } from '@/lib/validations/journal-entry';
+import EntryTemplates, { type TemplateLines } from './EntryTemplates';
 import { useAccountName, useNum } from './ledger-ui';
 
 type Props = {
@@ -136,7 +137,9 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    setValue,
+    trigger,
+    formState: { errors, isSubmitting, isSubmitted },
   } = useForm<ManualEntryValues>({
     resolver: zodResolver(manualEntrySchema),
     defaultValues: entry
@@ -152,8 +155,23 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
       : { date: deviceCairoToday(), description: '', lines: [emptyLine, emptyLine] },
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: 'lines' });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: 'lines' });
   const watched = useWatch({ control, name: 'lines' });
+
+  /** A ready-made entry: its description and its two lines replace what's there. */
+  const applyTemplate = (filled: TemplateLines) => {
+    setValue('description', filled.description, { shouldDirty: true });
+    replace(filled.lines);
+    // After a first try to save, the messages follow the new lines at once.
+    if (isSubmitted) void trigger();
+  };
+
+  /**
+   * A line's "debit or credit" message sits on its debit field: typing in either amount
+   * checks that line again, so the message goes as soon as the line is right (not when
+   * another field is left). The totals' message follows the live totals (below).
+   */
+  const amountDeps = (i: number) => ({ deps: [`lines.${i}.debit` as const] });
 
   const debit = (watched ?? []).reduce((s, l) => s + toCents(l.debit), 0) / 100;
   const credit = (watched ?? []).reduce((s, l) => s + toCents(l.credit), 0) / 100;
@@ -204,7 +222,14 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
   const err = (key?: string) =>
     key ? <p className="text-danger mt-1 text-xs font-semibold">{t(`errors.${key}`)}</p> : null;
 
-  const linesError = errors.lines?.root?.message ?? errors.lines?.message;
+  const linesErrorFromForm = errors.lines?.root?.message ?? errors.lines?.message;
+  // "Debit doesn't equal credit" follows the totals as they're typed (after a first try to save).
+  const linesError =
+    linesErrorFromForm === 'unbalanced' || (isSubmitted && !linesErrorFromForm)
+      ? isSubmitted && !balanced && debit + credit > 0
+        ? 'unbalanced'
+        : undefined
+      : linesErrorFromForm;
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && close()}>
@@ -244,6 +269,9 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
           className="flex min-h-0 flex-1 flex-col"
         >
           <div className={cn(dialogScrollBody, 'bg-canvas/40 space-y-5 p-4 sm:p-6')}>
+            {/* A new entry can start from a ready-made one (capital, a transfer, paying insurance...). */}
+            {!entry && <EntryTemplates accounts={accounts} onApply={applyTemplate} />}
+
             {/* minmax(0,1fr) + min-w-0: the date field shrinks instead of pushing past the sheet. */}
             <div className="rounded-card border-line bg-surface grid gap-4 border p-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
               <div className="min-w-0">
@@ -342,7 +370,7 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
                             placeholder="0.00"
                             autoComplete="off"
                             className={cn(fieldClass, 'bg-surface text-start tabular-nums')}
-                            {...register(`lines.${i}.debit`)}
+                            {...register(`lines.${i}.debit`, amountDeps(i))}
                           />
                         </label>
                         <label className="min-w-0">
@@ -353,7 +381,7 @@ export function ManualEntrySheet({ open, onClose, entry, accounts, closedThrough
                             placeholder="0.00"
                             autoComplete="off"
                             className={cn(fieldClass, 'bg-surface text-start tabular-nums')}
-                            {...register(`lines.${i}.credit`)}
+                            {...register(`lines.${i}.credit`, amountDeps(i))}
                           />
                         </label>
                       </div>
