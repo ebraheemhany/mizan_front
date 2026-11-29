@@ -486,7 +486,7 @@ function ReportsContent() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="max-h-[min(28rem,70vh)] w-60 overflow-y-auto rounded-card border-line bg-surface p-2 shadow-float"
+                  className="max-h-[min(28rem,70vh)] w-60 overflow-y-auto"
                 >
                   <div className="text-muted px-3 py-2 text-[10px] font-extrabold tracking-wide uppercase">
                     {t('filter.quickPeriods')}
@@ -495,7 +495,7 @@ function ReportsContent() {
                     <DropdownMenuItem
                       key={p}
                       onClick={() => choosePeriod(p)}
-                      className="text-ink-2 h-10 justify-between rounded-btn px-3 text-xs font-semibold data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
+                      className="h-10 justify-between"
                     >
                       {t(`periods.${p}`)}
                       {p === selected && (
@@ -503,7 +503,7 @@ function ReportsContent() {
                       )}
                     </DropdownMenuItem>
                   ))}
-                  <DropdownMenuSeparator className="my-2" />
+                  <DropdownMenuSeparator />
                   <div className="text-muted px-3 py-2 text-[10px] font-extrabold tracking-wide uppercase">
                     {t('filter.months')}
                   </div>
@@ -511,7 +511,7 @@ function ReportsContent() {
                     <DropdownMenuItem
                       key={month}
                       onClick={() => choosePeriod(month)}
-                      className="text-ink-2 h-10 justify-between rounded-btn px-3 text-xs font-semibold data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
+                      className="h-10 justify-between"
                     >
                       {monthYear(month)}
                       {month === selected && (

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sheet';
 
 import { Button } from '@/components/ui/button';
+import { checkBadge } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -66,10 +67,7 @@ function LanguageMenu({
       <DropdownMenuContent
         align="start"
         sideOffset={6}
-        className={cn(
-          'rounded-xl border-[#d5e1da] bg-white p-1.5 shadow-lg',
-          fullWidth ? 'w-(--anchor-width)' : 'min-w-44',
-        )}
+        className={fullWidth ? 'w-(--anchor-width)' : 'min-w-44'}
       >
         {LANGUAGES.map((lang) => {
           const active = lang.code === locale;
@@ -78,23 +76,22 @@ function LanguageMenu({
               key={lang.code}
               onClick={() => onChange(lang.code)}
               aria-current={active ? 'true' : undefined}
-              className={cn(
-                'min-h-10 cursor-pointer gap-2.5 rounded-lg px-2.5 text-sm text-[#263c34] data-highlighted:bg-[#eaf2ed] data-highlighted:text-[#006e53]',
-                active && 'font-bold text-[#006e53]',
-              )}
+              className={cn('text-sm', active && 'bg-brand-soft text-brand-deep font-bold')}
             >
               <span
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold',
-                  active
-                    ? 'bg-[#008363] text-white'
-                    : 'bg-[#edf3ef] text-[#53645d]',
+                  active ? 'bg-brand text-white' : 'bg-canvas text-muted',
                 )}
               >
                 {lang.short}
               </span>
               <span className="flex-1">{lang.label}</span>
-              {active && <Check className="size-4 text-[#008363]" />}
+              {active && (
+                <span className={checkBadge}>
+                  <Check strokeWidth={3} />
+                </span>
+              )}
             </DropdownMenuItem>
           );
         })}

@@ -330,16 +330,16 @@ function RunContent({ run }: { run: PayrollRun }) {
                         <DropdownMenuTrigger aria-label={t('columns.actions')} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8')}>
                           <MoreHorizontal className="size-4" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="border-line bg-surface text-ink shadow-float rounded-card min-w-44 p-1.5">
+                        <DropdownMenuContent align="end" className="min-w-44">
                           {draft ? (
                             <>
-                              <DropdownMenuItem onClick={() => setEditing(item)} className="rounded-btn min-h-10 gap-2 px-3 font-semibold">
+                              <DropdownMenuItem onClick={() => setEditing(item)}>
                                 <Pencil className="text-muted size-4" />
                                 {t('rowActions.edit')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => removeItem.mutate({ month: run.month, itemId: item.id }, done(t('toasts.removed', { name: item.name })))}
-                                className="rounded-btn text-danger min-h-10 gap-2 px-3 font-semibold"
+                                variant="destructive"
                               >
                                 <UserMinus className="size-4" />
                                 {t('rowActions.remove')}
@@ -347,15 +347,15 @@ function RunContent({ run }: { run: PayrollRun }) {
                             </>
                           ) : (
                             <>
-                              <DropdownMenuItem onClick={() => print([item])} className="rounded-btn min-h-10 gap-2 px-3 font-semibold">
+                              <DropdownMenuItem onClick={() => print([item])}>
                                 <Printer className="text-muted size-4" />
                                 {t('rowActions.print')}
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => emailSlip(item)} className="rounded-btn min-h-10 gap-2 px-3 font-semibold">
+                              <DropdownMenuItem onClick={() => emailSlip(item)}>
                                 <Mail className="text-muted size-4" />
                                 {t('rowActions.email')}
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => whatsapp(item)} className="rounded-btn min-h-10 gap-2 px-3 font-semibold">
+                              <DropdownMenuItem onClick={() => whatsapp(item)}>
                                 <MessageCircle className="text-muted size-4" />
                                 {t('rowActions.whatsapp')}
                               </DropdownMenuItem>

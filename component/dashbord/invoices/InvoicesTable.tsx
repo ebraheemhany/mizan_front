@@ -162,18 +162,16 @@ export default function InvoicesTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="start"
-                      className="border-line bg-surface text-ink shadow-float min-w-56 rounded-card p-1.5"
+                      className="min-w-56"
                     >
                       <DropdownMenuItem
                         onClick={() => router.push(`/invoices/${inv.number}`)}
-                        className="min-h-10 rounded-btn px-3 py-2 font-semibold text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         <Eye className="text-muted size-4" aria-hidden="true" />
                         {t('actions.view')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => onDownload(inv.number)}
-                        className="min-h-10 rounded-btn px-3 py-2 font-semibold text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         <Download
                           className="text-muted size-4"
@@ -185,7 +183,6 @@ export default function InvoicesTable({
                       <DropdownMenuItem
                         disabled={!canRecordPayment(inv)}
                         onClick={() => onRecordPayment(inv)}
-                        className="min-h-10 rounded-btn px-3 py-2 font-semibold text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         <CreditCard
                           className="text-muted size-4"
@@ -200,7 +197,7 @@ export default function InvoicesTable({
                       <DropdownMenuItem
                         disabled={!canCancel(inv)}
                         onClick={() => onCancel(inv)}
-                        className="text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger min-h-10 rounded-btn px-3 py-2 font-semibold"
+                        variant="destructive"
                       >
                         <Ban className="size-4" aria-hidden="true" />
                         {t('actions.cancel')}

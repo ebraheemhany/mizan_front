@@ -145,12 +145,11 @@ export default function ProductsTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
-                      className="border-line bg-surface text-ink min-w-40 rounded-xl shadow-lg"
+                      className="min-w-40"
                     >
                       {item.type === 'product' && (
                         <DropdownMenuItem
                           onClick={() => onStock(item)}
-                          className="rounded-lg px-3 py-2.5 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                         >
                           <Boxes className="text-muted size-4" />
                           {t('actions.stock')}
@@ -159,7 +158,6 @@ export default function ProductsTable({
                       {onEdit && (
                       <DropdownMenuItem
                         onClick={() => onEdit(item)}
-                        className="rounded-lg px-3 py-2.5 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         <Pencil className="text-muted size-4" />
                         {t('actions.edit')}
@@ -168,7 +166,7 @@ export default function ProductsTable({
                       {onDelete && (
                       <DropdownMenuItem
                         onClick={() => onDelete(item)}
-                        className="text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger rounded-lg px-3 py-2.5 text-xs font-semibold"
+                        variant="destructive"
                       >
                         <Trash2 className="size-4" />
                         {t('actions.delete')}

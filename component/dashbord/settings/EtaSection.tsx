@@ -7,7 +7,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { BadgeCheck, Check, ChevronDown, FileCheck2, Loader2, PlugZap, Unplug } from 'lucide-react';
+import { BadgeCheck, ChevronDown, FileCheck2, Loader2, PlugZap, Unplug } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -21,6 +21,7 @@ import { ETA_UNITS, GOVERNORATES_AR, loadActivityCodes, type ActivityCode } from
 import { useClearEtaCredentials, useEtaSetup, useSaveEtaSetup, useVerifyEta, type EtaSetup, type EtaSetupInput } from '@/lib/eta/hooks';
 import { cn } from '@/lib/utils';
 import SettingsSelect from './SettingsSelect';
+import { selectChevron } from '@/components/ui/menu-styles';
 import { settingsInput, settingsLabel, settingsSelectTrigger } from './fieldStyles';
 
 const card = 'rounded-card border-line bg-surface border p-6 shadow-sm';
@@ -367,32 +368,33 @@ function ActivityPicker({ value, onChange, invalid }: { value: string; onChange:
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger id="eta-activityCode" type="button" aria-invalid={invalid} className={cn(settingsSelectTrigger, 'min-w-0')}>
-        <span className={cn('min-w-0 flex-1 truncate', !value && 'text-muted')}>
+        <span className={cn('min-w-0 flex-1 truncate', !value && 'text-muted font-medium')}>
           {value ? `${value}${current ? ` · ${current.ar || current.en}` : ''}` : t('activityPlaceholder')}
         </span>
-        <ChevronDown className="size-4 shrink-0 opacity-60" />
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
-      <PopoverContent align="start" className="border-line bg-surface w-[min(32rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg">
-        <Command className="bg-surface rounded-xl p-1.5">
-          <CommandInput placeholder={t('activitySearch')} className="text-ink placeholder:text-muted" />
-          <CommandList className="max-h-72 py-1">
-            <CommandEmpty className="text-muted py-5 text-center text-xs">{codes ? t('activityEmpty') : t('loading')}</CommandEmpty>
+      <PopoverContent align="start" className="w-[min(32rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0">
+        <Command>
+          <CommandInput placeholder={t('activitySearch')} />
+          <CommandList>
+            <CommandEmpty>{codes ? t('activityEmpty') : t('loading')}</CommandEmpty>
             <CommandGroup>
               {(codes ?? []).map((c) => (
                 <CommandItem
                   key={c.code}
                   value={`${c.code} ${c.ar} ${c.en}`}
+                  checked={c.code === value}
                   onSelect={() => {
                     onChange(c.code);
                     setOpen(false);
                   }}
-                  className="data-selected:bg-brand-soft data-selected:text-brand-deep rounded-lg px-3 py-2"
                 >
                   <span dir="ltr" className="text-muted w-10 shrink-0 text-xs font-bold tabular-nums">
                     {c.code}
                   </span>
                   <span className="min-w-0 flex-1 text-xs leading-5">{c.ar || c.en}</span>
-                  {c.code === value && <Check className="text-brand size-4 shrink-0" />}
                 </CommandItem>
               ))}
             </CommandGroup>

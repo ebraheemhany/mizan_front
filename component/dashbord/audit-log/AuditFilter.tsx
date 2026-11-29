@@ -41,7 +41,7 @@ export default function AuditFilter({
             key={o.value}
             // Base UI menu items fire onClick (onSelect is the DOM text-selection event).
             onClick={() => onChange(o.value)}
-            className="flex items-center justify-between gap-3 text-xs font-semibold"
+            className="flex items-center justify-between gap-3"
           >
             <span>{o.label}</span>
             <Check

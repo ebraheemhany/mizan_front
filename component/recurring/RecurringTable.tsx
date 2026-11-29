@@ -25,8 +25,6 @@ const BADGE: Record<RecurringStatus, string> = {
   ended: 'bg-neutral-soft text-muted',
 };
 
-const itemClass =
-  'min-h-10 rounded-btn px-3 py-2 font-semibold text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep';
 
 /** Whole days from `from` to `to` (both YYYY-MM-DD). */
 const daysBetween = (from: string, to: string) =>
@@ -150,10 +148,10 @@ export default function RecurringTable({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         align="start"
-                        className="border-line bg-surface text-ink shadow-float min-w-56 rounded-card p-1.5"
+                        className="min-w-56"
                       >
                         {editable && (
-                          <DropdownMenuItem onClick={() => onToggle(r)} className={itemClass}>
+                          <DropdownMenuItem onClick={() => onToggle(r)}>
                             {r.status === 'active' ? (
                               <Pause className="text-muted size-4" aria-hidden="true" />
                             ) : (
@@ -165,7 +163,6 @@ export default function RecurringTable({
                         {editable && (
                           <DropdownMenuItem
                             onClick={() => router.push(`/invoices/recurring/${r.id}/edit`)}
-                            className={itemClass}
                           >
                             <Pencil className="text-muted size-4" aria-hidden="true" />
                             {t('actions.edit')}
@@ -174,7 +171,7 @@ export default function RecurringTable({
                         {editable && <DropdownMenuSeparator />}
                         <DropdownMenuItem
                           onClick={() => onDelete(r)}
-                          className="text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger min-h-10 rounded-btn px-3 py-2 font-semibold"
+                          variant="destructive"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                           {t('actions.delete')}

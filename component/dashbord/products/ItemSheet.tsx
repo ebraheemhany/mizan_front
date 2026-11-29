@@ -50,10 +50,6 @@ import { ETA_UNITS } from '@/lib/eta/codes';
 const label = 'text-ink-2 mb-1.5 block text-xs font-bold';
 const input =
   'rounded-btn border-line-strong bg-surface text-ink hover:border-brand/50 focus-visible:border-brand focus-visible:ring-brand/15 h-11 text-xs transition-colors focus-visible:ring-2';
-const selectTrigger = `${input} w-full font-semibold shadow-sm`;
-const selectContent = 'border-line bg-surface text-ink rounded-xl shadow-lg';
-const selectItem =
-  'rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep';
 
 /** taxRate: a new product starts at the company's VAT rate. */
 function toDefaults(item: CatalogItem | null, taxRate: string): ItemFormValues {
@@ -217,15 +213,14 @@ export default function ItemSheet({
                         aria-labelledby="item-type-label"
                         ref={typeField.ref}
                         onBlur={typeField.onBlur}
-                        className={selectTrigger}
                       >
                         <SelectValue>{tp(`types.${typeField.value}`)}</SelectValue>
                       </SelectTrigger>
-                      <SelectContent className={selectContent}>
-                        <SelectItem value="service" className={selectItem}>
+                      <SelectContent>
+                        <SelectItem value="service">
                           {tp('types.service')}
                         </SelectItem>
-                        <SelectItem value="product" className={selectItem}>
+                        <SelectItem value="product">
                           {tp('types.product')}
                         </SelectItem>
                       </SelectContent>
@@ -252,18 +247,16 @@ export default function ItemSheet({
                         aria-labelledby="item-category-label"
                         ref={categoryField.ref}
                         onBlur={categoryField.onBlur}
-                        className={selectTrigger}
                       >
                         <SelectValue>
                           {tp(`categories.${categoryField.value}`)}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent className={selectContent}>
+                      <SelectContent>
                         {CATEGORIES.map((category) => (
                           <SelectItem
                             key={category}
                             value={category}
-                            className={selectItem}
                           >
                             {tp(`categories.${category}`)}
                           </SelectItem>
@@ -409,12 +402,12 @@ export default function ItemSheet({
                     control={control}
                     render={({ field: f }) => (
                       <Select value={f.value || 'none'} onValueChange={(v) => f.onChange(v === 'none' || !v ? '' : v)}>
-                        <SelectTrigger id="item-eta-type" aria-labelledby="item-eta-type-label" ref={f.ref} onBlur={f.onBlur} className={selectTrigger}>
+                        <SelectTrigger id="item-eta-type" aria-labelledby="item-eta-type-label" ref={f.ref} onBlur={f.onBlur}>
                           <SelectValue>{t(`eta.codeTypes.${f.value || 'none'}`)}</SelectValue>
                         </SelectTrigger>
-                        <SelectContent className={selectContent}>
+                        <SelectContent>
                           {(['none', 'EGS', 'GS1'] as const).map((v) => (
-                            <SelectItem key={v} value={v} className={selectItem}>
+                            <SelectItem key={v} value={v}>
                               {t(`eta.codeTypes.${v}`)}
                             </SelectItem>
                           ))}
@@ -433,15 +426,15 @@ export default function ItemSheet({
                     control={control}
                     render={({ field: f }) => (
                       <Select value={f.value || 'none'} onValueChange={(v) => f.onChange(v === 'none' || !v ? '' : v)}>
-                        <SelectTrigger id="item-eta-unit" aria-labelledby="item-eta-unit-label" ref={f.ref} onBlur={f.onBlur} className={selectTrigger}>
+                        <SelectTrigger id="item-eta-unit" aria-labelledby="item-eta-unit-label" ref={f.ref} onBlur={f.onBlur}>
                           <SelectValue>{f.value ? `${t(`eta.units.${f.value}`)} (${f.value})` : t('eta.unitDefault')}</SelectValue>
                         </SelectTrigger>
-                        <SelectContent className={selectContent}>
-                          <SelectItem value="none" className={selectItem}>
+                        <SelectContent>
+                          <SelectItem value="none">
                             {t('eta.unitDefault')}
                           </SelectItem>
                           {ETA_UNITS.map((u) => (
-                            <SelectItem key={u} value={u} className={selectItem}>
+                            <SelectItem key={u} value={u}>
                               {t(`eta.units.${u}`)} ({u})
                             </SelectItem>
                           ))}

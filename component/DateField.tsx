@@ -67,7 +67,7 @@ export default function DateField({
 
       <PopoverContent
         align="start"
-        className="border-line w-auto rounded-card border bg-surface p-1.5 shadow-lg"
+        className="w-auto p-1.5"
       >
         <Calendar
           mode="single"

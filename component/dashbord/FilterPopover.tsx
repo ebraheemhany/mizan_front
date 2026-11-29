@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
 import {
   Command,
   CommandEmpty,
@@ -55,10 +55,10 @@ export default function FilterPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
-          'rounded-btn focus-visible:ring-brand/30 inline-flex h-10 items-center gap-2 border px-3.5 text-sm font-semibold transition-all outline-none focus-visible:ring-2',
+          'group/trigger rounded-btn focus-visible:ring-brand/10 data-popup-open:border-brand data-popup-open:ring-brand/10 inline-flex h-10 items-center gap-2 border px-3.5 text-sm font-semibold transition-[border-color,box-shadow,background-color] outline-none focus-visible:ring-4 data-popup-open:ring-4',
           active
             ? 'border-brand/30 bg-brand-soft text-brand-deep shadow-sm hover:bg-brand-soft/80'
-            : 'border-line-strong bg-surface text-ink-2 shadow-sm hover:border-brand/30 hover:bg-canvas',
+            : 'border-line-strong bg-surface text-ink-2 shadow-sm hover:border-brand/40 hover:bg-canvas',
         )}
         aria-label={text}
         aria-haspopup="dialog"
@@ -70,45 +70,26 @@ export default function FilterPopover({
           )}
         />
         <span className="max-w-48 truncate">{text}</span>
-        <ChevronDown className="text-muted size-3.5 shrink-0 transition-transform data-[popup-open]:rotate-180" />
+        <ChevronDown className="text-muted group-data-popup-open/trigger:text-brand size-3.5 shrink-0 transition-transform duration-200 group-data-popup-open/trigger:rotate-180" />
       </PopoverTrigger>
 
-      <PopoverContent
-        align="start"
-        className="border-line bg-surface text-ink w-64 overflow-hidden rounded-xl border p-1 shadow-lg"
-      >
+      <PopoverContent align="start" className="w-64 gap-0 overflow-hidden p-0">
         <Command>
-          {searchPlaceholder && (
-            <CommandInput
-              placeholder={searchPlaceholder}
-              className="h-10 border-line"
-            />
-          )}
+          {searchPlaceholder && <CommandInput placeholder={searchPlaceholder} />}
           <CommandList>
-            {emptyText && (
-              <CommandEmpty className="text-muted py-6 text-sm">
-                {emptyText}
-              </CommandEmpty>
-            )}
-            <CommandGroup className="p-1">
+            {emptyText && <CommandEmpty>{emptyText}</CommandEmpty>}
+            <CommandGroup>
               {options.map((o) => (
                 <CommandItem
                   key={o.value}
                   value={o.label}
+                  checked={o.value === value}
                   onSelect={() => {
                     onChange(o.value);
                     setOpen(false);
                   }}
-                  className="rounded-lg px-3 py-2.5 text-sm data-selected:bg-brand-soft data-selected:text-brand-deep"
                 >
                   <span className="flex-1 truncate">{o.label}</span>
-                  <Check
-                    aria-hidden="true"
-                    className={cn(
-                      'text-brand size-4',
-                      o.value === value ? 'opacity-100' : 'opacity-0',
-                    )}
-                  />
                 </CommandItem>
               ))}
             </CommandGroup>

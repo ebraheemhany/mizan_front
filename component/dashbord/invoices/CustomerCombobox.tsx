@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Check, ChevronDown, UserRoundPlus } from 'lucide-react';
+import { ChevronDown, UserRoundPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { selectChevron, selectTrigger } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 
 export type CustomerOption = { id: string; name: string; city: string };
@@ -107,29 +108,21 @@ export default function CustomerCombobox({
       <PopoverTrigger
         id={id}
         aria-invalid={invalid}
-        className={cn(
-          'rounded-btn bg-surface flex h-11 w-full items-center gap-3 border px-3 text-start text-sm transition-colors outline-none focus-visible:ring-2',
-          invalid
-            ? 'border-danger focus-visible:border-danger focus-visible:ring-danger/15'
-            : 'border-line-strong hover:border-brand/50 hover:bg-canvas focus-visible:border-brand focus-visible:ring-brand/15',
-        )}
+        className={cn(selectTrigger, 'text-sm')}
       >
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate',
-            current ? 'text-ink font-semibold' : 'text-muted',
-          )}
-        >
+        <span className={cn('min-w-0 flex-1 truncate', current ? 'text-ink font-semibold' : 'text-muted font-medium')}>
           {current ? current.name : placeholder}
         </span>
-        <ChevronDown className="size-4 shrink-0 opacity-60" />
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
-        className="border-line w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border bg-surface p-0 shadow-lg"
+        className="w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
-        <Command className="rounded-xl bg-surface p-1.5">
+        <Command>
           {addingCustomer ? (
             <form onSubmit={addCustomer} className="space-y-3 p-2">
               <div className="flex items-center gap-2 pb-1">
@@ -193,20 +186,15 @@ export default function CustomerCombobox({
             </form>
           ) : (
             <>
-              <CommandInput
-                placeholder={searchPlaceholder}
-                className="text-ink placeholder:text-muted"
-              />
-              <CommandList className="max-h-64 py-1">
-                <CommandEmpty className="text-muted py-5">
-                  {emptyText}
-                </CommandEmpty>
+              <CommandInput placeholder={searchPlaceholder} />
+              <CommandList>
+                <CommandEmpty>{emptyText}</CommandEmpty>
                 <CommandGroup>
                   {options.map((o) => (
                     <CommandItem
                       key={o.id}
                       value={`${o.name} ${o.city}`}
-                      className="data-selected:bg-brand-soft data-selected:text-brand-deep rounded-lg px-3 py-2.5"
+                      checked={o.id === value}
                       onSelect={() => {
                         onChange(o.id);
                         setOpen(false);
@@ -222,22 +210,16 @@ export default function CustomerCombobox({
                           </span>
                         )}
                       </span>
-                      <Check
-                        className={cn(
-                          'text-brand size-4',
-                          o.id === value ? 'opacity-100' : 'opacity-0',
-                        )}
-                      />
                     </CommandItem>
                   ))}
                 </CommandGroup>
               </CommandList>
-              <div className="border-line border-t px-2 py-2">
+              <div className="border-line border-t p-1.5">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => setAddingCustomer(true)}
-                  className="text-brand hover:bg-brand-soft hover:text-brand-deep h-auto w-full justify-start gap-2 rounded-lg px-2 py-2 text-sm font-bold"
+                  className="text-brand hover:bg-brand-soft hover:text-brand-deep h-auto min-h-10 w-full justify-start gap-2.5 rounded-xl px-3 py-2 text-xs font-bold"
                 >
                   <UserRoundPlus className="size-4" />
                   {addCustomerText}

@@ -2,10 +2,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { buttonVariants } from '@/components/ui/button';
 import {
   Command,
   CommandEmpty,
@@ -19,6 +18,7 @@ import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { useCustomers, type CustomerListParams } from '@/lib/customers/hooks';
 import { useMoney } from '@/lib/money';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { selectChevron, selectTrigger } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 
 /** Customers for the statement, largest balance first (also how the default one is picked). */
@@ -64,29 +64,28 @@ export default function StatementCustomerPicker({
   return (
     <Popover open={open} onOpenChange={toggle}>
       <PopoverTrigger
-        className={cn(
-          buttonVariants({ variant: 'outline' }),
-          'rounded-btn border-line-strong bg-surface text-ink hover:border-brand/30 hover:bg-canvas focus-visible:ring-brand/30 h-10 w-full justify-between gap-2 border text-xs font-bold shadow-sm transition-colors focus-visible:ring-2 sm:w-64',
-        )}
+        className={cn(selectTrigger, 'h-10 font-bold sm:w-64')}
       >
-        <span className={cn('truncate', !label && 'text-muted')}>{label ?? t('pickCustomer')}</span>
-        <ChevronDown className="text-muted size-4 shrink-0" />
+        <span className={cn('min-w-0 flex-1 truncate', !label && 'text-muted font-medium')}>{label ?? t('pickCustomer')}</span>
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
-        className="border-line bg-surface w-[min(22rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg"
+        className="w-[min(22rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
         {/* Matching happens on the server (name, contact, phone, email). */}
-        <Command shouldFilter={false} className="bg-surface rounded-xl p-1.5">
+        <Command shouldFilter={false}>
           <CommandInput
             value={query}
             onValueChange={setQuery}
             placeholder={t('searchCustomers')}
-            className="text-ink placeholder:text-muted"
+           
           />
-          <CommandList className="max-h-64 py-1">
-            <CommandEmpty className="text-muted py-5">
+          <CommandList>
+            <CommandEmpty>
               {searching || list.isPending
                 ? t('searching')
                 : list.isError
@@ -102,11 +101,10 @@ export default function StatementCustomerPicker({
                     onChange({ id: c.id, name: c.name });
                     toggle(false);
                   }}
-                  className="data-selected:bg-brand-soft data-selected:text-brand-deep rounded-lg px-3 py-2.5"
+                  checked={c.id === value}
                 >
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
                   <span className="text-muted text-xs tabular-nums">{money(Number(c.balance))}</span>
-                  <Check className={cn('text-brand size-4', c.id === value ? 'opacity-100' : 'opacity-0')} />
                 </CommandItem>
               ))}
             </CommandGroup>

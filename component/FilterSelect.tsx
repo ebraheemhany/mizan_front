@@ -12,7 +12,8 @@ import {
 export type Option = { value: string; label: string };
 
 const triggerClass =
-  'h-10 w-full rounded-btn border-line-strong bg-surface text-xs font-semibold lg:w-auto lg:min-w-44';
+  // A filter: a little lower than a form field, as wide as its content on large screens.
+  'h-10 lg:w-auto lg:min-w-44';
 
 export default function FilterSelect({
   value,

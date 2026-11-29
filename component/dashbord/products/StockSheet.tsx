@@ -23,6 +23,7 @@ import {
 import { ChipGroup } from '@/component/form-parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Link } from '@/i18n/navigation';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
@@ -272,19 +273,13 @@ function StockBody({ item, canAdjust, onClose }: { item: CatalogItem; canAdjust:
                         <label htmlFor="stock-vendor" className={label}>
                           {t('vendor')}
                         </label>
-                        <Input
+                        <SuggestInput
                           id="stock-vendor"
-                          list="stock-vendors"
-                          autoComplete="off"
                           value={vendor}
-                          onChange={(e) => setVendor(e.target.value)}
+                          onValueChange={setVendor}
+                          suggestions={(suppliers.data?.items ?? []).map((s) => s.name)}
                           className={input}
                         />
-                        <datalist id="stock-vendors">
-                          {(suppliers.data?.items ?? []).map((s) => (
-                            <option key={s.id} value={s.name} />
-                          ))}
-                        </datalist>
                       </div>
                       <div>
                         <label htmlFor="stock-vat" className={label}>

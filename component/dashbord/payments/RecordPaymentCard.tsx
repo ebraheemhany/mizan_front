@@ -146,16 +146,14 @@ export default function RecordPaymentCard({
                     aria-labelledby="pay-invoice-label"
                     ref={invoiceField.ref}
                     onBlur={invoiceField.onBlur}
-                    className={`${inputClass} w-full font-semibold shadow-sm`}
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
+                  <SelectContent>
                     {invoices.map((i) => (
                       <SelectItem
                         key={i.number}
                         value={String(i.number)}
-                        className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         {i.displayNumber ?? `#${num(i.number)}`} — {i.customer} ({money(i.balance)})
                       </SelectItem>
@@ -222,18 +220,16 @@ export default function RecordPaymentCard({
                     aria-labelledby="pay-method-label"
                     ref={methodField.ref}
                     onBlur={methodField.onBlur}
-                    className={`${inputClass} w-full font-semibold shadow-sm`}
                   >
                     <SelectValue>
                       {t(`methods.${methodField.value}`)}
                     </SelectValue>
                   </SelectTrigger>
-                  <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
+                  <SelectContent>
                     {METHODS.map((method) => (
                       <SelectItem
                         key={method}
                         value={method}
-                        className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         {t(`methods.${method}`)}
                       </SelectItem>
@@ -263,18 +259,16 @@ export default function RecordPaymentCard({
                     aria-labelledby="pay-account-label"
                     ref={accountField.ref}
                     onBlur={accountField.onBlur}
-                    className={`${inputClass} w-full font-semibold shadow-sm`}
                   >
                     <SelectValue>
                       {t(`accounts.${accountField.value}`)}
                     </SelectValue>
                   </SelectTrigger>
-                  <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
+                  <SelectContent>
                     {RECEIVING_ACCOUNTS.map((receivingAccount) => (
                       <SelectItem
                         key={receivingAccount}
                         value={receivingAccount}
-                        className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                       >
                         {t(`accounts.${receivingAccount}`)}
                       </SelectItem>

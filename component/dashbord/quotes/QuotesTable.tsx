@@ -32,10 +32,6 @@ import { cn } from '@/lib/utils';
 import QuoteStatusBadge from './QuoteStatusBadge';
 import type { QuoteActions } from './useQuoteActions';
 
-const itemClass =
-  'rounded-btn focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep min-h-10 cursor-pointer px-3 py-2 font-semibold';
-const dangerItemClass =
-  'text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger rounded-btn min-h-10 cursor-pointer px-3 py-2 font-semibold';
 
 export default function QuotesTable({
   rows,
@@ -156,21 +152,21 @@ export default function QuotesTable({
 
                     <DropdownMenuContent
                       align="start"
-                      className="border-line bg-surface text-ink shadow-float rounded-card min-w-56 p-1.5"
+                      className="min-w-56"
                     >
-                      <DropdownMenuItem onClick={() => router.push(`/quotes/${q.number}`)} className={itemClass}>
+                      <DropdownMenuItem onClick={() => router.push(`/quotes/${q.number}`)}>
                         <Eye className="text-muted size-4" aria-hidden="true" />
                         {t('actions.view')}
                       </DropdownMenuItem>
 
                       {allowed.edit(q) && (
-                        <DropdownMenuItem onClick={() => onEdit(q)} className={itemClass}>
+                        <DropdownMenuItem onClick={() => onEdit(q)}>
                           <Pencil className="text-muted size-4" aria-hidden="true" />
                           {t('actions.edit')}
                         </DropdownMenuItem>
                       )}
                       {allowed.send(q) && (
-                        <DropdownMenuItem onClick={() => onSend(q)} className={itemClass}>
+                        <DropdownMenuItem onClick={() => onSend(q)}>
                           <Send className="text-muted size-4" aria-hidden="true" />
                           {t('actions.send')}
                         </DropdownMenuItem>
@@ -178,38 +174,38 @@ export default function QuotesTable({
 
                       {decide && (
                         <>
-                          <DropdownMenuSeparator className="my-1.5" />
+                          <DropdownMenuSeparator />
                           <div role="presentation" className="text-muted px-3 py-2 text-[11px] font-bold">
                             {t('actions.statusActions')}
                           </div>
                           <DropdownMenuItem
                             onClick={() => onAccept(q)}
-                            className={cn(itemClass, 'text-brand-deep min-h-11')}
+                            className="text-brand-deep min-h-11"
                           >
                             <span className="bg-brand-soft flex size-7 items-center justify-center rounded-lg">
                               <Check className="text-brand-deep size-4" aria-hidden="true" />
                             </span>
                             {t('actions.accept')}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onReject(q)} className={cn(dangerItemClass, 'min-h-11')}>
+                          <DropdownMenuItem onClick={() => onReject(q)} variant="destructive" className="min-h-11">
                             <span className="bg-danger-soft flex size-7 items-center justify-center rounded-lg">
                               <X className="size-4" aria-hidden="true" />
                             </span>
                             {t('actions.reject')}
                           </DropdownMenuItem>
-                          <DropdownMenuSeparator className="my-1.5" />
+                          <DropdownMenuSeparator />
                         </>
                       )}
 
                       {share && (
-                        <DropdownMenuItem onClick={() => onShare(q)} className={itemClass}>
+                        <DropdownMenuItem onClick={() => onShare(q)}>
                           <Link2 className="text-muted size-4" aria-hidden="true" />
                           {t('actions.copyCustomerLink')}
                         </DropdownMenuItem>
                       )}
 
                       {allowed.convert(q) && (
-                        <DropdownMenuItem onClick={() => onConvert(q)} className={itemClass}>
+                        <DropdownMenuItem onClick={() => onConvert(q)}>
                           <Receipt className="text-muted size-4" aria-hidden="true" />
                           {t('actions.convert')}
                         </DropdownMenuItem>
@@ -218,7 +214,6 @@ export default function QuotesTable({
                       {q.invoice && (
                         <DropdownMenuItem
                           onClick={() => router.push(`/invoices/${q.invoice?.number}`)}
-                          className={itemClass}
                         >
                           <FileText className="text-muted size-4" aria-hidden="true" />
                           {tApi('viewInvoice', { number: q.invoice.displayNumber })}
@@ -226,7 +221,7 @@ export default function QuotesTable({
                       )}
 
                       {allowed.duplicate() && (
-                        <DropdownMenuItem onClick={() => onDuplicate(q)} className={itemClass}>
+                        <DropdownMenuItem onClick={() => onDuplicate(q)}>
                           <Copy className="text-muted size-4" aria-hidden="true" />
                           {t('actions.duplicate')}
                         </DropdownMenuItem>
@@ -235,7 +230,7 @@ export default function QuotesTable({
                       {allowed.delete(q) && (
                         <>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={() => onDelete(q)} className={dangerItemClass}>
+                          <DropdownMenuItem onClick={() => onDelete(q)} variant="destructive">
                             <Trash2 className="size-4" aria-hidden="true" />
                             {t('actions.delete')}
                           </DropdownMenuItem>

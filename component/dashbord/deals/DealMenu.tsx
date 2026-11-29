@@ -26,10 +26,6 @@ import { cn } from '@/lib/utils';
 // القائمة جوه عنصر بيتسحب: بنمنع أحداث الماوس واللمس والكيبورد توصله
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
-const item =
-  'min-h-10 cursor-pointer rounded-btn px-3 py-2 font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep';
-const dangerItem =
-  'text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger min-h-10 cursor-pointer rounded-btn px-3 py-2 font-semibold';
 
 export default function DealMenu({
   deal,
@@ -71,22 +67,22 @@ export default function DealMenu({
 
         <DropdownMenuContent
           align="start"
-          className="border-line bg-surface text-ink shadow-float rounded-card min-w-48 p-1.5"
+          className="min-w-48"
         >
-          <DropdownMenuItem onClick={() => onEdit(deal)} className={item}>
+          <DropdownMenuItem onClick={() => onEdit(deal)}>
             <Pencil className="text-muted size-4" aria-hidden="true" />
             {t('menu.edit')}
           </DropdownMenuItem>
 
           {locked && onInvoice && (
-            <DropdownMenuItem onClick={() => onInvoice(deal)} className={item}>
+            <DropdownMenuItem onClick={() => onInvoice(deal)}>
               <FileText className="text-muted size-4" aria-hidden="true" />
               {t('menu.invoice')}
             </DropdownMenuItem>
           )}
 
           {!locked && onAddTask && (
-            <DropdownMenuItem onClick={() => onAddTask(deal)} className={item}>
+            <DropdownMenuItem onClick={() => onAddTask(deal)}>
               <CalendarPlus className="text-muted size-4" aria-hidden="true" />
               {t('menu.addTask')}
             </DropdownMenuItem>
@@ -94,11 +90,11 @@ export default function DealMenu({
 
           {!locked && onTouch && (
             <>
-              <DropdownMenuItem onClick={() => onTouch(deal, false)} className={item}>
+              <DropdownMenuItem onClick={() => onTouch(deal, false)}>
                 <MessageCircleMore className="text-muted size-4" aria-hidden="true" />
                 {t('menu.followedUp')}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onTouch(deal, true)} className={item}>
+              <DropdownMenuItem onClick={() => onTouch(deal, true)}>
                 <Hourglass className="text-muted size-4" aria-hidden="true" />
                 {t('menu.awaiting')}
               </DropdownMenuItem>
@@ -107,23 +103,23 @@ export default function DealMenu({
 
           {!locked && (
             <>
-              <DropdownMenuSeparator className="my-1.5" />
+              <DropdownMenuSeparator />
 
               <div role="presentation" className="text-muted px-3 py-2 text-[11px] font-bold">
                 {t('menu.moveTo')}
               </div>
 
               {STAGES.filter((s) => s.key !== deal.stage).map((s) => (
-                <DropdownMenuItem key={s.key} onClick={() => onMove(deal.id, s.key)} className={item}>
+                <DropdownMenuItem key={s.key} onClick={() => onMove(deal.id, s.key)}>
                   <i className={cn('size-2 rounded-full', s.dot)} aria-hidden="true" />
                   {t(`stages.${s.key}`)}
                 </DropdownMenuItem>
               ))}
 
-              <DropdownMenuSeparator className="my-1.5" />
+              <DropdownMenuSeparator />
 
               {onLose && (
-                <DropdownMenuItem onClick={() => onLose(deal)} className={dangerItem}>
+                <DropdownMenuItem onClick={() => onLose(deal)} variant="destructive">
                   <TrendingDown className="size-4" aria-hidden="true" />
                   {t('menu.lose')}
                 </DropdownMenuItem>
@@ -131,7 +127,7 @@ export default function DealMenu({
             </>
           )}
 
-          <DropdownMenuItem onClick={() => onDelete(deal)} className={dangerItem}>
+          <DropdownMenuItem onClick={() => onDelete(deal)} variant="destructive">
             <Trash2 className="size-4" aria-hidden="true" />
             {t('menu.delete')}
           </DropdownMenuItem>

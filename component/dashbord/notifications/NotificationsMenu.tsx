@@ -127,7 +127,7 @@ export default function NotificationsMenu() {
 
       <DropdownMenuContent
         align="end"
-        className="border-line bg-surface text-ink rounded-card shadow-float w-[min(24rem,calc(100vw-2rem))] overflow-hidden border p-0"
+        className="w-[min(24rem,calc(100vw-2rem))] overflow-hidden p-0"
       >
         <div className="border-line bg-canvas/60 flex items-center justify-between gap-3 border-b px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-2.5">

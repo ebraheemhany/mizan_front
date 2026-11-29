@@ -5,7 +5,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronDown, Clock, UserPlus } from 'lucide-react';
+import { ChevronDown, Clock, UserPlus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useSession } from '@/lib/auth/session';
 import { useBilling } from '@/lib/billing/hooks';
 import { usePendingInvitations } from '@/lib/team/hooks';
+import { selectChevron, selectTrigger } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 import InviteSheet from '../settings/InviteSheet';
 import { UpgradePlanDialog } from '../settings/UpgradePlanDialog';
@@ -77,35 +78,37 @@ export default function OwnerPicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         id={id}
-        className="rounded-btn bg-surface border-line-strong hover:border-brand/50 hover:bg-canvas focus-visible:border-brand focus-visible:ring-brand/15 flex h-11 w-full items-center gap-3 border px-3 text-start text-sm font-semibold transition-colors outline-none focus-visible:ring-2"
+        className={cn(selectTrigger, 'text-sm')}
       >
-        <span className={cn('min-w-0 flex-1 truncate', current ? 'text-ink' : 'text-muted')}>
+        <span className={cn('min-w-0 flex-1 truncate', current ? 'text-ink' : 'text-muted font-medium')}>
           {current ? current.name : allowNone ? t('none') : t('choose')}
         </span>
-        <ChevronDown className="size-4 shrink-0 opacity-60" />
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
-        className="border-line bg-surface w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg"
+        className="w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
-        <Command className="bg-surface rounded-xl p-1.5">
-          <CommandInput placeholder={t('search')} className="text-ink placeholder:text-muted" />
-          <CommandList className="max-h-64 py-1">
-            <CommandEmpty className="text-muted py-5">{t('empty')}</CommandEmpty>
+        <Command>
+          <CommandInput placeholder={t('search')} />
+          <CommandList>
+            <CommandEmpty>{t('empty')}</CommandEmpty>
             <CommandGroup>
               {options.map((owner) => (
                 <CommandItem
                   key={owner.id || 'none'}
                   value={owner.name}
+                  checked={owner.id === value}
                   onSelect={() => {
                     onChange(owner.id);
                     setOpen(false);
                   }}
-                  className={cn('cursor-pointer', owner.id ? 'text-ink' : 'text-muted')}
+                  className={owner.id ? undefined : 'text-muted'}
                 >
                   <span className="min-w-0 flex-1 truncate">{owner.name}</span>
-                  {owner.id === value && <Check className="text-brand size-4" />}
                 </CommandItem>
               ))}
               {invite.pending.map((invitee) => (
@@ -119,7 +122,7 @@ export default function OwnerPicker({
               ))}
             </CommandGroup>
           </CommandList>
-          <div className="border-line border-t px-1 pt-1.5 pb-0.5">
+          <div className="border-line border-t p-1.5">
             {invite.onInvite ? (
               <Button
                 type="button"
@@ -128,7 +131,7 @@ export default function OwnerPicker({
                   setOpen(false);
                   invite.onInvite?.();
                 }}
-                className="text-brand hover:bg-brand-soft hover:text-brand-deep h-auto w-full justify-start gap-2 rounded-lg px-2 py-2 text-sm font-bold"
+                className="text-brand hover:bg-brand-soft hover:text-brand-deep h-auto min-h-10 w-full justify-start gap-2.5 rounded-xl px-3 py-2 text-xs font-bold"
               >
                 <UserPlus className="size-4" />
                 {t('invite')}

@@ -194,18 +194,16 @@ export default function NewTaskSheet({
                         id="task-priority"
                         ref={priorityField.ref}
                         onBlur={priorityField.onBlur}
-                        className={`${inputClass} w-full font-semibold shadow-sm`}
                       >
                         <SelectValue>
                           {t(`priorities.${priorityField.value}`)}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent className="border-line bg-surface text-ink rounded-xl p-1.5 shadow-lg">
+                      <SelectContent>
                         {PRIORITIES.map((priority) => (
                           <SelectItem
                             key={priority}
                             value={priority}
-                            className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold transition-colors focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep data-[selected]:bg-brand-soft data-[selected]:text-brand-deep"
                           >
                             {t(`priorities.${priority}`)}
                           </SelectItem>
@@ -234,18 +232,16 @@ export default function NewTaskSheet({
                         id="task-kind"
                         ref={kindField.ref}
                         onBlur={kindField.onBlur}
-                        className={`${inputClass} w-full font-semibold shadow-sm`}
                       >
                         <SelectValue>
                           {t(`kinds.${kindField.value}`)}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent className="border-line bg-surface text-ink rounded-xl p-1.5 shadow-lg">
+                      <SelectContent>
                         {KINDS.map((kind) => (
                           <SelectItem
                             key={kind}
                             value={kind}
-                            className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold transition-colors focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep data-[selected]:bg-brand-soft data-[selected]:text-brand-deep"
                           >
                             {t(`kinds.${kind}`)}
                           </SelectItem>
@@ -284,14 +280,13 @@ export default function NewTaskSheet({
                       id="task-deal"
                       ref={dealField.ref}
                       onBlur={dealField.onBlur}
-                      className={`${inputClass} w-full font-semibold shadow-sm`}
                     >
                       <SelectValue>{dealField.value ? dealField.value.title : t('dealNone')}</SelectValue>
                     </SelectTrigger>
-                    <SelectContent className="border-line bg-surface text-ink max-h-72 rounded-xl p-1.5 shadow-lg">
+                    <SelectContent>
                       <SelectItem
                         value="none"
-                        className="rounded-btn text-muted min-h-10 px-3 py-2 text-xs font-semibold"
+                        className="text-muted"
                       >
                         {t('dealNone')}
                       </SelectItem>
@@ -300,7 +295,6 @@ export default function NewTaskSheet({
                           <SelectItem
                             key={deal.id}
                             value={deal.id}
-                            className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold transition-colors focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep data-[selected]:bg-brand-soft data-[selected]:text-brand-deep"
                           >
                             {deal.title} · {deal.customer}
                           </SelectItem>

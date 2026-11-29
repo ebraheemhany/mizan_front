@@ -171,11 +171,10 @@ export default function CustomersTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
-                      className="border-line bg-surface text-ink shadow-float rounded-card min-w-48 p-1.5"
+                      className="min-w-48"
                     >
                       <DropdownMenuItem
                         onClick={() => router.push(`/customers/${c.id}`)}
-                        className="rounded-btn text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep min-h-10 px-3 py-2 font-semibold"
                       >
                         <Eye className="text-muted size-4" aria-hidden="true" />
                         {t('actions.view')}
@@ -183,7 +182,6 @@ export default function CustomersTable({
                       {onEdit && (
                         <DropdownMenuItem
                           onClick={() => onEdit(c)}
-                          className="rounded-btn text-ink focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep min-h-10 px-3 py-2 font-semibold"
                         >
                           <Pencil
                             className="text-muted size-4"
@@ -197,7 +195,7 @@ export default function CustomersTable({
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => onDelete(c)}
-                            className="text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger rounded-btn min-h-10 px-3 py-2 font-semibold"
+                            variant="destructive"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
                             {t('actions.delete')}

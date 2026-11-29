@@ -65,13 +65,12 @@ export default function BulkActionsBar({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="border-line bg-surface min-w-44 rounded-xl p-1 shadow-lg"
+          className="min-w-44"
         >
           {owners.map((owner) => (
             <DropdownMenuItem
               key={owner.id}
               onClick={() => onAssign(owner.id)}
-              className="text-ink-2 data-highlighted:bg-brand-soft data-highlighted:text-brand-deep min-h-10 cursor-pointer rounded-lg px-3 text-xs font-semibold"
             >
               {owner.name}
             </DropdownMenuItem>

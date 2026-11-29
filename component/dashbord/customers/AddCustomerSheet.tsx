@@ -20,6 +20,7 @@ import {
 } from '@/component/dialog-chrome';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { Label } from '@/components/ui/label';
 import {
   Sheet,
@@ -301,12 +302,22 @@ function CustomerForm({
                     <Label htmlFor="c-gov" className={labelClass}>
                       {t('eta.governorate')}
                     </Label>
-                    <Input id="c-gov" list="c-governorates" autoComplete="off" className={fieldClass} {...register('governorate')} />
-                    <datalist id="c-governorates">
-                      {GOVERNORATES_AR.map((g) => (
-                        <option key={g} value={g} />
-                      ))}
-                    </datalist>
+                    <Controller
+                      control={control}
+                      name="governorate"
+                      render={({ field }) => (
+                        <SuggestInput
+                          id="c-gov"
+                          name={field.name}
+                          ref={field.ref}
+                          value={field.value ?? ''}
+                          onValueChange={field.onChange}
+                          onBlur={field.onBlur}
+                          suggestions={GOVERNORATES_AR}
+                          className={fieldClass}
+                        />
+                      )}
+                    />
                   </div>
                   <div>
                     <Label htmlFor="c-street" className={labelClass}>

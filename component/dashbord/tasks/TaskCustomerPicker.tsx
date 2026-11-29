@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { useCustomers } from '@/lib/customers/hooks';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { selectChevron, selectTrigger } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 
 export type PickedCustomer = { id: string; name: string };
@@ -73,28 +74,30 @@ export default function TaskCustomerPicker({
     <Popover open={open} onOpenChange={toggle}>
       <PopoverTrigger
         id={id}
-        className="rounded-btn border-line-strong bg-surface hover:border-brand/50 hover:bg-canvas focus-visible:border-brand focus-visible:ring-brand/15 flex h-11 w-full items-center gap-3 border px-3 text-start text-xs shadow-sm transition-colors outline-none focus-visible:ring-2"
+        className={selectTrigger}
       >
-        <span className={cn('min-w-0 flex-1 truncate', value ? 'text-ink font-semibold' : 'text-muted')}>
+        <span className={cn('min-w-0 flex-1 truncate', value ? 'text-ink font-semibold' : 'text-muted font-medium')}>
           {value ? value.name : t('customerNone')}
         </span>
-        <ChevronDown className="size-4 shrink-0 opacity-60" />
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
-        className="border-line bg-surface w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg"
+        className="w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
         {/* Matching happens on the server (name, contact, phone, email). */}
-        <Command shouldFilter={false} className="bg-surface rounded-xl p-1.5">
+        <Command shouldFilter={false}>
           <CommandInput
             value={query}
             onValueChange={setQuery}
             placeholder={t('searchCustomers')}
-            className="text-ink placeholder:text-muted"
+           
           />
-          <CommandList className="max-h-64 py-1">
-            <CommandEmpty className="text-muted py-5">
+          <CommandList>
+            <CommandEmpty>
               {searching || list.isPending
                 ? t('searching')
                 : list.isError
@@ -106,8 +109,8 @@ export default function TaskCustomerPicker({
                 <CommandItem
                   key={c.id}
                   value={c.id}
+                  checked={c.id === value?.id}
                   onSelect={() => pick({ id: c.id, name: c.name })}
-                  className="data-selected:bg-brand-soft data-selected:text-brand-deep rounded-lg px-3 py-2.5"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.name}</span>
@@ -115,7 +118,6 @@ export default function TaskCustomerPicker({
                       <span className="text-muted block truncate text-xs">{c.phone || c.city}</span>
                     )}
                   </span>
-                  <Check className={cn('text-brand size-4', c.id === value?.id ? 'opacity-100' : 'opacity-0')} />
                 </CommandItem>
               ))}
             </CommandGroup>

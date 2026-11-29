@@ -1,26 +1,26 @@
 'use client';
 
+// An action menu in Mizan's look (components/ui/menu-styles.ts): the same panel as the choice
+// lists; a row's icon turns green under the pointer, a destructive row turns soft red.
+
+import type { ComponentProps } from 'react';
 import { Menu as DropdownMenuPrimitive } from '@base-ui/react/menu';
 import { cn } from '@/lib/utils';
+import { menuItem, menuItemDanger, menuLabel, menuPanelScroll, menuSeparator } from '@/components/ui/menu-styles';
 
 function DropdownMenu(props: DropdownMenuPrimitive.Root.Props) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
 function DropdownMenuTrigger(props: DropdownMenuPrimitive.Trigger.Props) {
-  return (
-    <DropdownMenuPrimitive.Trigger
-      data-slot="dropdown-menu-trigger"
-      {...props}
-    />
-  );
+  return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
 function DropdownMenuContent({
   className,
   align = 'end',
   side = 'bottom',
-  sideOffset = 4,
+  sideOffset = 6,
   ...props
 }: DropdownMenuPrimitive.Popup.Props & {
   align?: 'start' | 'center' | 'end';
@@ -29,17 +29,10 @@ function DropdownMenuContent({
 }) {
   return (
     <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Positioner
-        align={align}
-        side={side}
-        sideOffset={sideOffset}
-      >
+      <DropdownMenuPrimitive.Positioner align={align} side={side} sideOffset={sideOffset} className="isolate z-50">
         <DropdownMenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          className={cn(
-            'bg-popover text-popover-foreground z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-y-auto rounded-md border p-1 shadow-md outline-hidden data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
-            className,
-          )}
+          className={cn(menuPanelScroll, 'flex min-w-48 flex-col gap-0.5', className)}
           {...props}
         />
       </DropdownMenuPrimitive.Positioner>
@@ -49,28 +42,32 @@ function DropdownMenuContent({
 
 function DropdownMenuItem({
   className,
+  variant = 'default',
   ...props
-}: DropdownMenuPrimitive.Item.Props) {
+}: DropdownMenuPrimitive.Item.Props & {
+  /** destructive: deletes or ends something (red, soft red under the pointer). */
+  variant?: 'default' | 'destructive';
+}) {
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      className={cn(
-        'focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50',
-        className,
-      )}
+      data-variant={variant}
+      className={cn(menuItem, variant === 'destructive' && menuItemDanger, className)}
       {...props}
     />
   );
 }
 
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: DropdownMenuPrimitive.Separator.Props) {
+/** A small heading over the rows that follow (not focusable). */
+function DropdownMenuLabel({ className, ...props }: ComponentProps<'div'>) {
+  return <div role="presentation" data-slot="dropdown-menu-label" className={cn(menuLabel, className)} {...props} />;
+}
+
+function DropdownMenuSeparator({ className, ...props }: DropdownMenuPrimitive.Separator.Props) {
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('bg-line -mx-1 my-1 h-px', className)}
+      className={cn(menuSeparator, className)}
       {...props}
     />
   );
@@ -80,6 +77,7 @@ export {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 };

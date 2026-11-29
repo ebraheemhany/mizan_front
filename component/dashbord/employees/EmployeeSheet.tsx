@@ -25,6 +25,7 @@ import {
 import { ChipGroup, FieldError } from '@/component/form-parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { rtlLocales } from '@/i18n/routing';
@@ -246,19 +247,14 @@ function EmployeeForm({
               <label htmlFor="emp-department" className={labelClass}>
                 {t('fields.department')}
               </label>
-              <Input
+              <SuggestInput
                 id="emp-department"
-                list="emp-departments"
                 value={values.department}
-                onChange={text('department')}
+                onValueChange={(v) => set('department')(v as never)}
                 placeholder={t('placeholders.department')}
+                suggestions={departments}
                 className={fieldClass}
               />
-              <datalist id="emp-departments">
-                {departments.map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

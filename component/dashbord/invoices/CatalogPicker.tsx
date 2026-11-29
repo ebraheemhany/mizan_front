@@ -40,25 +40,24 @@ export function CatalogPicker({ onPick, index }: { onPick: (item: ApiProduct) =>
         type="button"
         aria-label={t('pick', { index: index + 1 })}
         title={t('pickTitle')}
-        className="rounded-btn border-line-strong bg-surface text-muted hover:border-brand/50 hover:bg-brand-soft hover:text-brand-deep focus-visible:border-brand focus-visible:ring-brand/15 flex size-11 shrink-0 items-center justify-center border transition-colors outline-none focus-visible:ring-2"
+        className="rounded-btn border-line-strong bg-surface text-muted hover:border-brand/50 hover:bg-brand-soft hover:text-brand-deep focus-visible:border-brand focus-visible:ring-brand/10 data-popup-open:border-brand data-popup-open:bg-brand-soft data-popup-open:text-brand-deep data-popup-open:ring-brand/10 flex size-11 shrink-0 items-center justify-center border transition-[border-color,box-shadow,background-color,color] outline-none focus-visible:ring-4 data-popup-open:ring-4"
       >
         <PackageSearch className="size-4" />
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="border-line bg-surface w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg"
+        className="w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
         {/* Searched on the server (name or code): no filtering here. */}
-        <Command shouldFilter={false} className="bg-surface rounded-xl p-1.5">
-          <CommandInput value={search} onValueChange={setSearch} placeholder={t('search')} className="text-ink placeholder:text-muted" />
-          <CommandList className="max-h-72 py-1">
-            <CommandEmpty className="text-muted py-5 text-center text-xs">{results.isFetching ? t('loading') : t('empty')}</CommandEmpty>
+        <Command shouldFilter={false}>
+          <CommandInput value={search} onValueChange={setSearch} placeholder={t('search')} />
+          <CommandList>
+            <CommandEmpty>{results.isFetching ? t('loading') : t('empty')}</CommandEmpty>
             <CommandGroup>
               {items.map((item) => (
                 <CommandItem
                   key={item.id}
                   value={item.id}
-                  className="data-selected:bg-brand-soft data-selected:text-brand-deep rounded-lg px-3 py-2.5"
                   onSelect={() => {
                     // The line will show this item: no need to fetch it again.
                     queryClient.setQueryData(queryKeys.products.detail(item.id), item);

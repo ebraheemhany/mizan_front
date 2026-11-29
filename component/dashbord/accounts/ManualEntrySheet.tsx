@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Controller, useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
-import { BookOpenText, Check, ChevronDown, Plus, Trash2, X } from 'lucide-react';
+import { BookOpenText, ChevronDown, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import DateField from '@/component/DateField';
@@ -31,6 +31,7 @@ import {
   type JournalEntry,
   type LedgerAccount,
 } from '@/lib/ledger/hooks';
+import { selectChevron, selectTrigger } from '@/components/ui/menu-styles';
 import { cn } from '@/lib/utils';
 import { manualEntrySchema, toCents, type ManualEntryValues } from '@/lib/validations/journal-entry';
 import EntryTemplates, { type TemplateLines } from './EntryTemplates';
@@ -74,42 +75,38 @@ function AccountPicker({
       <PopoverTrigger
         aria-label={t('account')}
         aria-invalid={invalid}
-        className={cn(
-          fieldClass,
-          'bg-surface flex items-center justify-between gap-2 text-start',
-          selected ? 'text-ink' : 'text-muted',
-          invalid && 'border-danger',
-        )}
+        className={cn(selectTrigger, !selected && 'text-muted font-medium')}
       >
         <span className="min-w-0 flex-1 truncate">
           {selected ? `${selected.code} · ${accountName(selected)}` : t('selectAccount')}
         </span>
-        <ChevronDown className="size-4 shrink-0 opacity-60" />
+        <span className={selectChevron}>
+          <ChevronDown />
+        </span>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="border-line bg-surface w-[min(22rem,calc(100vw-2rem))] gap-0 overflow-hidden rounded-xl border p-0 shadow-lg"
+        className="w-[min(22rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
       >
-        <Command className="bg-surface rounded-xl p-1.5">
-          <CommandInput placeholder={t('searchAccount')} className="text-ink placeholder:text-muted" />
-          <CommandList className="max-h-64 py-1">
-            <CommandEmpty className="text-muted py-5 text-xs">{t('noAccount')}</CommandEmpty>
+        <Command>
+          <CommandInput placeholder={t('searchAccount')} />
+          <CommandList>
+            <CommandEmpty>{t('noAccount')}</CommandEmpty>
             <CommandGroup>
               {accounts.map((a) => (
                 <CommandItem
                   key={a.id}
                   value={`${a.code} ${accountName(a)}`}
+                  checked={a.id === value}
                   onSelect={() => {
                     onChange(a.id);
                     setOpen(false);
                   }}
-                  className="text-ink cursor-pointer"
                 >
                   <span className="text-muted w-10 shrink-0 tabular-nums" dir="ltr">
                     {a.code}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{accountName(a)}</span>
-                  {a.id === value && <Check className="text-brand size-4" />}
                 </CommandItem>
               ))}
             </CommandGroup>

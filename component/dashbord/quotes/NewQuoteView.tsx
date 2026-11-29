@@ -350,7 +350,7 @@ function QuoteForm({
                 </PopoverTrigger>
                 <PopoverContent
                   align="start"
-                  className="border-line rounded-card bg-surface w-auto border p-1.5 shadow-lg"
+                  className="w-auto p-1.5"
                 >
                   <Calendar
                     mode="single"

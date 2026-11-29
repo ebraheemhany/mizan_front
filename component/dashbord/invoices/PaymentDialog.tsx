@@ -292,7 +292,7 @@ function PaymentForm({
                   </PopoverTrigger>
                   <PopoverContent
                     align="start"
-                    className="border-line bg-surface w-auto rounded-xl border p-0 shadow-lg"
+                    className="w-auto p-0"
                   >
                     <Calendar
                       mode="single"

@@ -13,6 +13,7 @@ import { useSuppliers } from '@/lib/suppliers/hooks';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import {
   Select,
   SelectContent,
@@ -180,18 +181,24 @@ export default function QuickAddCard({
         <label htmlFor="qa-vendor" className={label}>
           {t('fields.vendor')}
         </label>
-        <Input
-          id="qa-vendor"
-          list="qa-vendor-list"
-          maxLength={120}
-          autoComplete="off"
-          placeholder={t('placeholders.vendor')}
-          className={inputClass}
-          {...register('vendor')}
+        <Controller
+          control={control}
+          name="vendor"
+          render={({ field }) => (
+            <SuggestInput
+              id="qa-vendor"
+              name={field.name}
+              ref={field.ref}
+              value={field.value ?? ''}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              maxLength={120}
+              placeholder={t('placeholders.vendor')}
+              suggestions={suppliers.data?.items.map((s) => s.name) ?? []}
+              className={inputClass}
+            />
+          )}
         />
-        <datalist id="qa-vendor-list">
-          {suppliers.data?.items.map((s) => <option key={s.id} value={s.name} />)}
-        </datalist>
         {error(errors.vendor?.message)}
       </div>
 
@@ -212,18 +219,16 @@ export default function QuickAddCard({
                 aria-labelledby="qa-category-label"
                 ref={categoryField.ref}
                 onBlur={categoryField.onBlur}
-                className="rounded-btn border-line-strong bg-surface text-ink hover:border-brand/50 focus-visible:border-brand focus-visible:ring-brand/15 h-11 w-full text-xs font-semibold shadow-sm transition-colors focus-visible:ring-2"
               >
                 <SelectValue>
                   {t(`categories.${categoryField.value}`)}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
+              <SelectContent>
                 {CATEGORIES.map((c) => (
                   <SelectItem
                     key={c}
                     value={c}
-                    className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                   >
                     {t(`categories.${c}`)}
                   </SelectItem>
@@ -248,16 +253,14 @@ export default function QuickAddCard({
                 aria-labelledby="qa-paid-from-label"
                 ref={sourceField.ref}
                 onBlur={sourceField.onBlur}
-                className="rounded-btn border-line-strong bg-surface text-ink hover:border-brand/50 focus-visible:border-brand focus-visible:ring-brand/15 h-11 w-full text-xs font-semibold shadow-sm transition-colors focus-visible:ring-2"
               >
                 <SelectValue>{sourceField.value === 'due' ? t('due') : tSources(sourceField.value)}</SelectValue>
               </SelectTrigger>
-              <SelectContent className="border-line bg-surface text-ink rounded-xl shadow-lg">
+              <SelectContent>
                 {PAID_FROM.map((source) => (
                   <SelectItem
                     key={source}
                     value={source}
-                    className="rounded-btn min-h-10 px-3 py-2 text-xs font-semibold focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep"
                   >
                     {source === 'due' ? t('due') : tSources(source)}
                   </SelectItem>

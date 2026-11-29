@@ -54,7 +54,7 @@ export default function UserMenu() {
 
       <DropdownMenuContent
         align="end"
-        className="border-line bg-surface text-ink shadow-float rounded-card min-w-64 p-1.5"
+        className="min-w-64"
       >
         <div className="bg-canvas/60 flex items-center gap-3 rounded-xl px-3 py-3">
           <span
@@ -72,11 +72,10 @@ export default function UserMenu() {
             </p>
           </div>
         </div>
-        <DropdownMenuSeparator className="my-1.5" />
+        <DropdownMenuSeparator />
 
         <DropdownMenuItem
           onClick={() => router.replace(pathname, { locale: nextLocale })}
-          className="text-ink rounded-btn focus:bg-brand-soft focus:text-brand-deep data-highlighted:bg-brand-soft data-highlighted:text-brand-deep min-h-10 cursor-pointer px-3 py-2 text-xs font-semibold transition-colors"
         >
           <Languages className="text-muted size-4" />
           {t(`switchTo.${nextLocale}`)}
@@ -84,18 +83,17 @@ export default function UserMenu() {
 
         <DropdownMenuItem
           onClick={() => router.push('/settings')}
-          className="gap-2 text-xs font-semibold"
         >
           <Settings className="size-4" />
           {t('settings')}
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator className="my-1.5" />
+        <DropdownMenuSeparator />
 
         <DropdownMenuItem
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
-          className="text-danger focus:bg-danger-soft focus:text-danger data-highlighted:bg-danger-soft data-highlighted:text-danger rounded-btn min-h-10 cursor-pointer px-3 py-2 text-xs font-semibold transition-colors"
+          variant="destructive"
         >
           <LogOut className="size-4 rtl:rotate-180" />
           {t('logout')}
