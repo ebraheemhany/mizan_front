@@ -23,6 +23,7 @@ import { useMoney } from '@/lib/money';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { cn } from '@/lib/utils';
 import { PlanBadge, useCount, useLastActive, useShortDate, useSubscriptionNote } from './admin-ui';
+import BackupsCard from './BackupsCard';
 
 const SORTS: AdminSort[] = ['newest', 'active', 'usage', 'oldest', 'name'];
 const PLAN_TABS: ('all' | PlanId)[] = ['all', 'free', 'pro', 'business'];
@@ -43,6 +44,7 @@ function Admin() {
     <div className="space-y-6">
       <PageHeader title={t('title')} description={t('description')} />
       <Overview />
+      <BackupsCard />
       <Companies />
     </div>
   );

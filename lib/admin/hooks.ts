@@ -181,3 +181,40 @@ export function useActivateSubscription(companyId: string) {
     },
   });
 }
+
+// ---------------------------------------------------------------------------
+// Database backups (emailed to Mizan's staff every night)
+// ---------------------------------------------------------------------------
+
+export type BackupRun = {
+  id: string;
+  /** The Cairo day it is for. */
+  day: string;
+  status: 'sent' | 'failed';
+  /** The encrypted file's size and how many emails it took. */
+  bytes: number;
+  parts: number;
+  rows: number;
+  error: string | null;
+  /** Taken from the admin page rather than by the nightly job. */
+  manual: boolean;
+  createdAt: string;
+};
+
+export function useBackups() {
+  return useQuery({
+    queryKey: ['admin', 'backups'] as const,
+    queryFn: () => api<{ enabled: boolean; runs: BackupRun[] }>('/api/admin/backups'),
+    // An older server without backups: the card just doesn't show.
+    retry: false,
+  });
+}
+
+/** Takes a backup now and emails it. */
+export function useRunBackup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<{ run: BackupRun }>('/api/admin/backups', { method: 'POST' }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin', 'backups'] }),
+  });
+}

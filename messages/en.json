@@ -4393,7 +4393,8 @@
     "INVALID_ACCOUNT": "Choose accounts from the company's chart.",
     "ACCOUNT_CODE_USED": "Another account already has this code.",
     "SYSTEM_ACCOUNT": "Built-in accounts can't be changed or deleted.",
-    "ACCOUNT_IN_USE": "This account is used in entries, so it can't be deleted."
+    "ACCOUNT_IN_USE": "This account is used in entries, so it can't be deleted.",
+    "BACKUP_OFF": "Backups are off: set BACKUP_PASSWORD on Railway."
   },
   "Desktop": {
     "google": {
@@ -4626,6 +4627,19 @@
         "commercialRegister": "Commercial register",
         "currency": "Currency"
       }
+    },
+    "backups": {
+      "title": "Backups",
+      "description": "Every night at 3:00 Cairo time, a full copy of the database, locked with a password, is emailed to you. Keep these emails; they can only be opened with BACKUP_PASSWORD.",
+      "off": "Backups are off: set BACKUP_PASSWORD on Railway.",
+      "now": "Back up now",
+      "sent": "The backup was emailed to you ({size}, {parts, plural, one {# email} other {# emails}})",
+      "last": "Last backup: {when} ({size})",
+      "none": "No backup has been sent yet.",
+      "manual": "Manual",
+      "nightly": "Nightly",
+      "size": "{size} · {parts, plural, one {# email} other {# emails}}",
+      "failed": "Failed"
     }
   },
   "Session": {
