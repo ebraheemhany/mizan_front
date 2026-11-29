@@ -218,3 +218,19 @@ export function useRunBackup() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin', 'backups'] }),
   });
 }
+
+/** How full the database is (Railway's free plan has a small disk). */
+export type StorageUsage = {
+  usedBytes: number;
+  limitBytes: number;
+  percent: number;
+  tables: { name: string; bytes: number }[];
+};
+
+export function useStorage() {
+  return useQuery({
+    queryKey: ['admin', 'storage'] as const,
+    queryFn: () => api<StorageUsage>('/api/admin/storage'),
+    retry: false,
+  });
+}

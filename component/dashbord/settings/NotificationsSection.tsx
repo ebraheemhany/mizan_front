@@ -3,6 +3,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import CalendarLinkField from './CalendarLinkField';
 import SwitchField from './SwitchField';
 
 const card = 'rounded-card border-line bg-surface border p-5 shadow-sm sm:p-6';
@@ -17,8 +18,9 @@ const NOTIFICATIONS = [
 
 // The payment gateway has its own section now (CollectSection: Paymob + transfer details).
 // None of these is connected yet: shown as coming, not as switches that do nothing.
-// E-invoicing (ETA) has its own section now (EtaSection).
-const INTEGRATIONS = ['whatsapp', 'calendar'] as const;
+// E-invoicing (ETA) has its own section now (EtaSection). The calendar is a real link now
+// (CalendarLinkField), each user's own.
+const INTEGRATIONS = ['whatsapp'] as const;
 
 export default function NotificationsSection() {
   const t = useTranslations('Settings');
@@ -65,6 +67,7 @@ export default function NotificationsSection() {
               }
             />
           ))}
+          <CalendarLinkField />
         </div>
       </section>
     </div>

@@ -3645,7 +3645,8 @@
     "failed": "Failed"
   }
 }
-}
+},
+"calendarLink": {"title":"Calendar link","hint":"Your own link to add to Google Calendar or your phone's calendar: your open tasks, when invoices fall due and, if you handle expenses, the bills to pay. It updates by itself.","create":"Create a calendar link","copy":"Copy","copied":"Copied","copyFailed":"Couldn't copy; copy the link by hand.","help":"Google Calendar on a computer: Other calendars → + → From URL, and paste the link. iPhone: Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar.","secret":"The link is secret: anyone who has it can see the tasks and invoices. If it was shared by mistake, change it.","rotate":"Change the link","rotateConfirm":"The old link will stop working and you'll have to add the new one to your calendar again. Continue?","stop":"Stop the link"}
 },
 "AuditLog": {
   "title": "Audit log",
@@ -4640,7 +4641,8 @@
       "nightly": "Nightly",
       "size": "{size} · {parts, plural, one {# email} other {# emails}}",
       "failed": "Failed"
-    }
+    },
+    "storage": {"title":"Database storage","description":"Railway's free plan has a small disk, and uploaded files are stored in it. If it fills up everything stops, so you're emailed at 70% and 90%.","used":"{used} of {limit}"}
   },
   "Session": {
     "registered": "Account created. Log in; we've also emailed you a link to confirm your address.",
