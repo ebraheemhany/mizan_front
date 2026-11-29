@@ -36,6 +36,7 @@ import CategoryBreakdown from './CategoryBreakdown';
 import ExpensesTable from './ExpensesTable';
 import ExpensesToolbar from './ExpensesToolbar';
 import PayExpenseDialog from './PayExpenseDialog';
+import { compactPhoto } from '@/lib/photos';
 import QuickAddCard from './QuickAddCard';
 import { DEFAULT_FILTERS, PAGE_SIZE, shiftMonth, type Filters } from './utils';
 
@@ -80,7 +81,8 @@ function ExpensesContent() {
     onView: (expense: Expense) => {
       openReceipt(expense.id).catch((error: unknown) => toast.error(errorMessage(error)));
     },
-    onAttach: (expense: Expense, file: File) => {
+    onAttach: async (expense: Expense, picked: File) => {
+      const file = await compactPhoto(picked);
       const problem = receiptProblem(file);
       if (problem) {
         toast.error(tApi(`receipts.${problem}`));

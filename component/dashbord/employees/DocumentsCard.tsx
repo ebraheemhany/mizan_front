@@ -20,6 +20,7 @@ import {
   type EmployeeDetail,
   type EmployeeDocument,
 } from '@/lib/payroll/hooks';
+import { compactPhoto } from '@/lib/photos';
 import { cn } from '@/lib/utils';
 import { cardClass, fieldClass, outlineBtn } from './shared';
 
@@ -33,8 +34,9 @@ export default function DocumentsCard({ employee }: { employee: EmployeeDetail }
   const [title, setTitle] = useState('');
   const [removing, setRemoving] = useState<EmployeeDocument | null>(null);
 
-  function upload(file: File | undefined) {
-    if (!file) return;
+  async function upload(picked: File | undefined) {
+    if (!picked) return;
+    const file = await compactPhoto(picked);
     if (!DOCUMENT_TYPES.includes(file.type)) return void toast.error(t('wrongType'));
     if (file.size > DOCUMENT_MAX_BYTES) return void toast.error(t('tooBig'));
     add.mutate(

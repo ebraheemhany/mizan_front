@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { receiptProblem, scanReceipt, shrinkPhoto, useScanQuota } from '@/lib/expenses/hooks';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { useCurrency } from '@/lib/money';
+import { compactPhoto } from '@/lib/photos';
 import { useSettings } from '@/lib/settings/hooks';
 import { useSuppliers } from '@/lib/suppliers/hooks';
 
@@ -137,8 +138,9 @@ export default function QuickAddCard({
         setValue('category', suggestion.category, { shouldDirty: true });
         filled += 1;
       }
-      // Kept with the expense: the photo as taken, or the smaller copy if it's too large.
-      setReceipt(receiptProblem(file) ? new File([photo], 'receipt.jpg', { type: 'image/jpeg' }) : file);
+      // Kept with the expense: a smaller copy of the photo (the one just read, if that's still too large).
+      const kept = await compactPhoto(file);
+      setReceipt(receiptProblem(kept) ? new File([photo], 'receipt.jpg', { type: 'image/jpeg' }) : kept);
       setScanNote({
         kind: filled > 0 ? 'done' : 'empty',
         left: Math.max(0, quota.limit - quota.used),
@@ -403,12 +405,14 @@ export default function QuickAddCard({
           type="file"
           accept="image/png,image/jpeg,image/webp,application/pdf"
           className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0] ?? null;
+          onChange={async (e) => {
+            const input = e.target;
+            const picked = input.files?.[0];
+            const file = picked ? await compactPhoto(picked) : null;
             const problem = file ? receiptProblem(file) : null;
             if (file && problem) {
               toast.error(tApi(`receipts.${problem}`));
-              e.target.value = '';
+              input.value = '';
               return;
             }
             setReceipt(file);

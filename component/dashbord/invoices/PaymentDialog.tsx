@@ -59,6 +59,7 @@ import {
 } from '@/lib/validations/payment';
 import { useDate } from '@/lib/data';
 import { RECEIPT_TYPES, receiptProblem } from '@/lib/expenses/hooks';
+import { compactPhoto } from '@/lib/photos';
 
 export type PaymentInput = {
   amount: number;
@@ -121,8 +122,9 @@ function PaymentForm({
   const [proof, setProof] = useState<File | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
 
-  function pickProof(file: File | null) {
-    if (!file) return;
+  async function pickProof(picked: File | null) {
+    if (!picked) return;
+    const file = await compactPhoto(picked);
     const problem = receiptProblem(file);
     setProofError(problem ? t(`errors.${problem}`) : null);
     setProof(problem ? null : file);

@@ -12,6 +12,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { api, apiBlob, apiUpload } from '@/lib/api/client';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
+import { compactPhoto } from '@/lib/photos';
 import { queryKeys } from '@/lib/query/keys';
 import { cn } from '@/lib/utils';
 
@@ -51,7 +52,8 @@ export default function AttachmentsCard({ invoiceRef, canEdit }: { invoiceRef: s
   async function addFiles(files: FileList | null) {
     if (!files || !canEdit) return;
     setError(null);
-    const accepted = Array.from(files).filter((file) => {
+    const picked = await Promise.all(Array.from(files).map(compactPhoto));
+    const accepted = picked.filter((file) => {
       if (!ALLOWED.includes(file.type)) setError(t('errors.type'));
       else if (file.size > MAX_SIZE) setError(t('errors.size'));
       else return true;

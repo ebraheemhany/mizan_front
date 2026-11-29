@@ -8,6 +8,7 @@ import { api, apiBlob, apiUpload } from '@/lib/api/client';
 import { can } from '@/lib/auth/permissions';
 import { useSession } from '@/lib/auth/session';
 import { showFile } from '@/lib/files';
+import { shrinkImage } from '@/lib/photos';
 import type { Expense, ExpenseCategory, ExpenseSource } from '@/lib/mock/expenses';
 import { queryKeys } from '@/lib/query/keys';
 
@@ -125,24 +126,9 @@ export const scanReceipt = (photo: Blob) =>
 
 /**
  * A photo made small enough to read quickly (the long side at most 1600px, JPEG): phone
- * photos are several MB. Turned upright from the camera's orientation. The original when it
- * can't be decoded here (it's then sent as it is).
+ * photos are several MB. The original when it can't be decoded here (it's then sent as it is).
  */
-export async function shrinkPhoto(file: File, max = 1600): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    return blob ?? file;
-  } catch {
-    return file;
-  }
-}
+export const shrinkPhoto = async (file: File): Promise<Blob> => (await shrinkImage(file, 1600, 0.85)) ?? file;
 
 export const receiptProblem = (file: File) =>
   !RECEIPT_TYPES.includes(file.type) ? 'receiptType' : file.size > RECEIPT_MAX_BYTES ? 'receiptSize' : null;

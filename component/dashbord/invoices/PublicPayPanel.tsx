@@ -20,6 +20,7 @@ import { useDate } from '@/lib/data';
 import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from '@/lib/expenses/hooks';
 import type { PublicPayOptions } from '@/lib/invoices/hooks';
 import { useMoney } from '@/lib/money';
+import { compactPhoto } from '@/lib/photos';
 import { queryKeys } from '@/lib/query/keys';
 import { cn } from '@/lib/utils';
 
@@ -248,8 +249,9 @@ function ClaimForm({
   });
   const set = (key: keyof ClaimInput) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
-  function pickFile(picked: File | null) {
-    if (!picked) return;
+  async function pickFile(chosen: File | null) {
+    if (!chosen) return;
+    const picked = await compactPhoto(chosen);
     const problem = !RECEIPT_TYPES.includes(picked.type) ? t('errors.fileType') : picked.size > RECEIPT_MAX_BYTES ? t('errors.fileSize') : null;
     setProblems((p) => ({ ...p, file: problem ?? undefined }));
     setFile(problem ? null : picked);

@@ -12,6 +12,7 @@ import { RECEIPT_TYPES, receiptProblem } from '@/lib/expenses/hooks';
 import { useRefreshInvoice } from '@/lib/invoices/hooks';
 import type { Payment } from '@/lib/mock/invoice-details';
 import { useMoney } from '@/lib/money';
+import { compactPhoto } from '@/lib/photos';
 
 export default function PaymentsCard({ payments, canAttach = false }: { payments: Payment[]; canAttach?: boolean }) {
   const t = useTranslations('InvoiceDetail.payments');
@@ -31,8 +32,9 @@ export default function PaymentsCard({ payments, canAttach = false }: { payments
     }
   }
 
-  async function attachProof(id: string, file: File | undefined) {
-    if (!file) return;
+  async function attachProof(id: string, picked: File | undefined) {
+    if (!picked) return;
+    const file = await compactPhoto(picked);
     const problem = receiptProblem(file);
     if (problem) {
       toast.error(tDialog(`errors.${problem}`));
