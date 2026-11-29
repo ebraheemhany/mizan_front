@@ -31,13 +31,16 @@ export default function BackupsCard() {
 
   return (
     <section className="rounded-card border-line bg-surface border p-6 shadow-sm">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="bg-brand-soft text-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
-          <DatabaseBackup className="size-5" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-ink text-base font-extrabold">{t('title')}</h2>
-          <p className="text-muted mt-0.5 text-xs leading-5">{enabled ? t('description') : t('off')}</p>
+      {/* On a phone the button goes under the text, so the text keeps the card's width. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <div className="bg-brand-soft text-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <DatabaseBackup className="size-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-ink text-base font-extrabold">{t('title')}</h2>
+            <p className="text-muted mt-0.5 text-xs leading-5">{enabled ? t('description') : t('off')}</p>
+          </div>
         </div>
         {enabled && (
           <Button
@@ -49,7 +52,7 @@ export default function BackupsCard() {
                 onError: (err) => toast.error(errorMessage(err)),
               })
             }
-            className="rounded-btn bg-brand hover:bg-brand/90 h-10 gap-2 text-xs font-bold text-white"
+            className="rounded-btn bg-brand hover:bg-brand/90 h-10 w-full shrink-0 gap-2 text-xs font-bold text-white sm:w-auto"
           >
             {run.isPending ? <Loader2 className="size-4 animate-spin" /> : <DatabaseBackup className="size-4" />}
             {t('now')}
