@@ -5,7 +5,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, FileSpreadsheet, Info, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,16 +25,23 @@ import {
 } from '@/component/dialog-chrome';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api/client';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
 import { useSession } from '@/lib/auth/session';
 import { saveFile } from '@/lib/files';
+import { bankLabel, EGYPT_BANKS, matchBank } from '@/lib/payroll/banks';
 import { num, type EmployeeRow, type PayrollItem, type PayrollRun } from '@/lib/payroll/hooks';
 import { queryKeys } from '@/lib/query/keys';
 import { cn } from '@/lib/utils';
 import { buildXlsx } from '@/lib/xlsx';
 import { useMonthLabel, usePayMoney } from '../employees/shared';
+
+const OTHER = 'other';
+
+/** The employee's bank on the list (its id), or OTHER for a name that isn't on it. */
+const bankOf = (item: PayrollItem) => matchBank(item.employee.bankName)?.id ?? OTHER;
 
 /** Who goes in the file: paid by bank, something to pay, and an account to pay into. */
 export function bankFileRows(run: PayrollRun) {
@@ -54,9 +61,32 @@ export default function BankFileDialog({ open, onClose, run }: { open: boolean; 
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
 
-  const { ready, missing, others } = useMemo(() => bankFileRows(run), [run]);
+  const locale = useLocale();
+  // "all", a bank's id, or OTHER (a bank name that isn't on the list).
+  const [bank, setBank] = useState('all');
+  const all = useMemo(() => bankFileRows(run), [run]);
+  const inBank = (item: PayrollItem) => bank === 'all' || bankOf(item) === bank;
+  const ready = all.ready.filter(inBank);
+  const missing = all.missing.filter(inBank);
+  const others = all.others;
   const total = ready.reduce((sum, item) => sum + num(item.net), 0);
   const label = monthLabel(run.month);
+
+  // Every bank in Egypt: the ones with employees this month first (most first), then the rest.
+  const counts = useMemo(() => {
+    const byBank = new Map<string, number>();
+    for (const item of all.ready) byBank.set(bankOf(item), (byBank.get(bankOf(item)) ?? 0) + 1);
+    return byBank;
+  }, [all.ready]);
+  const withPeople = EGYPT_BANKS.filter((b) => counts.has(b.id)).sort((a, b) => counts.get(b.id)! - counts.get(a.id)!);
+  const rest = EGYPT_BANKS.filter((b) => !counts.has(b.id));
+  const used = [
+    { value: 'all', label: t('allBanks', { count: all.ready.length }) },
+    ...withPeople.map((b) => ({ value: b.id, label: `${bankLabel(b, locale)} (${counts.get(b.id)})` })),
+    ...(counts.has(OTHER) ? [{ value: OTHER, label: `${t('otherBanks')} (${counts.get(OTHER)})` }] : []),
+  ];
+  const unused = rest.map((b) => ({ value: b.id, label: bankLabel(b, locale) }));
+  const chosen = EGYPT_BANKS.find((b) => b.id === bank);
 
   async function download() {
     setSaving(true);
@@ -75,7 +105,11 @@ export default function BankFileDialog({ open, onClose, run }: { open: boolean; 
         item.employee.ref,
         item.name,
         { value: nationalId.get(item.employee.id) ?? '', as: 'text' as const },
-        item.employee.bankName ?? '',
+        // A known bank under one name (however it was typed); otherwise as typed.
+        (() => {
+          const known = matchBank(item.employee.bankName);
+          return known ? bankLabel(known, locale) : (item.employee.bankName ?? '');
+        })(),
         { value: item.employee.bankAccount?.replace(/\s+/g, '') ?? '', as: 'text' as const },
         { value: num(item.net), as: 'money' as const },
         user.company.currency,
@@ -101,7 +135,7 @@ export default function BankFileDialog({ open, onClose, run }: { open: boolean; 
           [null, null, { value: t('total'), bold: true }, null, null, null, { value: total, as: 'money', bold: true }, null, null],
         ],
       });
-      const saved = await saveFile(blob, `mizan-salaries-${run.month}.xlsx`);
+      const saved = await saveFile(blob, `mizan-salaries-${run.month}${bank === 'all' ? '' : `-${bank}`}.xlsx`);
       if (saved !== false) toast.success(t('downloaded'));
     } catch (error) {
       toast.error(errorMessage(error));
@@ -127,13 +161,50 @@ export default function BankFileDialog({ open, onClose, run }: { open: boolean; 
         </div>
 
         <div className={cn(dialogScrollBody, 'space-y-4 px-6 py-5')}>
+          {/* One bank's employees (a file per bank), or everyone paid by bank. */}
+          <div>
+            <label htmlFor="bank-file-bank" className="text-ink-2 mb-1.5 block text-xs font-bold">
+              {t('bank')}
+            </label>
+            <Select value={bank} items={[...used, ...unused]} onValueChange={(v) => typeof v === 'string' && setBank(v)}>
+              <SelectTrigger id="bank-file-bank">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>{t('withPeople')}</SelectLabel>
+                  {used.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+                {unused.length > 0 && (
+                  <>
+                    <SelectSeparator />
+                    <SelectGroup>
+                      <SelectLabel>{t('restBanks')}</SelectLabel>
+                      {unused.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
           {ready.length > 0 ? (
             <div className="border-line bg-canvas/70 flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
               <span className="text-ink-2 text-sm font-semibold">{t('summary', { count: ready.length })}</span>
               <span className="text-brand-deep text-base font-extrabold tabular-nums">{money(total)}</span>
             </div>
           ) : (
-            <p className="text-muted bg-canvas/70 rounded-xl px-4 py-4 text-center text-sm">{t('none')}</p>
+            <p className="text-muted bg-canvas/70 rounded-xl px-4 py-4 text-center text-sm">
+              {bank === 'all' ? t('none') : t('noneInBank', { bank: chosen ? bankLabel(chosen, locale) : t('otherBanks') })}
+            </p>
           )}
 
           {missing.length > 0 && (

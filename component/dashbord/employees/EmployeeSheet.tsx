@@ -3,7 +3,7 @@
 // to), how they are paid, and their paid-leave days.
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2, UserPlus, UserPen, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -26,6 +26,7 @@ import { ChipGroup, FieldError } from '@/component/form-parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SuggestInput } from '@/components/ui/suggest-input';
+import { bankLabel, EGYPT_BANKS } from '@/lib/payroll/banks';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { rtlLocales } from '@/i18n/routing';
@@ -161,6 +162,8 @@ function EmployeeForm({
 }) {
   const t = useTranslations('Employees.sheet');
   const tAccounts = useTranslations('Employees.accounts');
+  const formLocale = useLocale();
+  const bankSuggestions = useMemo(() => EGYPT_BANKS.map((b) => bankLabel(b, formLocale)), [formLocale]);
   const money = usePayMoney();
   const errorMessage = useApiErrorMessage();
   const create = useCreateEmployee();
@@ -313,7 +316,23 @@ function EmployeeForm({
           />
           {values.payAccount === 'bank' && (
             <div className="grid gap-4 sm:grid-cols-2">
-              {field('bankName', { placeholder: t('placeholders.bankName') })}
+              {/* The banks in Egypt as suggestions (another name may still be typed): one spelling
+                  per bank, so the salary file can be made per bank. */}
+              <div className="min-w-0">
+                <label htmlFor="emp-bankName" className={labelClass}>
+                  {t('fields.bankName')}
+                </label>
+                <SuggestInput
+                  id="emp-bankName"
+                  value={values.bankName}
+                  onValueChange={(v) => set('bankName')(v as never)}
+                  placeholder={t('placeholders.bankName')}
+                  suggestions={bankSuggestions}
+                  aria-invalid={!!problems.bankName}
+                  className={fieldClass}
+                />
+                <FieldError message={problems.bankName} />
+              </div>
               {field('bankAccount', { dir: 'ltr', placeholder: 'EG38 0019 …', className: cn(fieldClass, 'rtl:text-right') })}
             </div>
           )}

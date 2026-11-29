@@ -442,6 +442,12 @@
       "printAll": "Print payslips",
       "bankFile": {
         "button": "Bank transfer file",
+        "bank": "Bank",
+        "allBanks": "All banks ({count})",
+        "otherBanks": "Other or unspecified banks",
+        "withPeople": "With employees this month",
+        "restBanks": "Other banks",
+        "noneInBank": "No one is paid through {bank} with an account number this month.",
         "title": "{month} salaries: bank transfer file",
         "description": "An Excel file of the salaries paid by bank: upload it to your company's online banking and the bank pays everyone at once.",
         "summary": "{count, plural, one {# employee} other {# employees}} in the file",
