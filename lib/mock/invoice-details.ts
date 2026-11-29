@@ -84,6 +84,8 @@ type:
 };
 
 export type InvoiceDetail = Invoice & {
+  /** The customer's link to it (logged-in users only; none for a draft). */
+  publicToken?: string | null;
   issuer: Party;
   client: Party;
   lines: InvoiceLine[];

@@ -17,10 +17,8 @@ const NOTIFICATIONS = [
 ] as const;
 
 // The payment gateway has its own section now (CollectSection: Paymob + transfer details).
-// None of these is connected yet: shown as coming, not as switches that do nothing.
 // E-invoicing (ETA) has its own section now (EtaSection). The calendar is a real link now
-// (CalendarLinkField), each user's own.
-const INTEGRATIONS = ['whatsapp'] as const;
+// (CalendarLinkField), each user's own; WhatsApp needs no setup (below).
 
 export default function NotificationsSection() {
   const t = useTranslations('Settings');
@@ -53,20 +51,16 @@ export default function NotificationsSection() {
           {t('integrations.title')}
         </h2>
         <div className="mt-5 space-y-5">
-          {INTEGRATIONS.map((key) => (
-            <SwitchField
-              key={key}
-              name={`integrations.${key}`}
-              label={t(`integrations.items.${key}.label`)}
-              hint={t(`integrations.items.${key}.hint`)}
-              disabled
-              badge={
-                <span className="bg-neutral-soft text-ink-2 rounded-full px-2 py-0.5 text-[10px] font-bold">
-                  {t('integrations.soon')}
-                </span>
-              }
-            />
-          ))}
+          {/* WhatsApp works with no setup: the company's own WhatsApp opens with the message ready. */}
+          <div>
+            <p className="text-ink text-xs font-bold">{t('integrations.items.whatsapp.label')}</p>
+            <p className="text-muted mt-0.5 flex flex-wrap items-center gap-2 text-[11px] leading-5">
+              <span className="bg-brand-soft text-brand-deep rounded-full px-2 py-0.5 text-[10px] font-bold">
+                {t('integrations.ready')}
+              </span>
+              {t('integrations.items.whatsapp.hint')}
+            </p>
+          </div>
           <CalendarLinkField />
         </div>
       </section>

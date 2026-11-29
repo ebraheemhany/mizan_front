@@ -2,11 +2,13 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { useApiErrorMessage } from '@/lib/api/use-api-error';
+import { invoicePageUrl, useInvoiceAction } from '@/lib/invoices/hooks';
 import { useMoney } from '@/lib/money';
 import type { OpenInvoice } from '@/lib/mock/payments';
 import type { OpenInvoiceRow } from '@/lib/payments/hooks';
@@ -20,6 +22,9 @@ export default function RemindersCard({
   const t = useTranslations('Payments.reminders');
   const format = useFormatter();
   const money = useMoney();
+  const locale = useLocale();
+  const action = useInvoiceAction();
+  const errorMessage = useApiErrorMessage();
 
   // Overdue invoices, most overdue first (the server works out the days).
   const list = useMemo(
@@ -34,21 +39,34 @@ export default function RemindersCard({
   const num = (v: number) =>
     format.number(v, { useGrouping: false, numberingSystem: 'latn' });
 
-  function sendWhatsApp(inv: OpenInvoice & { phone: string | null; displayNumber: string }, daysLate: number) {
+  function sendWhatsApp(inv: OpenInvoice & { phone: string | null; displayNumber: string; publicToken: string | null }, daysLate: number) {
     const phone = toWhatsAppNumber(inv.phone);
     if (!phone) {
       toast.error(t('noPhone', { customer: inv.customer }));
       return;
     }
 
-    const text = t('message', {
+    const message = t('message', {
       customer: inv.customer,
       number: inv.displayNumber,
       amount: money(inv.balance),
       days: num(daysLate),
     });
+    // With the invoice's link, so the customer can see it and pay.
+    const text = inv.publicToken ? `${message}
+
+${t('linkLine', { link: invoicePageUrl(locale, inv.publicToken) })}` : message;
 
     openWhatsApp(phone, text);
+    // Kept in the invoice's history (and the automatic reminders wait after it).
+    action.mutate(
+      {
+        kind: 'reminder',
+        ref: inv.number,
+        body: { channel: 'whatsapp', recipient: phone, message: text.slice(0, 600), locale: locale === 'en' ? 'en' : 'ar' },
+      },
+      { onError: (error) => toast.error(errorMessage(error)) },
+    );
   }
 
   return (

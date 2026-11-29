@@ -1,4 +1,18 @@
 {
+   "SendWhatsApp": {
+     "close": "إغلاق",
+     "phone": "رقم الواتساب",
+     "phoneHint": "لو سبته فاضي، واتساب هيسألك تبعت لمين.",
+     "message": "الرسالة",
+     "hint": "واتساب هيفتح والرسالة جاهزة فيه، وانت اللي بتضغط إرسال. من واتساب بتاعك، ببلاش.",
+     "cancel": "إلغاء",
+     "submit": "افتح واتساب",
+     "errors": {
+       "phoneInvalid": "الرقم ده مش صحيح. اكتبه زي 01012345678 أو بكود الدولة.",
+       "required": "اكتب الرسالة",
+       "max": "الرسالة طويلة (الحد الأقصى 1000 حرف)"
+     }
+   },
    "Catalog": {
      "pick": "اختار صنف من الكتالوج للبند {index}",
      "pickTitle": "من الكتالوج",
@@ -1308,6 +1322,11 @@
 }
 },
 "InvoiceDetail": {
+  "whatsappDialog": {
+    "title": "إرسال الفاتورة على واتساب",
+    "template": "مرحباً {customer}،\n\nإليكم الفاتورة رقم {number} من {company} بقيمة {amount}، تستحق السداد بتاريخ {dueDate}.\nيمكنكم الاطلاع عليها من الرابط:\n{link}\n\nشكراً لتعاملكم معنا.",
+    "templatePaid": "مرحباً {customer}،\n\nإليكم الفاتورة رقم {number} من {company} بقيمة {amount}، وقد تم سدادها بالكامل.\nيمكنكم الاطلاع عليها من الرابط:\n{link}\n\nشكراً لتعاملكم معنا."
+  },
   "eta": {
     "title": "منظومة الضرائب",
     "preprod": "تجريبي",
@@ -1456,6 +1475,7 @@
   },
   "note": "ملاحظات",
   "quickActions": {
+    "sendWhatsApp": "إرسال على واتساب",
     "creditNote": "إشعار دائن (مرتجع أو خصم)",
     "sendEmail": "إرسال بالإيميل",
     "title": "إجراءات سريعة",
@@ -1488,6 +1508,10 @@
   "history": {
     "title": "السجل",
     "events": {
+      "whatsappSent": {
+        "title": "اتبعتت على واتساب",
+        "detail": "{to, select, none {} other {إلى {to}}}"
+      },
       "creditNote": {
         "title": "إشعار دائن {number}",
         "detail": "بقيمة {total}{refund, select, none {} other { — اترد للعميل {refund}}}"
@@ -1592,6 +1616,7 @@
     }
   },
   "reminderDialog": {
+    "linkLine": "رابط الفاتورة: {link}",
     "title": "إرسال تذكير بالدفع",
     "description": "فاتورة {number} — {customer}",
     "channel": "قناة الإرسال",
@@ -1650,6 +1675,7 @@
     "footer": "أُصدرت هذه الفاتورة عبر ميزان"
   },
   "toasts": {
+    "whatsappOpened": "اتفتح واتساب والرسالة جاهزة. اضغط إرسال هناك.",
     "emailed": "اتبعتت الفاتورة على {to}",
     "reminderEmailed": "اتبعت التذكير بالإيميل لـ {recipient}",
     "noPhone": "مفيش رقم موبايل لـ {customer}. ضيفه في بيانات العميل الأول.",
@@ -2165,6 +2191,7 @@
     "expired": "منتهية"
   },
   "actions": {
+    "sendWhatsApp": "إرسال على واتساب",
     "sendEmail": "إرسال بالإيميل",
     "open": "إجراءات",
     "statusActions": "ردّ العميل خارج ميزان؟",
@@ -2274,6 +2301,7 @@
   "unavailable": "العرض غير موجود أو لم يعد متاحاً.",
   "validity": "هذا العرض ساري حتى {date}.",
   "history": {
+    "whatsapp": "اتبعت على واتساب{to, select, none {} other { إلى {to}}}",
     "emailed": "اتبعت بالإيميل إلى {to}",
     "title": "السجل",
     "created": "أُنشئ العرض",
@@ -2919,6 +2947,7 @@
     }
   },
   "reminders": {
+    "linkLine": "رابط الفاتورة: {link}",
     "title": "تذكيرات التحصيل",
     "empty": "مفيش فواتير متأخرة.",
     "late": "{count, plural, one {متأخرة يوم واحد} two {متأخرة يومين} few {متأخرة {text} أيام} many {متأخرة {text} يوماً} other {متأخرة {text} يوم}}",
@@ -3526,10 +3555,11 @@
   }
 },
 "integrations": {
+  "ready": "متاح",
   "title": "التكاملات",
   "soon": "قريباً",
   "items": {
-    "whatsapp": { "label": "واتساب للأعمال", "hint": "إرسال الفواتير والتذكيرات" },
+    "whatsapp": { "label": "واتساب", "hint": "ابعت الفواتير وعروض الأسعار والتذكيرات من واتساب بتاعك (من صفحة الفاتورة أو العرض). ببلاش ومن غير إعداد." },
     "paymentGateway": { "label": "بوابة الدفع (فوري / إنستاباي)", "hint": "قبول الدفع من رابط الفاتورة" },
     "eta": { "label": "الفاتورة الإلكترونية ETA", "hint": "الربط مع مصلحة الضرائب المصرية" },
     "calendar": { "label": "التقويم", "hint": "مزامنة المهام مع Google Calendar" }
@@ -3757,6 +3787,8 @@
     "expense": "مصروف"
   },
   "events": {
+    "invoiceWhatsApp": "إرسال الفاتورة على واتساب{to, select, none {} other { إلى {to}}}",
+    "quoteWhatsApp": "إرسال العرض على واتساب{to, select, none {} other { إلى {to}}}",
     "receiptScanned": "قراءة إيصال بالصورة",
     "etaSetupSaved": "تعديل إعدادات الفاتورة الإلكترونية",
     "etaDisconnected": "فصل الربط بمنظومة الفاتورة الإلكترونية",
@@ -4909,6 +4941,11 @@
     "noMatches": "مفيش عملاء مطابقين"
   },
   "QuotesApi": {
+    "whatsappDialog": {
+      "title": "إرسال العرض على واتساب",
+      "template": "مرحباً {customer}،\n\nإليكم عرض السعر رقم {number} من {company} بقيمة {amount}، ساري حتى {validUntil}.\nيمكنكم مراجعته والرد عليه من الرابط:\n{link}\n\nشكراً لكم."
+    },
+    "whatsappOpened": "اتفتح واتساب والرسالة جاهزة. اضغط إرسال هناك.",
     "emailed": "اتبعت العرض على {to}",
     "emailDialog": {
       "title": "إرسال العرض بالإيميل",

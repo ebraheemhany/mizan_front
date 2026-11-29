@@ -207,6 +207,9 @@ export function toUiInvoice(row: ApiInvoice): Invoice {
 export const invoiceLabel = (invoice: { number: number; displayNumber?: string }) =>
   invoice.displayNumber || `#${invoice.number}`;
 
+/** The customer's page of an invoice (its link carries a random token, not the number). */
+export const invoicePageUrl = (locale: string, token: string) => `${window.location.origin}/${locale}/i/${token}`;
+
 export function toUiDetail(d: ApiInvoiceDetail): InvoiceDetail {
   const party = (p: ApiParty) => ({
     name: p.name,
@@ -218,6 +221,7 @@ export function toUiDetail(d: ApiInvoiceDetail): InvoiceDetail {
   });
   return {
     ...toUiInvoice(d),
+    publicToken: d.publicToken ?? null,
     issuer: party(d.issuer),
     client: party(d.client),
     lines: d.lines.map((l) => ({
@@ -410,7 +414,9 @@ export function useInvoiceAction() {
             ref: string | number;
             body: { channel: 'email' | 'whatsapp'; recipient?: string; to?: string; message: string; locale: 'ar' | 'en' };
           }
-        | { kind: 'email'; ref: string | number; body: { to: string; message?: string; locale: 'ar' | 'en' } },
+        | { kind: 'email'; ref: string | number; body: { to: string; message?: string; locale: 'ar' | 'en' } }
+        // Sent by WhatsApp from this device: only recorded.
+        | { kind: 'whatsapp'; ref: string | number; body: { recipient?: string } },
     ) => {
       const path = {
         send: 'send',
@@ -418,6 +424,7 @@ export function useInvoiceAction() {
         payment: 'payments',
         reminder: 'reminders',
         email: 'email',
+        whatsapp: 'whatsapp',
       }[action.kind];
       const body = 'body' in action ? action.body : undefined;
       return (await api<InvoiceResponse>(`/api/invoices/${action.ref}/${path}`, { method: 'POST', body })).invoice;

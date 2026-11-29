@@ -55,6 +55,7 @@ export type ApiOpenInvoice = {
   issueDate: string;
   dueDate: string;
   daysOverdue: number | null;
+  publicToken?: string | null;
 };
 
 /** An open invoice as the payments page uses it, plus what the reminders and the bell need. */
@@ -64,6 +65,8 @@ export type OpenInvoiceRow = OpenInvoice & {
   customerId: string;
   phone: string | null;
   daysOverdue: number | null;
+  /** The customer's link to it (put in a WhatsApp reminder). */
+  publicToken: string | null;
 };
 
 export type PaymentStats = {
@@ -114,6 +117,7 @@ const toOpenInvoice = (i: ApiOpenInvoice): OpenInvoiceRow => ({
   due: i.dueDate,
   phone: i.customerPhone,
   daysOverdue: i.daysOverdue,
+  publicToken: i.publicToken ?? null,
 });
 
 function toQueryString(params: Partial<PaymentListParams>) {

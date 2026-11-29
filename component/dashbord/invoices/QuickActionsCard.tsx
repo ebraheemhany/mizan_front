@@ -14,6 +14,7 @@ export default function QuickActionsCard({
   canCredit = false,
   onRecordPayment,
   onEmail,
+  onWhatsApp,
   onSendReminder,
   onCopyLink,
   onPreview,
@@ -28,6 +29,8 @@ export default function QuickActionsCard({
   canCredit?: boolean;
   onRecordPayment: () => void;
   onEmail: () => void;
+  /** Opens WhatsApp with the invoice's link (enabled like the email). */
+  onWhatsApp: () => void;
   onSendReminder: () => void;
   onCopyLink: () => void;
   onPreview: () => void;
@@ -50,6 +53,9 @@ export default function QuickActionsCard({
         </Button>
         <Button variant="outline" disabled={!canEmail} onClick={onEmail} className={outline}>
           {t('sendEmail')}
+        </Button>
+        <Button variant="outline" disabled={!canEmail} onClick={onWhatsApp} className={outline}>
+          {t('sendWhatsApp')}
         </Button>
         <Button
           variant="outline"

@@ -10,6 +10,7 @@ import {
   Link2,
   Loader2,
   Mail,
+  MessageCircle,
   Pencil,
   Receipt,
   Send,
@@ -25,14 +26,16 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api/client';
 import { useDate } from '@/lib/data';
-import { toUiQuoteDetail, useEmailQuote, useQuote, type ApiQuoteDetail } from '@/lib/quotes/hooks';
+import { useMoney } from '@/lib/money';
+import { toUiQuoteDetail, useEmailQuote, useQuote, useQuoteWhatsApp, type ApiQuoteDetail } from '@/lib/quotes/hooks';
 import { cn } from '@/lib/utils';
 import SendEmailDialog, { type SendEmailInput } from '../SendEmailDialog';
+import SendWhatsAppDialog, { type SendWhatsAppInput } from '../SendWhatsAppDialog';
 import QuoteDocument from './QuoteDocument';
 import QuoteHistory from './QuoteHistory';
 import QuoteStatusBadge from './QuoteStatusBadge';
 import RecordAnswerDialog, { type AnswerTarget } from './RecordAnswerDialog';
-import { useQuoteActions, useQuoteErrorMessage } from './useQuoteActions';
+import { quoteShareUrl, useQuoteActions, useQuoteErrorMessage } from './useQuoteActions';
 
 const outlineBtn =
   'rounded-btn border-line-strong bg-surface text-ink hover:bg-canvas h-10 gap-2 text-xs font-bold';
@@ -94,8 +97,11 @@ function QuoteDetailContent({ data }: { data: ApiQuoteDetail }) {
   const locale = useLocale();
   const errorMessage = useQuoteErrorMessage();
   const emailQuote = useEmailQuote();
+  const quoteWhatsApp = useQuoteWhatsApp();
+  const money = useMoney();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const [answer, setAnswer] = useState<AnswerTarget<ReturnType<typeof toUiQuoteDetail>>>(null);
 
   const quote = toUiQuoteDetail(data);
@@ -112,6 +118,27 @@ function QuoteDetailContent({ data }: { data: ApiQuoteDetail }) {
     } catch (error) {
       toast.error(errorMessage(error));
       return false;
+    }
+  }
+
+  // The message WhatsApp opens with: the quote, how long it holds, and its link (to answer it).
+  const whatsAppMessage = quote.publicToken
+    ? tApi('whatsappDialog.template', {
+        customer: quote.customer,
+        company: quote.issuer.name,
+        number: quote.displayNumber,
+        amount: money(quote.total),
+        validUntil: date(quote.validUntil),
+        link: quoteShareUrl(locale, quote.publicToken),
+      })
+    : '';
+
+  async function recordWhatsApp(input: SendWhatsAppInput) {
+    toast.success(tApi('whatsappOpened'));
+    try {
+      await quoteWhatsApp.mutateAsync({ ref: quote.id, ...(input.recipient ? { recipient: input.recipient } : {}) });
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
   }
 
@@ -132,6 +159,9 @@ function QuoteDetailContent({ data }: { data: ApiQuoteDetail }) {
   }
   if (allowed.email(quote)) {
     list.push({ key: 'email', label: tq('actions.sendEmail'), icon: Mail, run: () => setEmailOpen(true), primary: true });
+    if (quote.publicToken) {
+      list.push({ key: 'whatsapp', label: tq('actions.sendWhatsApp'), icon: MessageCircle, run: () => setWhatsAppOpen(true) });
+    }
   }
   if (allowed.convert(quote)) {
     list.push({ key: 'convert', label: tq('actions.convert'), icon: Receipt, run: () => actions.convert(quote), primary: true });
@@ -276,6 +306,16 @@ function QuoteDetailContent({ data }: { data: ApiQuoteDetail }) {
         defaultTo={quote.client.email ?? ''}
         hint={tApi('emailDialog.hint')}
         onSend={sendEmail}
+      />
+
+      <SendWhatsAppDialog
+        open={whatsAppOpen}
+        onOpenChange={setWhatsAppOpen}
+        title={tApi('whatsappDialog.title')}
+        description={tApi('emailDialog.description', { number: quote.displayNumber, customer: quote.customer })}
+        defaultPhone={quote.client.phone ?? ''}
+        defaultMessage={whatsAppMessage}
+        onSend={recordWhatsApp}
       />
 
       <RecordAnswerDialog

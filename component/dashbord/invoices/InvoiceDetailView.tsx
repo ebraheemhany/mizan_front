@@ -13,11 +13,13 @@ import { can } from '@/lib/auth/permissions';
 import { useSession } from '@/lib/auth/session';
 import { useRecordPaymentWithProof } from '@/lib/collections/hooks';
 import { useDate } from '@/lib/data';
-import { toUiDetail, useInvoice, useInvoiceAction } from '@/lib/invoices/hooks';
+import { invoicePageUrl, toUiDetail, useInvoice, useInvoiceAction } from '@/lib/invoices/hooks';
+import { useMoney } from '@/lib/money';
 import { printWithTitle } from '@/lib/print';
 import { cn } from '@/lib/utils';
 import PageHeader from '@/component/PageHeader';
 import SendEmailDialog, { type SendEmailInput } from '../SendEmailDialog';
+import SendWhatsAppDialog, { type SendWhatsAppInput } from '../SendWhatsAppDialog';
 import AttachmentsCard from './AttachmentsCard';
 import CancelInvoiceDialog from './CancelInvoiceDialog';
 import ClaimsCard from './ClaimsCard';
@@ -82,6 +84,7 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
   const tApi = useTranslations('InvoicesApi');
   const locale = useLocale();
   const date = useDate();
+  const money = useMoney();
   const errorMessage = useApiErrorMessage();
   const user = useSession();
   const action = useInvoiceAction();
@@ -106,6 +109,7 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -147,6 +151,27 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
       }),
       t('toasts.emailed', { to: input.to }),
     );
+  }
+
+  // The message WhatsApp opens with: the invoice, what it's for, and its link.
+  const whatsAppMessage = data.publicToken
+    ? t(invoice.status === 'paid' ? 'whatsappDialog.templatePaid' : 'whatsappDialog.template', {
+        customer: invoice.customer,
+        company: invoice.issuer.name,
+        number: data.displayNumber,
+        amount: money(invoice.total),
+        dueDate: date(invoice.dueDate),
+        link: invoicePageUrl(locale, data.publicToken),
+      })
+    : '';
+
+  async function recordWhatsApp(input: SendWhatsAppInput) {
+    toast.success(t('toasts.whatsappOpened'));
+    try {
+      await action.mutateAsync({ kind: 'whatsapp', ref: invoice.id, body: input.recipient ? { recipient: input.recipient } : {} });
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   }
 
   function issue() {
@@ -259,6 +284,7 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
             canCredit={mayCredit}
             onCreditNote={() => setCreditOpen(true)}
             onEmail={() => setEmailOpen(true)}
+            onWhatsApp={() => setWhatsAppOpen(true)}
             onRecordPayment={() => setPaymentOpen(true)}
             onSendReminder={() => (mayRemind ? setReminderOpen(true) : undefined)}
             onCopyLink={copyLink}
@@ -299,6 +325,16 @@ function InvoiceDetailContent({ data }: { data: NonNullable<ReturnType<typeof us
         defaultTo={invoice.client.email ?? ''}
         hint={t('emailDialog.hint')}
         onSend={emailInvoice}
+      />
+
+      <SendWhatsAppDialog
+        open={whatsAppOpen}
+        onOpenChange={setWhatsAppOpen}
+        title={t('whatsappDialog.title')}
+        description={t('emailDialog.description', { number: data.displayNumber, customer: invoice.customer })}
+        defaultPhone={invoice.client.phone ?? ''}
+        defaultMessage={whatsAppMessage}
+        onSend={recordWhatsApp}
       />
 
       <CreditNoteDialog open={creditOpen} onOpenChange={setCreditOpen} invoice={invoice} />

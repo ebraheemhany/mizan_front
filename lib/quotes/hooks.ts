@@ -384,6 +384,16 @@ export function useEmailQuote() {
   });
 }
 
+/** Records a quote shared by WhatsApp from this device (the chat is opened by the app). */
+export function useQuoteWhatsApp() {
+  const after = useAfterQuoteChange();
+  return useMutation({
+    mutationFn: async ({ ref, recipient }: { ref: string | number; recipient?: string }) =>
+      (await api<QuoteResponse>(`/api/quotes/${ref}/whatsapp`, { method: 'POST', body: recipient ? { recipient } : {} })).quote,
+    onSuccess: after,
+  });
+}
+
 export function useDeleteQuote() {
   const queryClient = useQueryClient();
   return useMutation({

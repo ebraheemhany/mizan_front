@@ -1,4 +1,18 @@
 {
+    "SendWhatsApp": {
+      "close": "Close",
+      "phone": "WhatsApp number",
+      "phoneHint": "Leave it empty and WhatsApp asks who to send it to.",
+      "message": "Message",
+      "hint": "WhatsApp opens with this message ready, and you press send. Your own WhatsApp, free.",
+      "cancel": "Cancel",
+      "submit": "Open WhatsApp",
+      "errors": {
+        "phoneInvalid": "That number is not valid. Write it like 01012345678 or with the country code.",
+        "required": "Write the message",
+        "max": "The message is too long (1000 characters at most)"
+      }
+    },
     "Catalog": {
       "pick": "Pick a catalog item for line {index}",
       "pickTitle": "From the catalog",
@@ -1308,6 +1322,11 @@
 }
 },
 "InvoiceDetail": {
+  "whatsappDialog": {
+    "title": "Send the invoice on WhatsApp",
+    "template": "Hello {customer},\n\nHere is invoice {number} from {company} for {amount}, due on {dueDate}.\nYou can view it here:\n{link}\n\nThank you for your business.",
+    "templatePaid": "Hello {customer},\n\nHere is invoice {number} from {company} for {amount}, paid in full.\nYou can view it here:\n{link}\n\nThank you for your business."
+  },
   "eta": {
     "title": "Tax Authority",
     "preprod": "Test",
@@ -1456,6 +1475,7 @@
   },
   "note": "Notes",
   "quickActions": {
+    "sendWhatsApp": "Send on WhatsApp",
     "creditNote": "Credit note (return or discount)",
     "sendEmail": "Send by email",
     "title": "Quick actions",
@@ -1488,6 +1508,10 @@
   "history": {
     "title": "History",
     "events": {
+      "whatsappSent": {
+        "title": "Sent on WhatsApp",
+        "detail": "{to, select, none {} other {to {to}}}"
+      },
       "creditNote": {
         "title": "Credit note {number}",
         "detail": "For {total}{refund, select, none {} other { — {refund} refunded}}"
@@ -1592,6 +1616,7 @@
     }
   },
   "reminderDialog": {
+    "linkLine": "Invoice link: {link}",
     "title": "Send payment reminder",
     "description": "Invoice {number} — {customer}",
     "channel": "Send via",
@@ -1650,6 +1675,7 @@
     "footer": "This invoice was issued with Mizan"
   },
   "toasts": {
+    "whatsappOpened": "WhatsApp opened with the message ready. Press send there.",
     "emailed": "Invoice sent to {to}",
     "reminderEmailed": "Reminder emailed to {recipient}",
     "noPhone": "{customer} has no phone number. Add it to the customer first.",
@@ -2167,6 +2193,7 @@
     "expired": "Expired"
   },
   "actions": {
+    "sendWhatsApp": "Send on WhatsApp",
     "sendEmail": "Send by email",
     "open": "Actions",
     "statusActions": "Customer answered outside Mizan?",
@@ -2276,6 +2303,7 @@
   "unavailable": "This quote does not exist or is no longer available.",
   "validity": "This quote is valid until {date}.",
   "history": {
+    "whatsapp": "Sent on WhatsApp{to, select, none {} other { to {to}}}",
     "emailed": "Emailed to {to}",
     "title": "History",
     "created": "Quote created",
@@ -2916,6 +2944,7 @@
     }
   },
   "reminders": {
+    "linkLine": "Invoice link: {link}",
     "title": "Collection reminders",
     "empty": "No overdue invoices.",
     "late": "{count, plural, one {1 day overdue} other {{text} days overdue}}",
@@ -3523,10 +3552,11 @@
   }
 },
 "integrations": {
+  "ready": "Available",
   "title": "Integrations",
   "soon": "Coming soon",
   "items": {
-    "whatsapp": { "label": "WhatsApp Business", "hint": "Send invoices and reminders" },
+    "whatsapp": { "label": "WhatsApp", "hint": "Send invoices, quotes and reminders from your own WhatsApp (on the invoice or quote page). Free, nothing to set up." },
     "paymentGateway": { "label": "Payment gateway (Fawry / InstaPay)", "hint": "Accept payment from the invoice link" },
     "eta": { "label": "ETA e-invoicing", "hint": "Link with the Egyptian Tax Authority" },
     "calendar": { "label": "Calendar", "hint": "Sync tasks with Google Calendar" }
@@ -3754,6 +3784,8 @@
     "expense": "Expense"
   },
   "events": {
+    "invoiceWhatsApp": "Sent the invoice on WhatsApp{to, select, none {} other { to {to}}}",
+    "quoteWhatsApp": "Sent the quote on WhatsApp{to, select, none {} other { to {to}}}",
     "receiptScanned": "Read a receipt photo",
     "etaSetupSaved": "Changed the e-invoicing settings",
     "etaDisconnected": "Disconnected the e-invoicing link",
@@ -4906,6 +4938,11 @@
     "noMatches": "No matching customers"
   },
   "QuotesApi": {
+    "whatsappDialog": {
+      "title": "Send the quote on WhatsApp",
+      "template": "Hello {customer},\n\nHere is quote {number} from {company} for {amount}, valid until {validUntil}.\nYou can review and answer it here:\n{link}\n\nThank you."
+    },
+    "whatsappOpened": "WhatsApp opened with the message ready. Press send there.",
     "emailed": "Quote sent to {to}",
     "emailDialog": {
       "title": "Email the quote",

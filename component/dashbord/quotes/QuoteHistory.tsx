@@ -18,6 +18,8 @@ export default function QuoteHistory({ events, customer }: { events: QuoteEvent[
       case 'sent':
         return t('sent', { customer });
       case 'emailed':
+        // Sent by WhatsApp from the app (the number, unless the chat was picked there).
+        if (e.values.channel === 'whatsapp') return t('whatsapp', { to: String(e.values.to ?? 'none') });
         return t('emailed', { to: String(e.values.to ?? '') });
       // From the customer's link, or recorded by someone in the company.
       case 'accepted':

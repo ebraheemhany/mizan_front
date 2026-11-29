@@ -7,7 +7,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useApiErrorMessage } from '@/lib/api/use-api-error';
-import { useInvoiceAction } from '@/lib/invoices/hooks';
+import { invoicePageUrl, useInvoiceAction } from '@/lib/invoices/hooks';
 import type { InvoiceDetail } from '@/lib/mock/invoice-details';
 import { openWhatsApp, toWhatsAppNumber } from '@/lib/whatsapp';
 import type { ReminderInput } from './ReminderDialog';
@@ -27,8 +27,13 @@ export function useSendReminder() {
         toast.error(t('toasts.noPhone', { customer: invoice.customer }));
         return false;
       }
+      // The invoice's link goes with it (an email reminder carries it in the email itself).
+      const link = invoice.publicToken ? invoicePageUrl(locale, invoice.publicToken) : null;
+      const text = link && !input.message.includes(link) ? `${input.message}
+
+${t('reminderDialog.linkLine', { link })}` : input.message;
       // Before any await: browsers only allow the new tab straight from the click.
-      openWhatsApp(number, input.message);
+      openWhatsApp(number, text);
     }
     try {
       await action.mutateAsync({

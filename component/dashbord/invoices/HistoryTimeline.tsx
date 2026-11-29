@@ -37,9 +37,17 @@ export default function HistoryTimeline({
                   }
               : e.type === 'reminderSent'
                 ? { channel: tChannels(String(e.values?.channel ?? 'email')), to: String(e.values?.to ?? 'none') }
-                : e.values;
-          // A reminder the system sent on its schedule reads as automatic.
-          const kind = e.type === 'reminderSent' && e.values?.auto ? 'reminderSentAuto' : e.type;
+                : e.type === 'emailed' && e.values?.channel === 'whatsapp'
+                  ? { to: String(e.values?.to ?? 'none') }
+                  : e.values;
+          // A reminder the system sent on its schedule reads as automatic; the invoice
+          // sent by WhatsApp (an "emailed" event with its channel) reads as such.
+          const kind =
+            e.type === 'reminderSent' && e.values?.auto
+              ? 'reminderSentAuto'
+              : e.type === 'emailed' && e.values?.channel === 'whatsapp'
+                ? 'whatsappSent'
+                : e.type;
           const hasDetail = t.has(`events.${kind}.detail`);
 
           return (

@@ -16,8 +16,9 @@ export function toWhatsAppNumber(phone: string | null | undefined) {
 
 /**
  * Opens the chat in a new tab (the computer's browser or WhatsApp app, in the desktop
- * app). Call it straight from the click, or popup blockers stop it.
+ * app). Without a number, WhatsApp asks which chat to send it to. Call it straight from
+ * the click, or popup blockers stop it.
  */
-export function openWhatsApp(number: string, text: string) {
-  openExternal(`https://wa.me/${number}?text=${encodeURIComponent(text)}`);
+export function openWhatsApp(number: string | null, text: string) {
+  openExternal(`https://wa.me/${number ?? ''}?text=${encodeURIComponent(text)}`);
 }
