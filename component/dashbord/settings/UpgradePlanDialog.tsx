@@ -194,6 +194,9 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                             count: plan.users,
                             n: num(plan.users),
                             invoices: num(plan.invoicesPerMonth ?? 0),
+                            month: num(plan.assistantMessages),
+                            day: num(plan.assistantMessagesPerDay),
+                            receipts: num(plan.receiptScansPerDay),
                           })}</span>
                       </li>
                     ))}

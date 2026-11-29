@@ -20,6 +20,12 @@ export type Plan = {
   /** null = no limit. */
   invoicesPerMonth: number | null;
   recurring: boolean;
+  payroll: boolean;
+  /** Messages to the assistant a month, and a day (the whole company). */
+  assistantMessages: number;
+  assistantMessagesPerDay: number;
+  /** Receipt photos read a day. */
+  receiptScansPerDay: number;
 };
 
 export type Subscription = {
@@ -60,10 +66,14 @@ export type BillingPayment = {
 };
 
 /** What each plan's card lists (Settings.subscription.upgradeDialog.features.*). */
+// What each plan lists: only what the server actually makes different between plans (users,
+// invoices a month, recurring invoices and payroll, the assistant and receipt reading), with
+// the numbers from the server. Reports, accounts, inventory, roles and the activity log are
+// in every plan.
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
-  free: ['users', 'invoicesPerMonth', 'basicReports'],
-  pro: ['users', 'invoicesUnlimited', 'fullReports', 'recurring', 'payroll'],
-  business: ['users', 'allPro', 'advancedPermissions', 'prioritySupport'],
+  free: ['users', 'invoicesPerMonth', 'allReports', 'assistant', 'receiptScans', 'emailSupport'],
+  pro: ['users', 'invoicesUnlimited', 'recurringPayroll', 'assistant', 'receiptScans', 'prioritySupport'],
+  business: ['users', 'allPro', 'assistant', 'receiptScans', 'prioritySupport'],
 };
 
 export const PLAN_ORDER: PlanId[] = ['free', 'pro', 'business'];

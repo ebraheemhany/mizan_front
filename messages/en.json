@@ -772,6 +772,8 @@
   },
   "PricingPlan": {
     "heading": "Pricing",
+    "proFeature5": "Priority support",
+    "freeFeature5": "Email support",
     "popular": "Most Popular",
     "professional": "Professional",
     "professionalPrice": "299",
@@ -786,21 +788,21 @@
     "title": "Business",
     "price": "799",
     "period": "EGP / month",
-    "description": "For larger teams that need permissions and control.",
+    "description": "For larger teams that need more users and higher assistant limits.",
     "feature1": "All Pro plan features",
     "feature2": "Up to 50 users",
-    "feature3": "Permissions and audit logs",
+    "feature3": "The highest assistant and receipt-reading limits",
     "feature4": "Priority support",
     "buttonText": "Choose this plan",
     "memberButton": "Manage your plan",
     "proFeature1": "Up to 10 users",
     "proFeature2": "Unlimited invoices",
-    "proFeature3": "All financial reports",
-    "proFeature4": "Recurring invoices and payroll",
+    "proFeature3": "Recurring invoices, employees and payroll",
+    "proFeature4": "Higher assistant and receipt-reading limits",
     "freeFeature1": "Up to 3 users",
     "freeFeature2": "100 invoices per month",
-    "freeFeature3": "Basic reports",
-    "freeFeature4": "Fast support",
+    "freeFeature3": "All reports, accounts and inventory",
+    "freeFeature4": "A taste of the assistant and receipt reading",
     "subheading": "Start free, and move to a bigger plan when your team grows.",
     "boardTitle": "PRICES"
   },
@@ -983,7 +985,7 @@
     },
     "q2": {
       "q": "Does Mizan support e-invoicing for the Egyptian Tax Authority?",
-      "a": "We are working on e-invoicing support and integration with the Tax Authority system, and we will announce it as soon as it is available."
+      "a": "Partly, for now: Mizan prepares e-invoices to the Tax Authority system's specification and sends them to its test environment. Sending them for real needs the company's electronic seal, and we will announce it as soon as it is available."
     },
     "q3": {
       "q": "Can I add multiple users with different permissions?",
@@ -991,7 +993,7 @@
     },
     "q4": {
       "q": "Can I export my data and reports?",
-      "a": "Yes. You can export your data and reports as Excel or PDF at any time."
+      "a": "Yes. You can export your data as CSV files that open in Excel, and print invoices and reports or save them as PDF at any time."
     },
     "q5": {
       "q": "How secure is my financial data?",
@@ -3776,16 +3778,15 @@
   "perMonth": "/ month",
   "success": "Upgrade to the {plan} plan requested",
   "features": {
+    "allReports": "All reports, accounts and inventory",
+    "recurringPayroll": "Recurring invoices, employees and payroll",
+    "assistant": "Assistant messages: {month} a month, up to {day} a day",
+    "receiptScans": "Receipt photos read: {receipts} a day",
+    "emailSupport": "Email support",
     "invoicesPerMonth": "{invoices} invoices per month",
-    "payroll": "Employees and payroll",
     "users": "{count, plural, one {Up to {n} user} other {Up to {n} users}}",
-    "invoices20": "20 invoices per month",
     "invoicesUnlimited": "Unlimited invoices",
-    "basicReports": "Basic reports",
-    "fullReports": "All financial reports",
-    "recurring": "Recurring invoices",
     "allPro": "Everything in Professional",
-    "advancedPermissions": "Advanced team permissions",
     "prioritySupport": "Priority support"
   }
 },
