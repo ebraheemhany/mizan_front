@@ -267,10 +267,10 @@ export async function apiStream(path: string, body: unknown): Promise<Response> 
  * Uploads a file as the request body (PUT): the server checks its real type and
  * size. Its name travels in X-File-Name (URI-encoded, so Arabic names survive).
  */
-export async function apiUpload<T>(path: string, file: Blob, name?: string): Promise<T> {
+export async function apiUpload<T>(path: string, file: Blob, name?: string, method: 'PUT' | 'POST' = 'PUT'): Promise<T> {
   const res = await withSession(
     (token) => ({
-      method: 'PUT',
+      method,
       headers: {
         'Content-Type': file.type || 'application/octet-stream',
         ...(name ? { 'X-File-Name': encodeURIComponent(name) } : {}),

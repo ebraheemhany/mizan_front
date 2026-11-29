@@ -2551,6 +2551,15 @@
 },
 
 "quickAdd": {
+  "scan": {
+    "button": "Read a receipt photo",
+    "reading": "Reading the receipt...",
+    "hint": "Take a photo of the receipt and the amount, VAT, supplier and date are filled in. Check them before saving.",
+    "done": "Receipt read: check the details before saving.",
+    "empty": "Couldn't read clear details from the photo. Try a sharper one.",
+    "currency": "The receipt is in {currency}.",
+    "left": "{count, plural, =0 {No reads left today} one {1 read left today} other {# reads left today}}"
+  },
   "vatFill": "Work out {rate}%",
   "vatHint": "As written on the bill. It comes off the VAT on sales in the VAT report.",
   "due": "Due later (pay later)",
@@ -3715,6 +3724,7 @@
     "expense": "Expense"
   },
   "events": {
+    "receiptScanned": "Read a receipt photo",
     "etaSetupSaved": "Changed the e-invoicing settings",
     "etaDisconnected": "Disconnected the e-invoicing link",
     "etaInvoiceSent": "Sent invoice {number} to the Tax Authority system",
@@ -4237,6 +4247,10 @@
   }
 },
   "ApiErrors": {
+    "RECEIPT_SCAN_IMAGE_ONLY": "Send a photo of the receipt (JPG, PNG or WebP). For a PDF, take a screenshot.",
+    "RECEIPT_SCAN_OFF": "Reading receipts isn't available now.",
+    "RECEIPT_SCAN_LIMIT": "Today's receipt reads are used up. Try tomorrow or upgrade the plan.",
+    "RECEIPT_SCAN_UNAVAILABLE": "Couldn't read the receipt right now. Try again in a minute.",
     "ETA_UNREACHABLE": "The Tax Authority system isn't answering. Try again later.",
     "ETA_BUSY": "The system asks to wait a little before trying again.",
     "ETA_BAD_CREDENTIALS": "The system didn't accept the Client ID or Secret.",

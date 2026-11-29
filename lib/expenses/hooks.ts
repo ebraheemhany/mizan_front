@@ -98,6 +98,52 @@ export const RECEIPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'applicat
 export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** A file that can't be a receipt: the error key, or null when it's fine. */
+/** What a receipt photo says, checked by the server (null: not read clearly; nothing guessed). */
+export type ReceiptSuggestion = {
+  title: string | null;
+  vendor: string | null;
+  amount: string | null;
+  vat: string | null;
+  date: string | null;
+  category: ExpenseCategory | null;
+  currency: string | null;
+};
+type ScanQuota = { available: boolean; used: number; limit: number };
+
+/** Whether reading receipts is on, and today's share of it. */
+export function useScanQuota() {
+  return useQuery({
+    queryKey: [...queryKeys.expenses.all, 'scan-quota'],
+    queryFn: async () => (await api<{ quota: ScanQuota }>('/api/expenses/scan')).quota,
+    staleTime: 60_000,
+  });
+}
+
+/** Reads a receipt photo (already shrunk) into suggestions for the form; nothing is saved. */
+export const scanReceipt = (photo: Blob) =>
+  apiUpload<{ suggestion: ReceiptSuggestion; quota: { used: number; limit: number } }>('/api/expenses/scan', photo, 'receipt.jpg', 'POST');
+
+/**
+ * A photo made small enough to read quickly (the long side at most 1600px, JPEG): phone
+ * photos are several MB. Turned upright from the camera's orientation. The original when it
+ * can't be decoded here (it's then sent as it is).
+ */
+export async function shrinkPhoto(file: File, max = 1600): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}
+
 export const receiptProblem = (file: File) =>
   !RECEIPT_TYPES.includes(file.type) ? 'receiptType' : file.size > RECEIPT_MAX_BYTES ? 'receiptSize' : null;
 

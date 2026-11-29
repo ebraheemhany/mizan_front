@@ -5,9 +5,11 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Loader2, ScanLine } from 'lucide-react';
 import { toast } from 'sonner';
-import { receiptProblem } from '@/lib/expenses/hooks';
+import { receiptProblem, scanReceipt, shrinkPhoto, useScanQuota } from '@/lib/expenses/hooks';
+import { useApiErrorMessage } from '@/lib/api/use-api-error';
+import { useCurrency } from '@/lib/money';
 import { useSettings } from '@/lib/settings/hooks';
 import { useSuppliers } from '@/lib/suppliers/hooks';
 
@@ -70,6 +72,13 @@ export default function QuickAddCard({
   const vatRate = Number(settings.data?.taxes.vatRate ?? 14);
   // The supplier field suggests the ones in the list; a new name is added on save.
   const suppliers = useSuppliers();
+  // Reading a receipt photo into the form (when the server has a model for it).
+  const scanQuota = useScanQuota();
+  const scanRef = useRef<HTMLInputElement>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanNote, setScanNote] = useState<{ kind: 'done' | 'empty'; left: number; currency: string | null } | null>(null);
+  const errorMessage = useApiErrorMessage();
+  const currency = useCurrency();
 
   const {
     control,
@@ -106,10 +115,49 @@ export default function QuickAddCard({
       </p>
     ) : null;
 
+  /** Reads the photo and fills what it says; the photo becomes the expense's receipt. */
+  async function readReceipt(file: File) {
+    setScanning(true);
+    setScanNote(null);
+    try {
+      const photo = await shrinkPhoto(file);
+      const { suggestion, quota } = await scanReceipt(photo);
+      let filled = 0;
+      const fill = (key: 'title' | 'amount' | 'vat' | 'vendor' | 'date', value: string | null) => {
+        if (!value) return;
+        setValue(key, value, { shouldValidate: true, shouldDirty: true });
+        filled += 1;
+      };
+      fill('title', suggestion.title);
+      fill('amount', suggestion.amount);
+      if (vatOn) fill('vat', suggestion.vat);
+      fill('vendor', suggestion.vendor);
+      fill('date', suggestion.date);
+      if (suggestion.category) {
+        setValue('category', suggestion.category, { shouldDirty: true });
+        filled += 1;
+      }
+      // Kept with the expense: the photo as taken, or the smaller copy if it's too large.
+      setReceipt(receiptProblem(file) ? new File([photo], 'receipt.jpg', { type: 'image/jpeg' }) : file);
+      setScanNote({
+        kind: filled > 0 ? 'done' : 'empty',
+        left: Math.max(0, quota.limit - quota.used),
+        currency: suggestion.currency && suggestion.currency !== currency ? suggestion.currency : null,
+      });
+      void scanQuota.refetch();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setScanning(false);
+      if (scanRef.current) scanRef.current.value = '';
+    }
+  }
+
   async function submit(values: QuickExpenseValues) {
     if (!(await onAdd(values, receipt))) return;
     reset({ ...values, title: '', amount: '', vat: '' });
     setReceipt(null);
+    setScanNote(null);
     if (fileRef.current) fileRef.current.value = '';
   }
 
@@ -120,6 +168,42 @@ export default function QuickAddCard({
       className="rounded-card border-line bg-surface space-y-4 border p-5 shadow-sm"
     >
       <h2 className="text-ink text-sm font-extrabold">{t('title')}</h2>
+
+      {/* A receipt photo fills the form (the person checks it before saving). */}
+      {scanQuota.data?.available && (
+        <div>
+          <input
+            ref={scanRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void readReceipt(file);
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={scanning}
+            onClick={() => scanRef.current?.click()}
+            className="rounded-btn border-brand/40 bg-brand-soft/50 text-brand-deep hover:bg-brand-soft h-11 w-full gap-2 text-xs font-bold"
+          >
+            {scanning ? <Loader2 className="size-4 animate-spin" /> : <ScanLine className="size-4" />}
+            {scanning ? t('scan.reading') : t('scan.button')}
+          </Button>
+          {scanNote ? (
+            <p className={scanNote.kind === 'done' ? 'text-brand-deep mt-1.5 text-[11px] leading-5 font-semibold' : 'mt-1.5 text-[11px] leading-5 font-semibold text-amber-700'}>
+              {t(scanNote.kind === 'done' ? 'scan.done' : 'scan.empty')}
+              {scanNote.currency && <> {t('scan.currency', { currency: scanNote.currency })}</>}
+              <span className="text-muted font-normal"> · {t('scan.left', { count: scanNote.left })}</span>
+            </p>
+          ) : (
+            <p className="text-muted mt-1.5 text-[11px] leading-5">{t('scan.hint')}</p>
+          )}
+        </div>
+      )}
 
       <div>
         <label htmlFor="qa-title" className={label}>
