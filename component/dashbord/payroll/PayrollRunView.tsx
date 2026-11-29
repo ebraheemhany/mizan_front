@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Banknote,
   CheckCircle2,
+  FileSpreadsheet,
   Loader2,
   Mail,
   MessageCircle,
@@ -75,6 +76,7 @@ import { printWithTitle } from '@/lib/print';
 import { cn } from '@/lib/utils';
 import { openWhatsApp, toWhatsAppNumber } from '@/lib/whatsapp';
 import { fieldClass, labelClass, outlineBtn, PayrollStatusBadge, PlanLocked, primaryBtn, useMonthLabel, usePayMoney } from '../employees/shared';
+import BankFileDialog from './BankFileDialog';
 import PayslipPrint, { payslipLines } from './PayslipPrint';
 
 const MONEY = /^\d{1,12}(\.\d{1,2})?$/;
@@ -127,6 +129,7 @@ function RunContent({ run }: { run: PayrollRun }) {
   const email = useEmailPayslip();
   const [editing, setEditing] = useState<PayrollItem | null>(null);
   const [paying, setPaying] = useState(false);
+  const [bankFile, setBankFile] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [printing, setPrinting] = useState<PayrollItem[]>([]);
   const draft = run.status === 'draft';
@@ -225,10 +228,17 @@ function RunContent({ run }: { run: PayrollRun }) {
               </>
             )}
             {!draft && (
-              <Button type="button" variant="outline" onClick={() => print(run.items)} className={outlineBtn}>
-                <Printer className="size-4" />
-                {t('printAll')}
-              </Button>
+              <>
+                <Button type="button" variant="outline" onClick={() => print(run.items)} className={outlineBtn}>
+                  <Printer className="size-4" />
+                  {t('printAll')}
+                </Button>
+                {/* The salaries paid by bank, as a file for the company's online banking. */}
+                <Button type="button" variant="outline" onClick={() => setBankFile(true)} className={outlineBtn}>
+                  <FileSpreadsheet className="size-4" />
+                  {t('bankFile.button')}
+                </Button>
+              </>
             )}
             {run.status === 'approved' && (
               <>
@@ -375,6 +385,7 @@ function RunContent({ run }: { run: PayrollRun }) {
 
       {editing && <ItemDialog run={run} item={editing} onClose={() => setEditing(null)} />}
       <PayDialog open={paying} onClose={() => setPaying(false)} run={run} />
+      <BankFileDialog open={bankFile} onClose={() => setBankFile(false)} run={run} />
       <ConfirmDialog
         open={confirm !== null}
         icon={confirm === 'approve' ? CheckCircle2 : confirm === 'delete' ? Trash2 : RotateCcw}
