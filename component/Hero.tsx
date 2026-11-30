@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { rtlLocales } from '@/i18n/routing';
 import ForVisitor from './ForVisitor';
+import HeroTitle from './landing/HeroTitle';
 import PlateWear from './landing/PlateWear';
 import ShutterHero from './landing/ShutterHero';
 
@@ -34,12 +35,10 @@ export default function Hero() {
       <span aria-hidden="true" className="rivet start-3 bottom-3" />
       <span aria-hidden="true" className="rivet end-3 bottom-3" />
 
-      <h1
-        id="hero-title"
+      <HeroTitle
+        text={t('title')}
         className="font-display text-[clamp(22px,2.05vw,29px)] leading-[1.45] text-white"
-      >
-        {t('title')}
-      </h1>
+      />
       <p className="text-brand-mint mt-2.5 text-sm leading-7 text-pretty">
         {t('description')}
       </p>
