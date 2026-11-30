@@ -645,8 +645,9 @@ html[dir='ltr'].reveal-on .credit-sign:not([data-revealed]) .painted {
     --plate-shift: translateY(-50%);
     top: calc(50% - 5px);
     bottom: auto;
-    inset-inline: auto calc(25% - min(240px, 20vw));
-    width: min(480px, 40vw);
+    inset-inline: auto calc(25% - min(320px, 22vw));
+    width: min(640px, 44vw);
+    max-width: none;
     margin: 0;
   }
   .hero-paint {

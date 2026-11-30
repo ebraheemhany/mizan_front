@@ -27,7 +27,7 @@ export default function Hero() {
   const locale = useLocale();
 
   const plate = (
-    <div className="enamel enamel--aged px-6 pt-6 pb-5 text-center sm:px-8 sm:pt-7 sm:pb-6">
+    <div className="enamel enamel--aged px-6 pt-6 pb-5 sm:px-8 sm:pt-7 sm:pb-6">
       <PlateWear />
       <span aria-hidden="true" className="rivet start-3 top-3" />
       <span aria-hidden="true" className="rivet end-3 top-3" />
@@ -36,14 +36,14 @@ export default function Hero() {
 
       <h1
         id="hero-title"
-        className="font-display text-[clamp(22px,2.05vw,29px)] leading-[1.45] text-balance text-white"
+        className="font-display text-[clamp(22px,2.05vw,29px)] leading-[1.45] text-white"
       >
         {t('title')}
       </h1>
-      <p className="text-brand-mint mx-auto mt-2.5 max-w-[46ch] text-sm leading-7 text-pretty">
+      <p className="text-brand-mint mt-2.5 text-sm leading-7 text-pretty">
         {t('description')}
       </p>
-      <div className="mt-4 flex flex-col items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         {/* Signed in: straight to the dashboard instead of signing up. */}
         <ForVisitor
           guest={<HeroCta href="/register" label={t('primaryCta')} />}
