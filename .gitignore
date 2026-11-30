@@ -42,3 +42,7 @@ next-env.d.ts
 
 # The template is safe to commit
 !.env.example
+
+# impeccable design workflow scratch (captures, question pages)
+/.impeccable/review/
+/.impeccable/questions/

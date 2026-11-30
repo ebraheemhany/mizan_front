@@ -100,7 +100,7 @@ function CheckoutResult({ token, id }: { token: string; id: string }) {
   }, [state, queryClient, token]);
 
   if (status.isError) return null;
-  const tone = state === 'paid' ? 'border-brand/25 bg-brand-soft/60' : state === 'failed' ? 'border-danger/25 bg-danger-soft' : 'border-line bg-canvas';
+  const tone = state === 'paid' ? 'border-success/25 bg-success-soft/60' : state === 'failed' ? 'border-danger/25 bg-danger-soft' : 'border-line bg-canvas';
   return (
     <div role="status" className={cn('rounded-btn flex items-center gap-3 border p-4 text-sm font-bold', tone)}>
       {state === 'paid' ? (
@@ -475,7 +475,7 @@ function ClaimsList({ claims }: { claims: PublicPayOptions['claims'] }) {
   const date = useDate();
   const tone = {
     pending: 'bg-amber-50 text-amber-800',
-    accepted: 'bg-brand-soft text-brand-deep',
+    accepted: 'bg-success-soft text-success-deep',
     rejected: 'bg-danger-soft text-danger',
   } as const;
 

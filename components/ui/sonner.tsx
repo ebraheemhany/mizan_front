@@ -24,8 +24,8 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       style={
         {
           "--normal-bg": "#ffffff",
-          "--normal-text": "#0f2a20",
-          "--normal-border": "#e3e8e2",
+          "--normal-text": "#0e1830",
+          "--normal-border": "#dfe4ec",
           "--border-radius": "14px",
         } as React.CSSProperties
       }

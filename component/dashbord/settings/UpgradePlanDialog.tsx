@@ -111,7 +111,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
       <DialogContent
         showCloseButton={false}
         className={cn(
-          'border-line bg-[#f7fbf9] rounded-[28px] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-6 overflow-x-hidden overflow-y-auto border p-5 shadow-[0_24px_70px_rgba(10,70,50,0.18)] sm:max-w-5xl sm:p-8',
+          'border-line bg-canvas rounded-[28px] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-6 overflow-x-hidden overflow-y-auto border p-5 shadow-[0_24px_70px_rgba(14,24,48,0.2)] sm:max-w-5xl sm:p-8',
           thinScrollbar,
         )}
       >
@@ -125,10 +125,10 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
         </button>
 
         <DialogHeader className="pe-10 text-start">
-          <span className="bg-[#e8f7f1] text-[#00704a] flex size-11 items-center justify-center rounded-2xl">
+          <span className="bg-brand-soft text-brand flex size-11 items-center justify-center rounded-2xl">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
-          <DialogTitle className="text-[#0b251d] text-xl font-black">{t('upgradeDialog.title')}</DialogTitle>
+          <DialogTitle className="text-ink text-xl font-black">{t('upgradeDialog.title')}</DialogTitle>
           <DialogDescription className="text-muted text-sm leading-6">
             {isOwner ? t('upgradeDialog.description') : t('ownerOnly')}
           </DialogDescription>
@@ -150,19 +150,19 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                 <div
                   key={plan.id}
                   className={cn(
-                    'flex flex-col rounded-[24px] border p-5 shadow-[0_12px_30px_rgba(35,55,45,0.06)] sm:p-6',
+                    'flex flex-col rounded-[24px] border p-5 shadow-[0_12px_30px_rgba(14,24,48,0.06)] sm:p-6',
                     isFeatured
-                      ? 'border-[#0a7b5a] bg-[#0a7b5a] text-white shadow-[0_20px_50px_rgba(10,123,90,0.18)]'
-                      : 'border-[#dfe9e5] bg-white text-[#0b251d]',
+                      ? 'border-brand bg-brand text-white shadow-[0_20px_50px_rgba(30,70,160,0.2)]'
+                      : 'border-line bg-white text-ink',
                   )}
                 >
                   <div className="mb-5 flex min-h-8 items-center justify-between gap-2">
-                    <h3 className={cn('text-lg font-extrabold', isFeatured ? 'text-white' : 'text-[#0b251d]')}>{name(plan.id)}</h3>
+                    <h3 className={cn('text-lg font-extrabold', isFeatured ? 'text-white' : 'text-ink')}>{name(plan.id)}</h3>
                     {(isCurrent || isFeatured) && (
                       <span
                         className={cn(
                           'rounded-full px-3 py-1 text-[10px] font-bold',
-                          isFeatured ? 'border border-white/30 bg-white/10 text-white' : 'bg-[#e8f7f1] text-[#00704a]',
+                          isFeatured ? 'border border-white/30 bg-white/10 text-white' : 'bg-brand-soft text-brand',
                         )}
                       >
                         {isCurrent ? t('upgradeDialog.currentBadge') : t('upgradeDialog.popular')}
@@ -170,22 +170,22 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                     )}
                   </div>
 
-                  <p className={cn('text-3xl font-black', isFeatured ? 'text-white' : 'text-[#0b251d]')}>
+                  <p className={cn('text-3xl font-black', isFeatured ? 'text-white' : 'text-ink')}>
                     {plan.price === 0 ? t('upgradeDialog.free') : money(plan.price, PLAN_CURRENCY)}
                     {plan.price > 0 && (
-                      <span className={cn('ms-1 text-xs font-semibold', isFeatured ? 'text-emerald-100' : 'text-muted')}>
+                      <span className={cn('ms-1 text-xs font-semibold', isFeatured ? 'text-brand-mint' : 'text-muted')}>
                         {t('upgradeDialog.perMonth')}
                       </span>
                     )}
                   </p>
 
-                  <ul className={cn('mt-5 flex-1 space-y-3 border-t pt-5', isFeatured ? 'border-white/20' : 'border-[#e8f1ed]')}>
+                  <ul className={cn('mt-5 flex-1 space-y-3 border-t pt-5', isFeatured ? 'border-white/20' : 'border-line')}>
                     {PLAN_FEATURES[plan.id].map((key) => (
-                      <li key={key} className={cn('flex items-start gap-2 text-sm', isFeatured ? 'text-emerald-50' : 'text-gray-700')}>
+                      <li key={key} className={cn('flex items-start gap-2 text-sm', isFeatured ? 'text-brand-soft' : 'text-gray-700')}>
                         <span
                           className={cn(
                             'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
-                            isFeatured ? 'bg-white/15 text-white' : 'bg-[#e8f7f1] text-[#00704a]',
+                            isFeatured ? 'bg-white/15 text-white' : 'bg-brand-soft text-brand',
                           )}
                         >
                           <Check className="size-3.5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                   </ul>
 
                   {action.note && (
-                    <p className={cn('mt-4 text-[11px] leading-5', isFeatured ? 'text-emerald-100' : 'text-muted')}>{action.note}</p>
+                    <p className={cn('mt-4 text-[11px] leading-5', isFeatured ? 'text-brand-mint' : 'text-muted')}>{action.note}</p>
                   )}
                   <Button
                     type="button"
@@ -209,9 +209,9 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                     variant={action.run ? 'default' : 'outline'}
                     className={cn(
                       'mt-4 h-11 rounded-xl text-xs font-bold',
-                      isFeatured && 'border-white bg-white text-[#0a7b5a] hover:bg-emerald-50',
-                      !isFeatured && action.run && 'bg-[#0a7b5a] text-white hover:bg-[#005739]',
-                      !isFeatured && !action.run && 'border-[#dfe9e5] bg-[#f6f9f7] text-[#0b251d]',
+                      isFeatured && 'border-white bg-white text-brand hover:bg-brand-soft',
+                      !isFeatured && action.run && 'bg-brand text-white hover:bg-brand-deep',
+                      !isFeatured && !action.run && 'border-line bg-canvas text-ink',
                     )}
                   >
                     {busy === plan.id && checkout.isPending && <Loader2 className="size-4 animate-spin" />}

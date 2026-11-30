@@ -17,6 +17,7 @@ import {
   DASHBOARD_REVENUE,
   DASHBOARD_STATS,
 } from '@/lib/dashboard-data';
+import LogoMark from './LogoMark';
 
 const NAV = [
   { key: 'home', icon: Home, active: true },
@@ -101,27 +102,26 @@ function CountUp({
   );
 }
 
-export default function DashboardPreview() {
+/**
+ * play: when the hero drives it (the shop opening), the numbers start counting then;
+ * left out, they start when the preview scrolls into view.
+ */
+export default function DashboardPreview({ play }: { play?: boolean }) {
   const t = useTranslations('DashboardPreview');
   const tf = useTranslations('Footer');
-  const { ref, inView } = useInView<HTMLDivElement>();
+  const { ref, inView: seen } = useInView<HTMLDivElement>();
+  const inView = play ?? seen;
 
   return (
     <div
       ref={ref}
-      // The focal moment: leaning back, it settles flat from its bottom edge, like a
-      // pan of the scale coming to rest (after the headline has arrived).
-      className={`rounded-card border-line bg-surface flex w-full max-w-6xl origin-bottom overflow-hidden border text-start shadow-sm transition-[opacity,transform] delay-300 duration-[1200ms] ease-settle motion-reduce:transform-none motion-reduce:duration-300 ${
-        inView
-          ? 'opacity-100 [transform:none]'
-          : 'opacity-0 [transform:perspective(1600px)_rotateX(18deg)_translateY(56px)_scale(0.94)]'
-      }`}
+      className="border-line bg-surface flex w-full max-w-5xl overflow-hidden rounded-[14px] border text-start shadow-[0_40px_80px_-30px_rgb(0_0_0/0.65)]"
     >
       {/* Sidebar */}
-      <aside className="border-line w-44 shrink-0 border-e p-4">
+      <aside className="border-line hidden w-44 shrink-0 border-e p-4 sm:block">
         <div className="mb-5 flex items-center gap-2 px-2">
-          <span className="bg-brand size-4 rounded-md" />
-          <span className="text-ink text-sm font-extrabold">
+          <LogoMark className="size-5" />
+          <span className="font-display text-ink text-base leading-none">
             {tf('brandName')}
           </span>
         </div>
@@ -172,13 +172,13 @@ export default function DashboardPreview() {
                   {t('chart.revenue')}
                 </span>
                 <span className="flex items-center gap-1">
-                  <i className="size-2 rounded-full bg-[#dba35a]" />{' '}
+                  <i className="size-2 rounded-full bg-[#d99a0b]" />{' '}
                   {t('chart.expenses')}
                 </span>
               </div>
             </div>
 
-            <div className="flex h-62 items-end justify-between px-3">
+            <div className="flex h-44 items-end sm:h-52 justify-between px-3">
               {DASHBOARD_REVENUE.map((rev, i) => (
                 <div key={i} className="flex h-full items-end gap-1.5">
                   <div
@@ -189,7 +189,7 @@ export default function DashboardPreview() {
                     }}
                   />
                   <div
-                    className="w-2.5 rounded-t-[3px] bg-[#dba35a] transition-[height] duration-1000 ease-out motion-reduce:transition-none"
+                    className="w-2.5 rounded-t-[3px] bg-[#d99a0b] transition-[height] duration-1000 ease-out motion-reduce:transition-none"
                     style={{
                       height: inView ? `${DASHBOARD_EXPENSES[i]}%` : '0%',
                       transitionDelay: `${i * 90 + 60}ms`,
@@ -224,6 +224,7 @@ export default function DashboardPreview() {
             </ul>
           </div>
         </div>
+        <p className="text-muted text-[10px]">{t('demoNotice')}</p>
       </div>
     </div>
   );

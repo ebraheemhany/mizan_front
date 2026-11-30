@@ -51,7 +51,7 @@ export function EmployeeStatusBadge({ status }: { status: 'active' | 'ended' }) 
 const PAYROLL_STYLES: Record<PayrollStatus, string> = {
   draft: 'bg-neutral-soft text-muted',
   approved: 'bg-info-soft text-info',
-  paid: 'bg-brand-soft text-brand-deep',
+  paid: 'bg-success-soft text-success-deep',
 };
 
 export function PayrollStatusBadge({ status }: { status: PayrollStatus }) {

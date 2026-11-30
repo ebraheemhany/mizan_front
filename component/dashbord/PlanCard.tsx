@@ -23,7 +23,7 @@ export default function PlanCard() {
     return (
       <Link
         href="/settings#subscription"
-        className="flex items-start gap-3 rounded-[24px] border border-amber-200 bg-amber-50 p-4 text-amber-900 shadow-[0_12px_30px_rgba(35,55,45,0.06)]"
+        className="flex items-start gap-3 rounded-[24px] border border-amber-200 bg-amber-50 p-4 text-amber-900 shadow-[0_12px_30px_rgba(14,24,48,0.06)]"
       >
         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span className="text-xs leading-5">
@@ -45,23 +45,23 @@ export default function PlanCard() {
   const num = (v: number) => format.number(v, { numberingSystem: 'latn' });
 
   return (
-    <div className="rounded-[24px] border border-[#dfe9e5] bg-white p-4 text-[#0b251d] shadow-[0_12px_30px_rgba(35,55,45,0.06)]">
+    <div className="rounded-[24px] border border-line bg-white p-4 text-ink shadow-[0_12px_30px_rgba(14,24,48,0.06)]">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f7f1] text-[#00704a]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
           <Sparkles className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold tracking-wide text-[#00704a]">
+          <p className="text-[10px] font-bold tracking-wide text-brand">
             {t('title')}
           </p>
-          <p className="mt-1 text-xs font-extrabold text-[#0b251d]">
+          <p className="mt-1 text-xs font-extrabold text-ink">
             {t('usage', { used: num(invoicesUsed), limit: num(invoicesLimit) })}
           </p>
         </div>
       </div>
 
       <div
-        className="mt-4 h-2 overflow-hidden rounded-full bg-[#e8f1ed]"
+        className="mt-4 h-2 overflow-hidden rounded-full bg-neutral-soft"
         role="progressbar"
         aria-valuenow={invoicesUsed}
         aria-valuemin={0}
@@ -70,7 +70,7 @@ export default function PlanCard() {
         <div
           className={cn(
             'h-full rounded-full transition-[width] duration-300',
-            nearLimit ? 'bg-danger' : 'bg-[#0a7b5a]',
+            nearLimit ? 'bg-danger' : 'bg-brand',
           )}
           style={{ width: `${ratio * 100}%` }}
         />
@@ -79,7 +79,7 @@ export default function PlanCard() {
       <Button
         type="button"
         onClick={() => setUpgradeOpen(true)}
-        className="mt-4 h-10 w-full rounded-xl bg-[#0a7b5a] text-xs font-bold text-white shadow-sm transition hover:bg-[#005739] hover:shadow-md"
+        className="mt-4 h-10 w-full rounded-xl bg-brand text-xs font-bold text-white shadow-sm transition hover:bg-brand-deep hover:shadow-md"
       >
         <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
         {t('upgrade')}

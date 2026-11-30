@@ -1,16 +1,17 @@
-// src/components/landing/Hero.tsx
+// component/Hero.tsx
+// The landing hero: the shop's shutter with the enamel plate (headline + button) bolted to
+// it; scrolling rolls the shutter up into the shop (component/landing/ShutterHero.tsx).
 import { ArrowLeft } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import DashboardPreview from './DashboardPreview';
+import { rtlLocales } from '@/i18n/routing';
 import ForVisitor from './ForVisitor';
+import PlateWear from './landing/PlateWear';
+import ShutterHero from './landing/ShutterHero';
 
 function HeroCta({ href, label }: { href: string; label: string }) {
   return (
-    <Link
-      href={href}
-      className="rounded-btn bg-brand focus-visible:outline-brand group inline-flex items-center gap-2 px-7 py-3 text-base font-bold text-white shadow-md transition hover:shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
-    >
+    <Link href={href} className="btn-sign group px-5 py-3 text-[15px]">
       {label}
       <ArrowLeft
         aria-hidden
@@ -22,51 +23,47 @@ function HeroCta({ href, label }: { href: string; label: string }) {
 
 export default function Hero() {
   const t = useTranslations('Hero');
+  const th = useTranslations('Header');
+  const locale = useLocale();
 
-  const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
-
-  return (
-    <section className="flex flex-col items-center px-5 pt-10 text-center sm:pt-14">
-      <span
-        className="animate-fade-up bg-brand-soft text-brand-deep rounded-full px-3.5 py-1 text-xs font-bold motion-reduce:animate-none"
-        style={delay(0)}
-      >
-        {t('badge')}
-      </span>
+  const plate = (
+    <div className="enamel enamel--aged px-6 pt-6 pb-5 text-center sm:px-8 sm:pt-7 sm:pb-6">
+      <PlateWear />
+      <span aria-hidden="true" className="rivet start-3 top-3" />
+      <span aria-hidden="true" className="rivet end-3 top-3" />
+      <span aria-hidden="true" className="rivet start-3 bottom-3" />
+      <span aria-hidden="true" className="rivet end-3 bottom-3" />
 
       <h1
-        className="animate-fade-up text-ink mt-4 max-w-4xl text-3xl leading-[1.5] font-extrabold text-balance motion-reduce:animate-none sm:text-4xl lg:text-5xl"
-        style={delay(100)}
+        id="hero-title"
+        className="font-display text-[clamp(22px,2.05vw,29px)] leading-[1.45] text-balance text-white"
       >
         {t('title')}
       </h1>
-
-      <p
-        className="animate-fade-up text-body mt-4 max-w-xl text-sm leading-7 text-pretty motion-reduce:animate-none sm:text-base"
-        style={delay(200)}
-      >
+      <p className="text-brand-mint mx-auto mt-2.5 max-w-[46ch] text-sm leading-7 text-pretty">
         {t('description')}
       </p>
-
-      <div className="animate-fade-up mt-7 flex justify-center motion-reduce:animate-none" style={delay(300)}>
-        {/* Signed in: straight to the dashboard instead of "Get started free". */}
+      <div className="mt-4 flex flex-col items-center gap-2">
+        {/* Signed in: straight to the dashboard instead of signing up. */}
         <ForVisitor
           guest={<HeroCta href="/register" label={t('primaryCta')} />}
           member={<HeroCta href="/dashboard" label={t('memberCta')} />}
         />
+        <p className="text-brand-mint text-xs leading-6">{t('note')}</p>
       </div>
+    </div>
+  );
 
-      <p
-        className="animate-fade-up text-muted mt-3.5 text-xs motion-reduce:animate-none"
-        style={delay(400)}
-      >
-        {t('note')}
-      </p>
-
-      {/* الـ preview بيتقص عند نهاية السكشن */}
-      <div className="mt-8 flex w-full justify-center overflow-hidden">
-        <DashboardPreview />
-      </div>
-    </section>
+  return (
+    <ShutterHero
+      word={th('logo')}
+      line={t('paintedLine')}
+      rtl={rtlLocales.includes(locale)}
+      hint={t('scrollHint')}
+      plate={plate}
+      interiorTitle={t('interiorTitle')}
+      interiorText={t('interiorText')}
+      openSign={t('openSign')}
+    />
   );
 }

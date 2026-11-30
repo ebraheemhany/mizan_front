@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import LogoMark from './LogoMark';
 
 type FooterLink = {
   label:
@@ -44,19 +45,17 @@ export default function Footer() {
   const t = useTranslations('Footer');
 
   return (
-    <footer className="bg-[#0b251d] px-4 pt-16 pb-8 font-sans text-white sm:px-6 lg:px-8">
+    <footer className="bg-steel px-4 pt-16 pb-8 font-sans text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         {/* الجزء العلوي */}
         <div className="flex flex-col items-start justify-between gap-10 pb-12 md:flex-row">
           {/* الشعار والوصف */}
           <div className="max-w-sm">
             <div className="mb-4 flex items-center gap-3">
-              <span className="text-2xl font-bold tracking-tight">
-                {t('brandName')}
-              </span>
-              <span className="inline-block h-6 w-6 rounded-md bg-[#00a86b]"></span>
+              <LogoMark className="size-9" />
+              <span className="font-display text-3xl leading-none">{t('brandName')}</span>
             </div>
-            <p className="text-sm leading-relaxed text-[#a3b8b0] sm:text-base">
+            <p className="text-sm leading-relaxed text-zinc sm:text-base">
               {t('description')}
             </p>
           </div>
@@ -74,13 +73,13 @@ export default function Footer() {
                       {link.href ? (
                         <Link
                           href={link.href}
-                          className="text-sm text-[#a3b8b0] transition-colors duration-200 hover:text-white"
+                          className="text-sm text-zinc transition-colors duration-200 hover:text-white"
                         >
                           {t(link.label)}
                         </Link>
                       ) : (
                         // TODO: الصفحات دي لسه مش موجودة، تتحول لينك لما تتعمل
-                        <span className="text-sm text-[#a3b8b0]/60">
+                        <span className="text-sm text-zinc/60">
                           {t(link.label)}
                         </span>
                       )}
@@ -93,7 +92,7 @@ export default function Footer() {
         </div>
 
         {/* خط الفاصل وحقوق النشر */}
-        <div className="border-t border-white/10 pt-6 text-center text-sm text-[#a3b8b0]">
+        <div className="border-t border-white/10 pt-6 text-center text-sm text-zinc">
           <p>{t('rights')}</p>
         </div>
       </div>

@@ -7,7 +7,7 @@ const STYLES: Record<QuoteDisplayStatus, string> = {
   draft: 'bg-neutral-soft text-muted',
   sent: 'bg-info-soft text-info',
   expiringSoon: 'bg-amber-100 text-amber-800',
-  accepted: 'bg-brand-soft text-brand-deep',
+  accepted: 'bg-success-soft text-success-deep',
   rejected: 'bg-neutral-soft text-ink-2',
   expired: 'bg-danger-soft text-danger',
 };

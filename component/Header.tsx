@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { setVisitorSignedIn } from '@/lib/auth/visitor';
 
-import { Scale, Languages, ChevronDown, Check, LayoutDashboard, Menu, X } from 'lucide-react';
+import { Languages, ChevronDown, Check, LayoutDashboard, Menu, X } from 'lucide-react';
+import LogoMark from './LogoMark';
 
 import {
   Sheet,
@@ -38,11 +39,14 @@ function LanguageMenu({
   label,
   onChange,
   fullWidth = false,
+  onBoard = false,
 }: {
   locale: string;
   label: string;
   onChange: (locale: LocaleCode) => void;
   fullWidth?: boolean;
+  /** On the cobalt sign board (desktop header) instead of the light phone menu. */
+  onBoard?: boolean;
 }) {
   const current = LANGUAGES.find((l) => l.code === locale) ?? LANGUAGES[0];
 
@@ -51,15 +55,19 @@ function LanguageMenu({
       <DropdownMenuTrigger
         aria-label={label}
         className={cn(
-          'group inline-flex h-10 items-center gap-2 rounded-xl border border-[#d5e1da] bg-white px-3 text-sm font-semibold whitespace-nowrap text-[#263c34] transition-colors outline-none hover:border-[#008363]/40 hover:bg-[#f3f8f5] focus-visible:ring-2 focus-visible:ring-[#008363]/30 data-popup-open:border-[#008363]/50 data-popup-open:bg-[#eaf2ed]',
+          'group inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2',
+          onBoard
+            ? 'border-white/30 bg-white/10 text-white hover:bg-white/15 focus-visible:ring-white data-popup-open:bg-white/20'
+            : 'border-line-strong text-ink-2 hover:border-brand/40 hover:bg-canvas focus-visible:ring-brand/30 data-popup-open:border-brand/50 data-popup-open:bg-brand-soft bg-white',
           fullWidth && 'h-11 w-full',
         )}
       >
-        <Languages className="size-4 text-[#008363]" />
+        <Languages className={cn('size-4', onBoard ? 'text-sign' : 'text-brand')} />
         {current.label}
         <ChevronDown
           className={cn(
-            'size-3.5 text-[#53645d] transition-transform group-data-popup-open:rotate-180',
+            'size-3.5 transition-transform group-data-popup-open:rotate-180',
+            onBoard ? 'text-brand-mint' : 'text-body',
             fullWidth && 'ms-auto',
           )}
         />
@@ -138,20 +146,20 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
   return (
     <header
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="sticky top-0 z-50 w-full border-b border-[#e9eeeb] bg-[#f8faf8]/95 backdrop-blur"
+      className="shop-board sticky top-0 z-50 w-full text-white"
     >
-      <div className="mx-auto flex h-19 max-w-360 items-center justify-between px-4 sm:px-6 lg:px-10">
+      {/* The board's bolts at both ends */}
+      <span aria-hidden="true" className="rivet start-2.5 top-1/2 -translate-y-1/2" />
+      <span aria-hidden="true" className="rivet end-2.5 top-1/2 -translate-y-1/2" />
+      <div className="relative mx-auto flex h-19 max-w-360 items-center justify-between px-9 sm:px-10 lg:px-12">
         {/* Logo */}
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2"
           aria-label={t('logo')}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#008363] text-white">
-            <Scale size={22} strokeWidth={2.2} />
-          </span>
-
-          <span className="text-2xl font-extrabold tracking-tight text-[#17352d] sm:text-[28px]">
+          <LogoMark light className="size-10" />
+          <span className="font-display text-[28px] leading-none text-white sm:text-[32px]">
             {t('logo')}
           </span>
         </Link>
@@ -162,7 +170,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
             <Link
               key={link.label}
               href={link.href}
-              className="text-sm font-medium whitespace-nowrap text-[#53645d] transition-colors hover:text-[#008363]"
+              className="text-brand-mint rounded-md px-1 py-1 text-sm font-semibold whitespace-nowrap transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"
             >
               {link.label}
             </Link>
@@ -175,38 +183,29 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
             locale={locale}
             label={t('changeLanguage')}
             onChange={changeLanguage}
+            onBoard
           />
 
           {signedIn === null ? (
             // Until the server says who this is: the buttons' space, so nothing jumps.
             <span aria-hidden="true" className="h-10 w-52" />
           ) : signedIn ? (
-            <Button
-              type="button"
-              onClick={() => router.push('/dashboard')}
-              className="h-10 gap-2 rounded-xl bg-[#008363] px-4 font-bold whitespace-nowrap text-white hover:bg-[#006e53]"
-            >
+            <Link href="/dashboard" className="btn-sign h-10 px-4 text-sm">
               <LayoutDashboard className="size-4" aria-hidden="true" />
               {t('dashboard')}
-            </Button>
+            </Link>
           ) : (
             <>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => router.push('/login')}
-                className="h-10 rounded-xl px-3.5 whitespace-nowrap text-[#263c34]"
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold whitespace-nowrap text-white outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
               >
                 {t('login')}
-              </Button>
+              </Link>
 
-              <Button
-                type="button"
-                onClick={() => router.push('/register')}
-                className="h-10 rounded-xl bg-[#008363] px-4 font-bold whitespace-nowrap text-white hover:bg-[#006e53]"
-              >
+              <Link href="/register" className="btn-sign h-10 px-4 text-sm">
                 {t('getStarted')}
-              </Button>
+              </Link>
             </>
           )}
         </div>
@@ -217,7 +216,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
             <SheetTrigger
               type="button"
               aria-label={t('openMenu')}
-              className="flex size-13 items-center justify-center rounded-2xl border border-[#d5e1da] bg-white text-[#17352d] hover:bg-[#edf3ef]"
+              className="flex size-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"
             >
               <Menu className="size-6" />
             </SheetTrigger>
@@ -226,18 +225,16 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
               side={isArabic ? 'right' : 'left'}
               dir={isArabic ? 'rtl' : 'ltr'}
               showCloseButton={false}
-              className="w-75 max-w-[85vw] border-[#e9eeeb] bg-[#f8faf8] p-5 sm:w-85"
+              className="w-75 max-w-[85vw] border-line bg-surface p-5 sm:w-85"
             >
-              <SheetHeader className="flex w-full flex-row items-center justify-between gap-3 border-b border-[#e9eeeb] pb-5">
-                <SheetTitle className="flex items-center gap-2 text-[#17352d]">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-[#008363] text-white">
-                    <Scale size={20} />
-                  </span>
-                  <span className="text-xl font-extrabold">{t('logo')}</span>
+              <SheetHeader className="flex w-full flex-row items-center justify-between gap-3 border-b border-line pb-5">
+                <SheetTitle className="flex items-center gap-2 text-ink">
+                  <LogoMark className="size-9" />
+                  <span className="font-display text-2xl leading-none">{t('logo')}</span>
                 </SheetTitle>
 
                 <SheetClose
-                  className="flex size-9 items-center justify-center rounded-lg text-[#53645d] transition hover:bg-[#edf2ed] hover:text-[#17352d]"
+                  className="flex size-9 items-center justify-center rounded-lg text-body transition hover:bg-canvas hover:text-ink"
                   aria-label={t('closeMenu')}
                 >
                   <X size={18} />
@@ -250,14 +247,14 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
                     key={link.label}
                     href={link.href}
                     onClick={closeMenu}
-                    className="rounded-xl px-4 py-3.5 text-sm font-medium text-[#53645d] transition hover:bg-[#eaf2ed] hover:text-[#008363]"
+                    className="rounded-xl px-4 py-3.5 text-sm font-medium text-body transition hover:bg-brand-soft hover:text-brand"
                   >
                     {link.label}
                   </Link>
                 ))}
               </nav>
 
-              <div className="mt-6 flex flex-col gap-3 border-t border-[#e9eeeb] pt-5">
+              <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
                 <LanguageMenu
                   locale={locale}
                   label={t('changeLanguage')}
@@ -272,7 +269,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
                       closeMenu();
                       router.push('/dashboard');
                     }}
-                    className="h-11 gap-2 rounded-xl bg-[#008363] font-bold text-white hover:bg-[#006e53]"
+                    className="h-11 gap-2 rounded-xl bg-brand font-bold text-white hover:bg-brand-deep"
                   >
                     <LayoutDashboard className="size-4" aria-hidden="true" />
                     {t('dashboard')}
@@ -286,7 +283,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
                         closeMenu();
                         router.push('/login');
                       }}
-                      className="h-11 rounded-xl border-[#d5e1da] bg-white"
+                      className="h-11 rounded-xl border-line-strong bg-white"
                     >
                       {t('login')}
                     </Button>
@@ -297,7 +294,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
                         closeMenu();
                         router.push('/register');
                       }}
-                      className="h-11 rounded-xl bg-[#008363] font-bold text-white hover:bg-[#006e53]"
+                      className="h-11 rounded-xl bg-brand font-bold text-white hover:bg-brand-deep"
                     >
                       {t('getStarted')}
                     </Button>

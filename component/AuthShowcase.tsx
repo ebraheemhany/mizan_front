@@ -1,69 +1,62 @@
-// src/components/auth/AuthShowcase.tsx
-import Image from 'next/image';
+// component/AuthShowcase.tsx
+// Sign-in side panel: the shutter with a plate bolted on, and the morning's news hanging
+// from it on small enamel plates.
 import { Bell, Check, Kanban } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import AuthShutter from './landing/AuthShutter';
 
 export default function AuthShowcase() {
   const t = useTranslations('Auth.showcase');
   const format = useFormatter();
 
+  const notes = [
+    {
+      key: 'paid',
+      icon: <Check className="size-5" />,
+      tone: 'bg-success-soft text-success',
+      amount: `${format.number(12400, { numberingSystem: 'latn' })} ${t('currency')}`,
+    },
+    { key: 'deal', icon: <Kanban className="size-5" />, tone: 'bg-brand-soft text-brand' },
+    { key: 'reminder', icon: <Bell className="size-5" />, tone: 'bg-amber-100 text-amber-800' },
+  ];
+
   return (
-    <aside className="text-brand-mint relative isolate hidden flex-col overflow-hidden p-12 lg:flex xl:p-16">
-      {/* الصورة + الـ overlay */}
-      <Image
-        src="/image/using_image.jfif"
-        alt=""
-        fill
-        priority
-        sizes="50vw"
-        className="-z-20 object-cover"
-      />
-      <div className="from-brand-dark/85 via-brand-dark/55 to-brand-dark/80 absolute inset-0 -z-10 bg-linear-to-b" />
-
-      <h2 className="max-w-xl text-4xl leading-normal font-extrabold text-balance text-white xl:text-5xl">
-        {t('title')}
-      </h2>
-      <p className="mt-5 max-w-sm text-base leading-8">{t('subtitle')}</p>
-
-      <div className="mt-auto space-y-3 pt-12">
-        {/* تحصيل فاتورة */}
-        <div className="text-ink bg-surface shadow-float flex items-center justify-between gap-4 rounded-2xl p-4">
-          <div className="flex items-center gap-3">
-            <span className="bg-brand-soft text-brand flex size-10 shrink-0 items-center justify-center rounded-xl">
-              <Check className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-bold">{t('paid.title')}</p>
-              <p className="text-muted text-xs">{t('paid.subtitle')}</p>
-            </div>
-          </div>
-          <p className="text-brand text-sm font-extrabold tabular-nums">
-            {format.number(12400, { numberingSystem: 'latn' })} {t('currency')}
-          </p>
-        </div>
-
-        {/* صفقة */}
-        <div className="bg-brand-panel/70 border-brand-panel-line/60 flex items-center gap-3 rounded-2xl border p-4 text-white lg:me-6">
-          <span className="bg-brand-dark/60 flex size-10 shrink-0 items-center justify-center rounded-xl">
-            <Kanban className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-bold">{t('deal.title')}</p>
-            <p className="text-brand-mint text-xs">{t('deal.subtitle')}</p>
-          </div>
-        </div>
-
-        {/* تذكير */}
-        <div className="bg-brand-panel/50 border-brand-panel-line/40 flex items-center gap-3 rounded-2xl border p-4 text-white">
-          <span className="bg-brand-dark/60 flex size-10 shrink-0 items-center justify-center rounded-xl">
-            <Bell className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-bold">{t('reminder.title')}</p>
-            <p className="text-brand-mint text-xs">{t('reminder.subtitle')}</p>
-          </div>
-        </div>
+    <AuthShutter>
+      <div className="enamel max-w-lg px-8 py-8">
+        <span aria-hidden="true" className="rivet start-3 top-3" />
+        <span aria-hidden="true" className="rivet end-3 top-3" />
+        <span aria-hidden="true" className="rivet start-3 bottom-3" />
+        <span aria-hidden="true" className="rivet end-3 bottom-3" />
+        <h2 className="font-display text-[clamp(26px,2.4vw,34px)] leading-[1.45] text-balance text-white">
+          {t('title')}
+        </h2>
+        <p className="text-brand-mint mt-3 text-[15px] leading-8">{t('subtitle')}</p>
       </div>
-    </aside>
+
+      <ul className="mt-auto space-y-4 pt-10">
+        {notes.map((note, i) => (
+          <li
+            key={note.key}
+            className="sway relative"
+            style={{ animationDelay: `${-i * 2.3}s`, animationDuration: `${6 + i}s` }}
+          >
+            <div className="enamel enamel--white enamel--tight text-ink flex items-center justify-between gap-4 px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${note.tone}`}>
+                  {note.icon}
+                </span>
+                <div>
+                  <p className="text-sm font-bold">{t(`${note.key}.title`)}</p>
+                  <p className="text-muted text-xs">{t(`${note.key}.subtitle`)}</p>
+                </div>
+              </div>
+              {note.amount && (
+                <p className="text-success text-sm font-extrabold tabular-nums">{note.amount}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </AuthShutter>
   );
 }

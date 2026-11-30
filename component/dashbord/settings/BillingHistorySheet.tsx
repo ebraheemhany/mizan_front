@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/sheet';
 
 const STATUS_STYLES: Record<BillingPayment['status'], string> = {
-  paid: 'bg-brand-soft text-brand-deep',
+  paid: 'bg-success-soft text-success-deep',
   pending: 'bg-neutral-soft text-ink-2',
   failed: 'bg-danger-soft text-danger',
 };

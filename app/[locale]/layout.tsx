@@ -2,7 +2,7 @@
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Cairo, Inter } from 'next/font/google';
+import { Aref_Ruqaa, Cairo, Inter, Rakkas } from 'next/font/google';
 import { routing, rtlLocales } from '@/i18n/routing';
 import { QueryProvider } from '@/lib/query/provider';
 import './globals.css';
@@ -15,6 +15,20 @@ const cairo = Cairo({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+});
+// Sign-painter lettering for the shopfront pages (marketing + sign-in). Not preloaded: the
+// dashboard never uses them, so the files load only where a heading asks for them.
+const rakkas = Rakkas({
+  subsets: ['arabic', 'latin'],
+  weight: '400',
+  variable: '--font-rakkas',
+  preload: false,
+});
+const ruqaa = Aref_Ruqaa({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '700'],
+  variable: '--font-ruqaa',
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -37,7 +51,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={rtlLocales.includes(locale) ? 'rtl' : 'ltr'}
-      className={`${cairo.variable} ${inter.variable}`}
+      className={`${cairo.variable} ${inter.variable} ${rakkas.variable} ${ruqaa.variable}`}
     >
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>

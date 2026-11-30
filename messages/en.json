@@ -747,7 +747,7 @@
   },
   "Footer": {
     "brandName": "Mizan",
-    "description": "Arabic platform for client management, invoicing, and accounting for SMEs.",
+    "description": "Accounting and invoicing for shops and small businesses in Egypt.",
     "productTitle": "Product",
     "features": "Features",
     "pricing": "Pricing",
@@ -762,14 +762,13 @@
     "rights": "© 2026 Mizan. All rights reserved."
   },
   "CTA": {
-    "title": "Start organizing your clients and invoices today",
-    "subtitle": "Create your free account and send your first invoice within minutes.",
-    "buttonText": "Create Free Account",
+    "title": "Start using Mizan for free",
+    "subtitle": "Create your account in minutes, no card needed.",
+    "buttonText": "Open a free account",
     "memberButton": "Open your dashboard"
   },
   "PricingPlan": {
-    "label": "Pricing",
-    "heading": "Plans that fit you",
+    "heading": "Pricing",
     "popular": "Most Popular",
     "professional": "Professional",
     "professionalPrice": "299",
@@ -798,52 +797,140 @@
     "freeFeature1": "Up to 3 users",
     "freeFeature2": "100 invoices per month",
     "freeFeature3": "Basic reports",
-    "freeFeature4": "Fast support"
+    "freeFeature4": "Fast support",
+    "subheading": "Start free, and move to a bigger plan when your team grows.",
+    "boardTitle": "PRICES"
   },
 "HowItWorks": {
-    "sectionSubtitle": "How it works",
-    "sectionTitle": "Three steps to get started",
-    "step1Title": "Create your account",
-    "step1Desc": "Register your details and company data, setup completes in minutes.",
-    "step2Title": "Add your clients",
-    "step2Desc": "Enter your clients manually or import their list from a spreadsheet.",
-    "step3Title": "Send your first invoice",
-    "step3Desc": "Create and send the invoice, and track its status until paid."
-  },
+  "step1Title": "Register your business",
+  "step1Desc": "Name, address and tax number if you have one. Setup takes minutes.",
+  "step2Title": "Add your customers",
+  "step2Desc": "One by one, or all at once from a spreadsheet.",
+  "step3Title": "Send your first invoice",
+  "step3Desc": "On WhatsApp or by email, and follow it until the money arrives.",
+  "title": "Get started in three steps"
+},
   "Features": {
-    "sectionSubtitle": "Features",
-    "sectionTitle": "Everything you need to manage sales and accounting",
-    "card1Title": "Client Management",
-    "card1Desc": "A complete profile for each client with data, communication history, invoices, and balance.",
-    "card2Title": "Price Quotations",
-    "card2Desc": "Create quotations, track status, and convert to an invoice with one click upon acceptance.",
-    "card3Title": "Expense Tracking",
-    "card3Desc": "Log and categorize expenses, attach receipts to keep all numbers documented.",
-    "card4Title": "Invoicing & Collection",
-    "card4Desc": "Professional VAT invoices, payment logging, and PDF export.",
-    "card5Title": "Deals Pipeline",
-    "card5Desc": "Visual board moving deals from initial contact to closing, with value for each stage.",
-    "card6Title": "Clear Reporting",
-    "card6Desc": "Profit & Loss summary, aging reports, in a language understandable for non-accountants."
+    "streetSign": "Mizan features",
+    "streetSignLatin": "مميزات ميزان",
+    "title": "What Mizan does for your business",
+    "description": "Each feature comes with an example from the app. Names and numbers in the examples are illustrative.",
+    "currency": "EGP",
+    "shops": {
+      "invoices": {
+        "sign": "Invoices",
+        "title": "Invoices sent on WhatsApp, paid from the link",
+        "desc": "A VAT invoice reaches the customer as a link: they pay by card, or upload their transfer receipt for you to review."
+      },
+      "cheques": {
+        "sign": "Cheques",
+        "title": "Post-dated and bounced cheques, recorded",
+        "desc": "A cheque is recorded with its due date, and if it bounces the amount goes back on the customer automatically."
+      },
+      "expenses": {
+        "sign": "Expenses",
+        "title": "Expenses entered from a receipt photo",
+        "desc": "Mizan reads the supplier, date, amount and VAT from a receipt photo; you check and save."
+      },
+      "payroll": {
+        "sign": "Payroll",
+        "title": "Payroll and the bank transfer file",
+        "desc": "Attendance and advances go into each salary, and a transfer file comes out ready for your bank."
+      },
+      "deals": {
+        "sign": "Deals",
+        "title": "Deals and quotes, followed up",
+        "desc": "Every deal on a board of stages, and an accepted quote becomes an invoice in one click."
+      },
+      "books": {
+        "sign": "Reports",
+        "title": "Bookkeeping and reports, automatically",
+        "desc": "Ledger, trial balance, profit and loss and balance sheet, from your invoices and expenses with no manual entry."
+      }
+    },
+    "demo": {
+      "invoiceNo": "Invoice 1048",
+      "customer": "Al Nile Trading",
+      "line1": "Office supplies",
+      "line2": "Card printing",
+      "vat": "VAT 14%",
+      "total": "Total",
+      "send": "Send on WhatsApp",
+      "paid": "Paid",
+      "cheque": "Cheque · Banque Misr",
+      "chequeFrom": "From: Al Amal Office",
+      "chequeDue": "Due 15 December",
+      "pending": "Pending",
+      "bounced": "Bounced",
+      "reversed": "Amount back on the customer",
+      "receipt": "Receipt",
+      "receiptShop": "Al Shorouk Bookshop",
+      "reading": "Reading the receipt",
+      "vendor": "Supplier",
+      "date": "Date",
+      "dateValue": "28 November",
+      "amount": "Amount",
+      "tax": "VAT",
+      "payrollMonth": "November payroll",
+      "emp1": "Ahmed Samir",
+      "emp2": "Mona Adel",
+      "emp3": "Karim Fouad",
+      "advance": "Advance",
+      "bankFile": "Bank transfer file",
+      "stage1": "Contact",
+      "stage2": "Quote",
+      "stage3": "Won",
+      "dealName": "Al Amal Office",
+      "dealWhat": "Office fit-out",
+      "makeInvoice": "Create invoice",
+      "pl": "Profit & loss · November",
+      "revenue": "Revenue",
+      "cogs": "Cost of sales",
+      "expenses": "Expenses",
+      "net": "Net profit",
+      "balanced": "Trial balance is balanced"
+    }
   },
   "WhyMizan": {
-    "sectionSubtitle": "Why Mizan?",
-    "sectionTitle": "Scattered tools and unclear numbers",
-    "problem1Title": "Invisible Dues",
-    "problem1Desc": "At the end of the month, it's hard to know who hasn't paid yet and when collection is expected.",
-    "problem2Title": "Follow-ups lost in chats",
-    "problem2Desc": "Quotations are sent via messages then forgotten without a clear follow-up schedule.",
-    "problem3Title": "Scattered spreadsheets",
-    "problem3Desc": "Client and invoice data spread across files that are hard to update and review."
+    "signBefore": "Credit is",
+    "signStruck": "forbidden",
+    "signAfter": "— no hard feelings",
+    "signPainted": "allowed",
+    "signLabel": "A shop sign reading: credit is forbidden, no hard feelings. The word forbidden is struck through, and allowed is painted above it by hand.",
+    "title": "Track every amount your customers owe you, instead of a paper notebook.",
+    "description": "Selling on credit needs follow-up. In a paper notebook pages get lost and due dates are forgotten; in Mizan every amount is recorded with its due date.",
+    "beforeLabel": "In the notebook",
+    "afterLabel": "In Mizan",
+    "rows": {
+      "r1": {
+        "name": "The credit notebook",
+        "before": "A page got wet or the notebook went missing, and three months of accounts with it.",
+        "after": "Every invoice keeps its balance and due date, and every customer has a statement one click away."
+      },
+      "r2": {
+        "name": "The quote",
+        "before": "Sent on WhatsApp, then buried under a hundred messages.",
+        "after": "The quote stays in front of you with its status, and becomes an invoice once accepted."
+      },
+      "r3": {
+        "name": "The post-dated cheque",
+        "before": "It bounced on its date, and the amount still shows as paid.",
+        "after": "Record the bounce: the amount goes back on the customer and the books correct themselves."
+      }
+    }
   },
   "Hero": {
-  "badge": "A business management platform for small and medium businesses",
-  "title": "From the first customer message to the payment in your account, all in one place",
-  "description": "Mizan brings customers, quotes, invoices, expenses and reports together in one simple platform, with no accounting knowledge required.",
-  "primaryCta": "Get started free",
-  "memberCta": "Open your dashboard",
-  "note": "No credit card needed · Set up in minutes"
-},
+    "title": "Simple accounting for your business, no accounting experience needed.",
+    "description": "Invoices that reach customers on WhatsApp, payments and cheques recorded on time, expenses read from a receipt photo. The bookkeeping writes itself in the background.",
+    "primaryCta": "Open a free account",
+    "memberCta": "Open your dashboard",
+    "note": "No card needed · The free plan never expires",
+    "paintedLine": "Invoices · Collections · Expenses · Payroll",
+    "scrollHint": "Scroll down",
+    "interiorTitle": "This is the Mizan dashboard",
+    "interiorText": "See who paid, who is late, and what came in and went out this month.",
+    "openSign": "OPEN"
+  },
 "DashboardPreview": {
   "title": "Your business at a glance",
   "demoNotice": "The figures shown are illustrative sample data, not live business data.",
@@ -885,8 +972,7 @@
   "currency": "EGP"
 },
 "FAQ": {
-  "eyebrow": "FAQ",
-  "title": "Quick answers",
+  "title": "Frequently asked questions",
   "items": {
     "q1": {
       "q": "Do I need accounting knowledge to use Mizan?",
@@ -990,12 +1076,21 @@
     }
   },
   "showcase": {
-    "title": "All your customers and invoices in one place",
-    "subtitle": "Follow sales from the first contact to payment, and see your numbers clearly.",
+    "title": "Follow your invoices, customers and expenses",
+    "subtitle": "See who paid, who is late, and what needs a follow-up today.",
     "currency": "EGP",
-    "paid": { "title": "Invoice #1042 collected", "subtitle": "Al Nile Trading" },
-    "deal": { "title": "Deal moved to negotiation", "subtitle": "Al Amal Consulting" },
-    "reminder": { "title": "Reminder: follow up on a quote", "subtitle": "Today, 2:00 PM" }
+    "paid": {
+      "title": "Invoice #1042 collected",
+      "subtitle": "Al Nile Trading"
+    },
+    "deal": {
+      "title": "Deal moved to negotiation",
+      "subtitle": "Al Amal Consulting"
+    },
+    "reminder": {
+      "title": "Reminder: follow up on a quote",
+      "subtitle": "Today, 2:00 PM"
+    }
   },
   "register": {
   "title": "Create your free account",
@@ -1035,12 +1130,21 @@
   }
 },
   "registerShowcase": {
-  "title": "Get started in three steps",
-  "subtitle": "After signing up, we guide you through setting up your company, adding your first customer and issuing your first invoice.",
-  "steps": {
-    "s1": { "title": "Set up your company", "description": "Name, currency and tax number." },
-    "s2": { "title": "Add your first customer", "description": "Manually or by importing a spreadsheet." },
-    "s3": { "title": "Issue your first invoice", "description": "And track its status from the dashboard." }
+    "title": "Get started in three steps",
+    "subtitle": "After signing up, we guide you through setting up your company, adding your first customer and issuing your first invoice.",
+    "steps": {
+      "s1": {
+        "title": "Set up your company",
+        "description": "Name, currency and tax number."
+      },
+      "s2": {
+        "title": "Add your first customer",
+        "description": "Manually or by importing a spreadsheet."
+      },
+      "s3": {
+        "title": "Issue your first invoice",
+        "description": "And track its status from the dashboard."
+      }
     }
   }
 },

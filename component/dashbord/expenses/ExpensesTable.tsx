@@ -165,7 +165,7 @@ export default function ExpensesTable({
                   <span
                     className={cn(
                       'size-1.5 rounded-full',
-                      e.status === 'paid' ? 'bg-brand' : 'bg-amber-500',
+                      e.status === 'paid' ? 'bg-success' : 'bg-amber-500',
                     )}
                   />
                   {e.status === 'paid'

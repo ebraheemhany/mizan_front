@@ -7,7 +7,7 @@ const STYLES: Record<InvoiceStatus, string> = {
   draft: 'bg-neutral-soft text-muted',
   sent: 'bg-info-soft text-info',
   partial: 'bg-amber-100 text-amber-800',
-  paid: 'bg-brand-soft text-brand-deep',
+  paid: 'bg-success-soft text-success-deep',
   overdue: 'bg-danger-soft text-danger',
   cancelled: 'bg-neutral-soft text-muted',
 };
