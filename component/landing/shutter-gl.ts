@@ -20,6 +20,7 @@ import {
   MeshStandardMaterial,
   PerspectiveCamera,
   PMREMGenerator,
+  PointLight,
   RepeatWrapping,
   Scene,
   SRGBColorSpace,
@@ -37,6 +38,10 @@ export type ShutterPaint = {
   paintBottom: () => number;
   /** Two columns (the name beside the plate) instead of stacked. */
   split: () => boolean;
+  /** Bare zinc, nothing painted on it (the closing section's shutter). */
+  plain?: boolean;
+  /** Evening: a dim blue sky, and warm shop light from inside hitting the lower slats. */
+  night?: boolean;
 };
 
 export type ShutterLayout = {
@@ -207,6 +212,7 @@ function paintShutter(
   // Metal: roughness 0.42, metalness 0.8
   r.fillStyle = 'rgb(0,107,204)';
   r.fillRect(0, 0, cw, ch);
+  if (paint.plain) return { color, rm };
 
   // ---- The painted name, on its own layer so it can be worn without touching the zinc
   const layer = document.createElement('canvas');
@@ -351,15 +357,20 @@ export async function createShutter(canvas: HTMLCanvasElement, paint: ShutterPai
   const room = new RoomEnvironment();
   const env = pmrem.fromScene(room, 0.04);
   scene.environment = env.texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = paint.night ? 0.18 : 0.42;
 
   const camera = new PerspectiveCamera(FOV, 1, 1, 10000);
-  const sky = new HemisphereLight(0xe2eaff, 0x262a33, 0.5);
-  const sun = new DirectionalLight(0xffe9c8, 0);
+  const sky = new HemisphereLight(paint.night ? 0x8fa6e8 : 0xe2eaff, paint.night ? 0x0b1328 : 0x262a33, 0.5);
+  const sun = new DirectionalLight(paint.night ? 0xa9bcff : 0xffe9c8, 0);
   scene.add(sky, sun, sun.target);
+  // At night the shop is still lit inside: warm light from under the shutter
+  const shopLight = new PointLight(0xffb15e, paint.night ? 2.4 : 0, 0, 0);
+  scene.add(shopLight);
 
   const zincMat = new MeshStandardMaterial({ roughness: 1, metalness: 1 });
-  const railMat = new MeshStandardMaterial({ color: 0x29303c, metalness: 0.72, roughness: 0.36 });
+  const railMat = paint.night
+    ? new MeshStandardMaterial({ color: 0x6a7382, metalness: 0.45, roughness: 0.5 })
+    : new MeshStandardMaterial({ color: 0x29303c, metalness: 0.72, roughness: 0.36 });
   const coilTex = coilTexture();
   const coilMat = new MeshStandardMaterial({ map: coilTex, metalness: 0.78, roughness: 0.4 });
 
@@ -486,13 +497,22 @@ export async function createShutter(canvas: HTMLCanvasElement, paint: ShutterPai
     coil.rotation.x = offset / radius;
     coilTex.repeat.set((Math.PI * 2 * radius) / slatH, 1);
 
-    // Dawn: the low sun swings in across the ridges, then follows the pointer a little.
-    const dawn = easeOutCubic(clamp(time / 1900, 0, 1));
-    sun.intensity = 0.4 + 2.9 * dawn;
-    const sx = -1.7 + 2.5 * dawn + pointerX * 0.5;
-    const sy = 1.9 + pointerY * 0.35;
-    sun.position.set(sx * distance, sy * distance, 0.62 * distance);
-    sky.intensity = 0.32 + 0.16 * dawn;
+    if (paint.night) {
+      // Evening: a faint blue sky from above, the shop's warm light from below the rail
+      sun.intensity = 0.55;
+      sun.position.set((-0.6 + pointerX * 0.3) * distance, 1.6 * distance, 0.7 * distance);
+      sky.intensity = 0.22;
+      const railY = yTop - (slats.length * slatH - offset) - RAIL_HEIGHT;
+      shopLight.position.set(pointerX * width * 0.2, railY - 60, 120);
+    } else {
+      // Dawn: the low sun swings in across the ridges, then follows the pointer a little.
+      const dawn = easeOutCubic(clamp(time / 1900, 0, 1));
+      sun.intensity = 0.4 + 2.9 * dawn;
+      const sx = -1.7 + 2.5 * dawn + pointerX * 0.5;
+      const sy = 1.9 + pointerY * 0.35;
+      sun.position.set(sx * distance, sy * distance, 0.62 * distance);
+      sky.intensity = 0.32 + 0.16 * dawn;
+    }
 
     renderer.render(scene, camera);
   }
