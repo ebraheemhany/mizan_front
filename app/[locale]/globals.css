@@ -626,7 +626,7 @@ html[dir='ltr'].reveal-on .credit-sign:not([data-revealed]) .painted {
    التاني بالطول (نفس خط نص الاسم). --plate-tilt بيحطه السكربت وهي داخلة في اللفة. */
 .hero-plate {
   position: absolute;
-  inset-inline: 16px;
+  inset-inline: clamp(16px, 8.5vw, 40px);
   bottom: calc(30px + 40px);
   max-width: 480px;
   margin-inline: auto;
@@ -636,7 +636,7 @@ html[dir='ltr'].reveal-on .credit-sign:not([data-revealed]) .painted {
 @media (min-width: 768px) {
   .hero-plate {
     inset-inline: 0;
-    width: min(480px, calc(100% - 48px));
+    width: min(432px, calc(100% - 48px));
     bottom: calc(30px + 5svh);
   }
 }
@@ -645,8 +645,8 @@ html[dir='ltr'].reveal-on .credit-sign:not([data-revealed]) .painted {
     --plate-shift: translateY(-50%);
     top: calc(50% - 5px);
     bottom: auto;
-    inset-inline: auto calc(25% - min(320px, 22vw));
-    width: min(640px, 44vw);
+    inset-inline: auto calc(25% - min(288px, 20vw));
+    width: min(576px, 40vw);
     max-width: none;
     margin: 0;
   }
