@@ -1,8 +1,9 @@
 // component/landing/ClosingShutter.tsx
 // The closing section's shopfront: the same real 3D shutter as the opening, plain zinc at
-// night, coming down as the section scrolls in until it is a little more than half closed.
-// The warm shop inside (`children`) shows under it. With "reduce motion" or without WebGL, a
-// flat CSS shutter hangs at the same height.
+// night. It stays up while the lit shop (`children`: the counter and its screen) comes into
+// view, then comes all the way down as you reach the end of the page: the shop closes for the
+// night. The light spilling onto the pavement fades with it (--open on the wrapper). With
+// "reduce motion" or without WebGL, a flat CSS shutter hangs half down so the shop still shows.
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -10,8 +11,9 @@ import type { Shutter } from './shutter-gl';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** How far down it ends: 0 = fully open, 1 = fully closed. */
-const CLOSED_TO = 0.55;
+/** Where the shopfront's top is (share of the screen height) when it starts and ends closing. */
+const START = 0.58;
+const END = 0.2;
 
 export default function ClosingShutter({ rtl, children }: { rtl: boolean; children: ReactNode }) {
   const frontRef = useRef<HTMLDivElement>(null);
@@ -36,9 +38,10 @@ export default function ClosingShutter({ rtl, children }: { rtl: boolean; childr
       px += (tx - px) * 0.06;
       const r = front.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Comes down while the shopfront travels from the bottom of the screen to its middle
-      const t = smooth(clamp((vh - r.top) / (vh * 0.75), 0, 1));
-      const p = 1 - CLOSED_TO * t;
+      // Up while the shop comes into view, then all the way down by the end of the page
+      const t = smooth(clamp((START * vh - r.top) / ((START - END) * vh), 0, 1));
+      const p = 1 - t;
+      front.parentElement?.style.setProperty('--open', p.toFixed(3));
       shutter?.render(p, px, 0, 10_000);
       const moving = Math.abs(p - lastP) > 0.0002 || Math.abs(tx - px) > 0.002;
       lastP = p;

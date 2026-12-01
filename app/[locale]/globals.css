@@ -1178,6 +1178,8 @@ html[dir='ltr'] .v-deal {
   pointer-events: none;
   background: radial-gradient(50% 100% at 50% 0%, rgb(255 190 110 / 0.5), transparent 75%);
   filter: blur(6px);
+  /* --open: how far up the shutter is (set by the script); closed, only a thin glow leaks out */
+  opacity: calc(0.2 + var(--open, 0.45) * 0.8);
 }
 /* البديل من غير 3D: صاج نازل من فوق لنفس الارتفاع */
 .cta-shutter {
