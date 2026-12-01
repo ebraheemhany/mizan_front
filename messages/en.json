@@ -5211,5 +5211,29 @@
     },
     "usageToday": "{used} of {limit} messages today",
     "limitReachedToday": "Your plan's assistant messages for today are used up. Back tomorrow."
+  },
+  "ClosingShop": {
+    "files": {
+      "invoices": "Invoices",
+      "expenses": "Expenses",
+      "payroll": "Payroll",
+      "taxes": "Taxes",
+      "customers": "Customers",
+      "suppliers": "Suppliers",
+      "cheques": "Cheques",
+      "reports": "Reports"
+    },
+    "open": "OPEN",
+    "closed": "CLOSED",
+    "paid": "PAID",
+    "approved": "Approved",
+    "whatsapp": "Invoice 1048 is ready, pay from the link",
+    "notes": {
+      "n1": "Follow up the Al Amal quote",
+      "n2": "Collect cheque on 15 Dec",
+      "n3": "Payroll at month end"
+    },
+    "receipt": "Receipt",
+    "shutterLine": "Your books are kept safe until morning"
   }
 }

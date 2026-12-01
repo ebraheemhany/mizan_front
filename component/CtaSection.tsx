@@ -1,14 +1,15 @@
 // component/CtaSection.tsx
-// The close: evening on the street. The shop's light box flickers on and the same 3D shutter
-// that opened the page comes down for the night; under it the shop is still lit, the
-// screen on the counter showing the day's numbers in Mizan.
+// The close: evening on the street. The shop's light box flickers on; inside, everything the
+// day's business left (files, notes, receipts, the card machine, the screen with the
+// revenue); then the same 3D shutter that opened the page comes all the way down over it.
 import { ArrowLeft } from 'lucide-react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { rtlLocales } from '@/i18n/routing';
 import ForVisitor from './ForVisitor';
 import LogoMark from './LogoMark';
 import ClosingShutter from './landing/ClosingShutter';
+import ShopInterior from './landing/ShopInterior';
 
 function CtaLink({ href, label }: { href: string; label: string }) {
   return (
@@ -22,14 +23,10 @@ function CtaLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** Revenue bars on the counter screen (illustrative). */
-const BARS = [46, 58, 52, 70, 64, 86];
-
 export default function CtaSection() {
   const t = useTranslations('CTA');
   const th = useTranslations('Header');
-  const td = useTranslations('DashboardPreview');
-  const format = useFormatter();
+  const tc = useTranslations('ClosingShop');
   const locale = useLocale();
 
   return (
@@ -41,14 +38,18 @@ export default function CtaSection() {
         <div data-reveal="lamp" className="cta-lamp mx-auto w-fit">
           <div className="lightbox flex items-center gap-3 px-7 py-3.5">
             <LogoMark className="size-9" />
-            <span className="font-display text-brand text-4xl leading-none">{th('logo')}</span>
+            <span className="font-display text-brand text-4xl leading-none">
+              {th('logo')}
+            </span>
           </div>
         </div>
 
         <h2 className="font-display mt-12 text-[clamp(30px,3.6vw,46px)] leading-[1.4] text-balance text-white">
           {t('title')}
         </h2>
-        <p className="text-brand-mint mx-auto mt-4 max-w-xl text-base leading-8 sm:text-lg">{t('subtitle')}</p>
+        <p className="text-brand-mint mx-auto mt-4 max-w-xl text-base leading-8 sm:text-lg">
+          {t('subtitle')}
+        </p>
         <div className="mt-9 flex justify-center">
           <ForVisitor
             guest={<CtaLink href="/register" label={t('buttonText')} />}
@@ -59,26 +60,12 @@ export default function CtaSection() {
 
       {/* The shopfront at night: the shutter comes down, the shop is still lit inside */}
       <div className="relative mx-auto mt-20 max-w-5xl">
-        <ClosingShutter rtl={rtlLocales.includes(locale)}>
-          <div className="cta-wall" />
-          <div className="cta-shelf cta-shelf--1" />
-          <div className="cta-shelf cta-shelf--2" />
-          <div className="cta-counter" />
-          <div className="cta-monitor">
-            <div className="cta-screen">
-              <p className="text-[10px] font-semibold text-[#8fb0ff]">{td('stats.revenue')}</p>
-              <p className="mt-0.5 text-[15px] font-extrabold text-white tabular-nums">
-                {format.number(184500, { numberingSystem: 'latn' })}{' '}
-                <span className="text-[10px] font-semibold text-[#8fb0ff]">{td('currency')}</span>
-              </p>
-              <div className="mt-2 flex h-9 items-end gap-1.5">
-                {BARS.map((h, i) => (
-                  <span key={i} className="w-2.5 rounded-t-[2px] bg-[#4f80ff]" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-            <div className="cta-stand" />
-          </div>
+        <ClosingShutter
+          rtl={rtlLocales.includes(locale)}
+          word={th('logo')}
+          line={tc('shutterLine')}
+        >
+          <ShopInterior />
         </ClosingShutter>
         {/* Shop light spilling onto the pavement under the shutter */}
         <div aria-hidden="true" className="cta-spill" />

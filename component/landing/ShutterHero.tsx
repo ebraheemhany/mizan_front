@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { ChevronsDown } from 'lucide-react';
 import DashboardPreview from '@/component/DashboardPreview';
 import Padlock from './Padlock';
+import TiltSign from './TiltSign';
 import type { Shutter } from './shutter-gl';
 
 /** Matches RAIL_HEIGHT in shutter-gl (kept here so the 3D code loads only when needed). */
@@ -278,7 +279,10 @@ export default function ShutterHero({
   );
 }
 
-/** The yellow "open" plate hanging inside the door, swinging once when the shop opens. */
+/**
+ * The yellow "open" plate hanging inside the door: swings once when the shop opens, and
+ * tilts in 3D under the pointer.
+ */
 function OpenSign({ label, swing }: { label: string; swing: boolean }) {
   return (
     <div
@@ -288,9 +292,11 @@ function OpenSign({ label, swing }: { label: string; swing: boolean }) {
       <svg className="absolute inset-x-0 -top-14 mx-auto h-14 w-full" viewBox="0 0 120 56" preserveAspectRatio="none">
         <path d="M30 0L42 56M90 0L78 56" stroke="#9aa3ae" strokeWidth="1.5" fill="none" />
       </svg>
-      <span className="enamel enamel--sign enamel--tight font-display block px-5 py-2 text-lg leading-tight">
-        {label}
-      </span>
+      <TiltSign>
+        <span className="enamel enamel--sign enamel--tight font-display block px-5 py-2 text-lg leading-tight">
+          {label}
+        </span>
+      </TiltSign>
     </div>
   );
 }

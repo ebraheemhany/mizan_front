@@ -1,6 +1,6 @@
 // component/landing/ClosingShutter.tsx
-// The closing section's shopfront: the same real 3D shutter as the opening, plain zinc at
-// night. It stays up while the lit shop (`children`: the counter and its screen) comes into
+// The closing section's shopfront: the same real 3D shutter as the opening, at night, with
+// the shop's name painted on it (seen whole once it is down). It stays up while the lit shop (`children`: the counter and its screen) comes into
 // view, then comes all the way down as you reach the end of the page: the shop closes for the
 // night. The light spilling onto the pavement fades with it (--open on the wrapper). With
 // "reduce motion" or without WebGL, a flat CSS shutter hangs half down so the shop still shows.
@@ -15,7 +15,17 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const START = 0.58;
 const END = 0.2;
 
-export default function ClosingShutter({ rtl, children }: { rtl: boolean; children: ReactNode }) {
+export default function ClosingShutter({
+  rtl,
+  word,
+  line,
+  children,
+}: {
+  rtl: boolean;
+  word: string;
+  line: string;
+  children: ReactNode;
+}) {
   const frontRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
@@ -24,6 +34,10 @@ export default function ClosingShutter({ rtl, children }: { rtl: boolean; childr
     const front = frontRef.current;
     const canvas = canvasRef.current;
     if (!front || !canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // The shop's little motions wait until it is seen; its sign flips when the shutter moves
+    const inside = front.querySelector<HTMLElement>('.cta-inside');
+    if (inside) inside.dataset.armed = '';
 
     let shutter: Shutter | null = null;
     let disposed = false;
@@ -42,6 +56,11 @@ export default function ClosingShutter({ rtl, children }: { rtl: boolean; childr
       const t = smooth(clamp((START * vh - r.top) / ((START - END) * vh), 0, 1));
       const p = 1 - t;
       front.parentElement?.style.setProperty('--open', p.toFixed(3));
+      if (inside) {
+        if (r.top < vh * 0.8) inside.dataset.active = '';
+        if (p < 0.97) inside.dataset.closing = '';
+        else delete inside.dataset.closing;
+      }
       shutter?.render(p, px, 0, 10_000);
       const moving = Math.abs(p - lastP) > 0.0002 || Math.abs(tx - px) > 0.002;
       lastP = p;
@@ -75,12 +94,12 @@ export default function ClosingShutter({ rtl, children }: { rtl: boolean; childr
         const { createShutter } = await import('./shutter-gl');
         if (disposed) return;
         const made = await createShutter(canvas, {
-          word: '',
-          line: '',
+          word,
+          line,
           rtl,
-          paintBottom: () => 0,
+          // the whole shutter is free: the name sits in its middle
+          paintBottom: () => canvas.clientHeight,
           split: () => false,
-          plain: true,
           night: true,
         });
         if (disposed) {
@@ -104,8 +123,12 @@ export default function ClosingShutter({ rtl, children }: { rtl: boolean; childr
       window.removeEventListener('scroll', kick);
       window.removeEventListener('pointermove', onPointer);
       shutter?.dispose();
+      if (inside) {
+        delete inside.dataset.armed;
+        delete inside.dataset.closing;
+      }
     };
-  }, [rtl]);
+  }, [rtl, word, line]);
 
   return (
     <div ref={frontRef} aria-hidden="true" className="cta-front">
