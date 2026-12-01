@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Owners of small and medium Egyptian businesses (shops, agencies, offices, traders, contractors) who sell on credit and chase payments themselves, usually without accounting training. Their accountant and staff (sales, cashier) join the same company account with their own permissions. They work in Arabic first, in Egyptian pounds, often on a phone between customers.
+Egyptian companies, from growing businesses to large ones with many departments and users (confirmed by the user on 2026-12-01: "it is for companies, not shops"). Buyers are owners, general managers and finance managers; daily users are accountants, sales, purchasing and HR staff, each with their own role and permissions in one company account. They work in Arabic first, in Egyptian pounds.
 
 ## Product Purpose
 
-Mizan (ميزان) runs the money side of a small business: customers, quotes, invoices, payments and cheques, expenses, suppliers, inventory, payroll, deals and tasks, with books and reports kept automatically in the background. Success: the owner knows at any moment who owes what, sends a proper invoice in minutes, and gets paid sooner, without learning accounting.
+Mizan (ميزان) runs the financial side of a company: customers, quotes, invoices, payments and cheques, expenses, suppliers, inventory, payroll, deals and tasks, with books and reports kept automatically in the background. Success: management sees the company's real numbers at any moment, every department works in one system with clear permissions and an audit trail, and the books are always a real accountant's books.
 
 ## Positioning
 
