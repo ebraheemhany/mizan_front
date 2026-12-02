@@ -69,7 +69,7 @@ export default function Footer() {
     contact.push({
       key: 'phone',
       label: t('phone'),
-      href: `tel:${CONTACT.phone.replace(/[^\d+]/g, '')}`,
+      href: `tel:${(CONTACT.phoneTel || CONTACT.phone).replace(/[^\d+]/g, '')}`,
       text: CONTACT.phone,
       icon: <Phone aria-hidden="true" className="size-4 shrink-0" />,
     });
@@ -128,7 +128,7 @@ export default function Footer() {
                     <li key={c.key}>
                       <a
                         href={c.href}
-                        aria-label={`${c.label}: ${c.text}`}
+                        aria-label={c.label === c.text ? undefined : `${c.label}: ${c.text}`}
                         {...(c.key === 'linkedin' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         className="flex items-center gap-2 text-sm text-zinc transition-colors duration-200 hover:text-white"
                       >

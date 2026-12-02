@@ -12,11 +12,13 @@ export const SITE_URL =
   'https://mizanfront-production.up.railway.app';
 
 /**
- * Listed in the footer under "Contact us". An empty value hides its line, and with all three
- * empty the column is hidden. The phone is written as it should be read ("+20 100 123 4567").
+ * Listed in the footer under "Contact us". An empty value hides its line, and with all of them
+ * empty the column is hidden. `phone` is shown as written; `phoneTel` is the number the link
+ * dials (with the country code, so it also works from outside Egypt).
  */
 export const CONTACT = {
   email: LEGAL_CONTACT,
-  phone: '',
-  linkedin: '',
+  phone: '01050931447',
+  phoneTel: '+201050931447',
+  linkedin: 'https://www.linkedin.com/in/ebraheem-hany2004',
 };
