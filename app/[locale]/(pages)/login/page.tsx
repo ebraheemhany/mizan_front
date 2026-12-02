@@ -2,7 +2,17 @@
 import AuthShowcase from '@/component/AuthShowcase';
 import LoginForm from '@/component/LoginForm';
 import Logo from '@/component/Logo';
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale, namespace: 'Meta' });
+  return { title: t('login') };
+}
 
 export default async function LoginPage({
   params,

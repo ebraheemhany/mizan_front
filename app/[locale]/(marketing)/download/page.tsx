@@ -12,7 +12,8 @@ type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale, namespace: 'Desktop.download' });
-  return { title: t('metaTitle') };
+  // Already names Mizan: not "… | ميزان" again.
+  return { title: { absolute: t('metaTitle') } };
 }
 
 export default async function DownloadPage({ params }: { params: Params }) {

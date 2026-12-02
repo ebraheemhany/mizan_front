@@ -2,8 +2,17 @@
 import Logo from '@/component/Logo';
 import RegisterForm from '@/component/RegisterForm';
 import RegisterShowcase from '@/component/RegisterShowcase';
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale, namespace: 'Meta' });
+  return { title: t('register'), description: t('description') };
+}
 
 export default async function RegisterPage({
   params,

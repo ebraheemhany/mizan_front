@@ -24,6 +24,35 @@ export const PUBLIC_SECTIONS = new Set([
   'download', // the desktop app's download page
 ]);
 
+/**
+ * First path segment of the logged-in pages: the folders of app/[locale]/(pages)/(dashboard).
+ * Without a session only these send you to log in; any other address that isn't public shows
+ * "page not found" instead (a mistyped link shouldn't ask a visitor to log in). A section
+ * missing here is still protected: the dashboard's SessionProvider sends visitors without a
+ * session to /login.
+ */
+export const APP_SECTIONS = new Set([
+  'accounts',
+  'admin',
+  'audit-log',
+  'billing',
+  'customers',
+  'dashboard',
+  'deals',
+  'desktop-app',
+  'employees',
+  'expenses',
+  'invoices',
+  'payments',
+  'payroll',
+  'products',
+  'quotes',
+  'reports',
+  'settings',
+  'suppliers',
+  'tasks',
+]);
+
 /** Pages that make no sense when already logged in. */
 export const GUEST_ONLY_SECTIONS = new Set(['login', 'register']);
 

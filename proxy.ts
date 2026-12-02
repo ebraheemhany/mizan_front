@@ -7,7 +7,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
-import { GUEST_ONLY_SECTIONS, PUBLIC_SECTIONS, REFRESH_COOKIE } from './lib/auth/constants';
+import { APP_SECTIONS, GUEST_ONLY_SECTIONS, PUBLIC_SECTIONS, REFRESH_COOKIE } from './lib/auth/constants';
 
 const handleLocale = createMiddleware(routing);
 
@@ -24,6 +24,14 @@ export default function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(REFRESH_COOKIE);
 
   if (!hasSession && !PUBLIC_SECTIONS.has(section)) {
+    if (!APP_SECTIONS.has(section)) {
+      // Not a page of this site: "page not found" (app/[locale]/[...missing]), not the
+      // login page. Two segments, so the dashboard's one-segment [section] route can't take it.
+      const missing = new URL(`/${locale}/missing/${section}`, request.url);
+      const headers = new Headers(request.headers);
+      headers.set('X-NEXT-INTL-LOCALE', locale);
+      return NextResponse.rewrite(missing, { request: { headers } });
+    }
     const login = new URL(`/${locale}/login`, request.url);
     // Come back here after logging in (path without the locale).
     login.searchParams.set('next', `/${[section, ...rest].join('/')}${search}`);

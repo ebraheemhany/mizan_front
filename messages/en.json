@@ -747,7 +747,7 @@
   },
   "Footer": {
     "brandName": "Mizan",
-    "description": "Accounting and invoicing for shops and small businesses in Egypt.",
+    "description": "Accounting and invoicing software for businesses in Egypt.",
     "productTitle": "Product",
     "features": "Features",
     "pricing": "Pricing",
@@ -759,7 +759,10 @@
     "legalTitle": "Legal",
     "privacyPolicy": "Privacy Policy",
     "terms": "Terms & Conditions",
-    "rights": "© 2026 Mizan. All rights reserved."
+    "rights": "© 2026 Mizan. All rights reserved.",
+    "email": "Email",
+    "phone": "Phone",
+    "linkedin": "LinkedIn"
   },
   "CTA": {
     "title": "Start using Mizan for free",
@@ -5235,5 +5238,20 @@
     },
     "receipt": "Receipt",
     "shutterLine": "Your books are kept safe until morning"
+  },
+  "Meta": {
+    "siteName": "Mizan",
+    "title": "Mizan | Simple accounting and invoicing for your business",
+    "description": "Mizan is accounting and invoicing software for businesses in Egypt: invoices sent on WhatsApp, collections, expenses and payroll, with the bookkeeping done for you. Start free.",
+    "ogAlt": "A shop shutter painted with the name Mizan, beside a plate: simple accounting for your business",
+    "login": "Log in",
+    "register": "Create an account"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "This page doesn't exist",
+    "text": "The link may have changed or been mistyped. You can go to the home page or to your dashboard.",
+    "home": "Home page",
+    "dashboard": "Dashboard"
   }
 }

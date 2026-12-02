@@ -200,8 +200,9 @@ export default function DashboardPreview({ play }: { play?: boolean }) {
             </div>
           </div>
 
-          {/* Alerts */}
-          <div className="border-line bg-surface rounded-xl border p-4">
+          {/* Alerts. Not on phones: stacked under the chart it would run below the counter
+              and show cut off. */}
+          <div className="border-line bg-surface hidden rounded-xl border p-4 md:block">
             <h3 className="text-ink mb-3 text-xs font-bold">
               {t('alerts.title')}
             </h3>

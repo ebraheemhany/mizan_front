@@ -215,25 +215,10 @@ export default function ShutterHero({
       data-gl={glReady ? '' : undefined}
       aria-labelledby="hero-title"
     >
+      {/* The shutter comes first: it holds the page's headline, and without motion (or before
+          the script runs) it is what the page opens on, with the shop below it. When moving,
+          both are stacked by z-index (globals.css), the shutter in front. */}
       <div ref={stageRef} className="hero-stage">
-        {/* Inside the shop */}
-        <div ref={interiorRef} className="hero-interior">
-          <div aria-hidden="true" className="hero-interior-light" />
-          <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 sm:px-6">
-            <OpenSign label={openSign} swing={opened} />
-            <div className="hero-interior-copy">
-              <h2 className="font-display text-[clamp(26px,3vw,38px)] leading-[1.4] text-white">
-                {interiorTitle}
-              </h2>
-              <p className="text-brand-mint mt-2 text-sm leading-7 sm:text-base">{interiorText}</p>
-            </div>
-            <div className="hero-preview">
-              <DashboardPreview play={live ? opened : undefined} />
-            </div>
-          </div>
-          <div aria-hidden="true" className="hero-counter" />
-        </div>
-
         {/* The shutter */}
         <div className="hero-shutter">
           <div ref={fallbackRef} aria-hidden="true" className="hero-fallback shutter-css">
@@ -273,6 +258,24 @@ export default function ShutterHero({
               )}
             </div>
           </div>
+        </div>
+
+        {/* Inside the shop */}
+        <div ref={interiorRef} className="hero-interior">
+          <div aria-hidden="true" className="hero-interior-light" />
+          <div className="relative mx-auto flex h-full max-w-6xl flex-col px-4 sm:px-6">
+            <OpenSign label={openSign} swing={opened} />
+            <div className="hero-interior-copy">
+              <h2 className="font-display text-[clamp(26px,3vw,38px)] leading-[1.4] text-white">
+                {interiorTitle}
+              </h2>
+              <p className="text-brand-mint mt-2 text-sm leading-7 sm:text-base">{interiorText}</p>
+            </div>
+            <div className="hero-preview">
+              <DashboardPreview play={live ? opened : undefined} />
+            </div>
+          </div>
+          <div aria-hidden="true" className="hero-counter" />
         </div>
       </div>
     </section>

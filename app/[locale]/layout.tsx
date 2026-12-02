@@ -1,10 +1,12 @@
 // app/[locale]/layout.tsx
+import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Aref_Ruqaa, Cairo, Inter, Rakkas } from 'next/font/google';
 import { routing, rtlLocales } from '@/i18n/routing';
 import { QueryProvider } from '@/lib/query/provider';
+import { SITE_URL } from '@/lib/site';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 const cairo = Cairo({
@@ -34,6 +36,29 @@ const ruqaa = Aref_Ruqaa({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+/**
+ * Every page: the tab reads "<page> | ميزان" ("ميزان | …" where a page sets no title). The
+ * description and link preview are set on the public pages only (the marketing layout), so
+ * an invoice link sent to a customer doesn't show Mizan's advertising.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: 'Meta' });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t('title'), template: `%s | ${t('siteName')}` },
+    applicationName: t('siteName'),
+  };
+}
+
+/** The browser bar on phones takes the header's blue. */
+export const viewport: Viewport = { themeColor: '#1e46a0' };
 
 export default async function LocaleLayout({
   children,
