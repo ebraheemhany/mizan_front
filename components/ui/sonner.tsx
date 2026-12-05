@@ -5,10 +5,11 @@ import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon
 
 import { cn } from "@/lib/utils"
 
-// Mizan's toasts: a solid white card with the site's border, shadow and type, the icon
-// coloured by kind. The colours are written out because sonner reads them as CSS
-// variables (shadcn's --popover/--border aren't defined here, so toasts came out see-through),
-// and the theme is fixed to light: the site has no dark mode.
+// Mizan's toasts: a solid card with the site's border, shadow and type, the icon coloured
+// by kind. sonner reads its colours as CSS variables (shadcn's --popover/--border aren't
+// defined here, so toasts came out see-through): they point at Mizan's tokens, so a toast is
+// white in light mode and a dark card in dark mode. sonner's own theme stays "light"
+// because these variables, not its built-in palette, decide the colours.
 const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   return (
     <Sonner
@@ -23,9 +24,9 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "#ffffff",
-          "--normal-text": "#0e1830",
-          "--normal-border": "#dfe4ec",
+          "--normal-bg": "var(--color-surface)",
+          "--normal-text": "var(--color-ink)",
+          "--normal-border": "var(--color-line)",
           "--border-radius": "14px",
         } as React.CSSProperties
       }

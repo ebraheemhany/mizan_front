@@ -7,6 +7,8 @@ import { Aref_Ruqaa, Cairo, Inter, Rakkas } from 'next/font/google';
 import { routing, rtlLocales } from '@/i18n/routing';
 import { QueryProvider } from '@/lib/query/provider';
 import { SITE_URL } from '@/lib/site';
+import { THEME_SCRIPT } from '@/lib/theme';
+import ThemeWatcher from '@/component/ThemeWatcher';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 const cairo = Cairo({
@@ -73,12 +75,19 @@ export default async function LocaleLayout({
   const messages = await getMessages({ locale });
 
   return (
+    // suppressHydrationWarning: the theme script below adds data-theme before React hydrates.
     <html
       lang={locale}
       dir={rtlLocales.includes(locale) ? 'rtl' : 'ltr'}
       className={`${cairo.variable} ${inter.variable} ${rakkas.variable} ${ruqaa.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Light or dark before the first paint (lib/theme.ts); the page stays static. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
+        <ThemeWatcher />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <QueryProvider>
             {children}

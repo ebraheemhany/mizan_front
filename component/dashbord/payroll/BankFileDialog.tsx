@@ -218,7 +218,7 @@ export default function BankFileDialog({ open, onClose, run }: { open: boolean; 
                   <li key={item.id}>
                     <Link
                       href={`/employees/${item.employee.id}`}
-                      className="inline-flex rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                      className="inline-flex rounded-full bg-white dark:bg-surface px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
                     >
                       {item.name}
                     </Link>

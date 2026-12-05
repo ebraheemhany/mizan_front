@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 
+import ThemeMenu from '@/component/ThemeMenu';
 import NotificationsMenu from './notifications/NotificationsMenu';
 import CommandSearch from './search/CommandSearch';
 import UserMenu from './UserMenu';
@@ -49,6 +50,7 @@ export default function TopBar() {
         </button>
 
         <div className="ms-auto flex items-center gap-3">
+          <ThemeMenu />
           <NotificationsMenu />
           <UserMenu />
         </div>

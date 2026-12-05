@@ -81,7 +81,7 @@ export default function RevenueChart() {
                   <div className="w-4 rounded-t-md bg-[#dba35a] sm:w-5" style={{ height: pct(d.expenses) }} />
 
                   <div
-                    className="bg-ink pointer-events-none absolute left-1/2 z-10 w-max -translate-x-1/2 rounded-lg px-3 py-2 text-[11px] leading-5 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className="bg-ink dark:bg-neutral-soft dark:ring-1 dark:ring-line-strong pointer-events-none absolute left-1/2 z-10 w-max -translate-x-1/2 rounded-lg px-3 py-2 text-[11px] leading-5 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                     style={{ bottom: `calc(${pct(Math.max(d.revenue, d.expenses))} + 8px)` }}
                   >
                     <p className="font-bold">{monthName(d.month)}</p>

@@ -2951,6 +2951,14 @@
   }
 },
 
+"Theme": {
+  "title": "Appearance",
+  "label": "Appearance: {current}",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "Match device"
+},
+
 "PlanCard": {
   "pastDue": "Renewal not paid",
   "pastDueHint": "Pay in settings before the plan goes back to free.",

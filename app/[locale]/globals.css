@@ -2,9 +2,18 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* الموقع ملوش وضع داكن: dark: بتشتغل بس تحت كلاس .dark (مش مستخدم)، مش حسب ثيم الجهاز.
-   من غيرها مكونات components/ui كانت بتلوّن الزراير والحقول لما الجهاز يبقى داكن. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* الوضع الداكن: dark: بتشتغل بس لما <html data-theme="dark"> (السكربت في lib/theme.ts بيحطها
+   قبل أول رسمة، حسب اختيار المستخدم أو الجهاز). ما بتشتغلش في:
+   - الصفحة التسويقية (.landing ابن مباشر لـ body): ليها شكلها المرسوم وبتفضل فاتحة.
+   - أي حتة عليها .theme-light (خامات الواجهة جوه صفحات الدخول): بتفضل فاتحة جوه الداكن.
+   - الطباعة: الفاتورة والكشوف بتتطبع فاتحة دايمًا. */
+@custom-variant dark {
+  @media screen {
+    &:where(html[data-theme='dark']:not(:has(> body > .landing)) *):not(:where(.theme-light, .theme-light *)) {
+      @slot;
+    }
+  }
+}
 
 /* الخط بيتحدد حسب اللغة؛ Cairo احتياطي في الإنجليزي علشان أي نص عربي (أسماء عملاء مثلاً) */
 html[lang='ar'] { --font-app: var(--font-cairo); }
@@ -17,7 +26,11 @@ html[lang='en'] { --font-app: var(--font-inter), var(--font-cairo); }
   /* خط اليافطات (العناوين في الصفحة التسويقية والدخول) وخط الرقعة للكلام المرسوم باليد */
   --font-display: var(--font-rakkas), var(--font-app), serif;
   --font-paint: var(--font-ruqaa), var(--font-app), serif;
+}
 
+/* ألوان ميزان. مش inline: الكلاسات (bg-canvas، text-ink…) بتقرا المتغير بدل ما القيمة تتكتب جواها،
+   فالوضع الداكن (تحت) بيغيّر الألوان بتغيير المتغيرات بس. */
+@theme {
   /* الخلفيات والحدود: حيطة محارة فاتحة، مش كريمي */
   --color-canvas: #f2f4f7;
   --color-surface: #ffffff;
@@ -58,26 +71,42 @@ html[lang='en'] { --font-app: var(--font-inter), var(--font-cairo); }
   --color-danger-soft: #fdecea;
   --color-neutral-soft: #eceff4;
 
-  /* ألوان مكونات shadcn (components/ui) متربوطة بألوان ميزان. من غيرها الـ focus ring
-     والإطار بيطلعوا بلون النص (غامق) والقوائم المنسدلة شفافة.
+  /* لون النص لوحده للألوان اللي بتتستخدم خلفية وكلام: text-brand بيقرا --text-color-brand
+     قبل --color-brand. في الفاتح نفس اللون؛ في الداكن الكلام بيفتح علشان يتقري على الغامق،
+     والخلفية (bg-brand وعليها كلام أبيض) بتفضل غامقة كفاية. */
+  --text-color-brand: #1e46a0;
+  --text-color-brand-deep: #17388a;
+  --text-color-brand-mint: #c7d5f2;
+  --text-color-success: #177a48;
+  --text-color-info: #0b6e99;
+  --text-color-danger: #b42318;
+}
+
+@theme inline {
+  /* ألوان مكونات shadcn (components/ui) متربوطة بألوان ميزان (متغيرات، مش قيم ثابتة: كده
+     بتتبع الوضع الداكن لوحدها). من غيرها الـ focus ring والإطار بيطلعوا بلون النص (غامق)
+     والقوائم المنسدلة شفافة.
      --color-muted مش متعرف هنا: هو عندنا لون نص رمادي، فالمكونات بتستخدم bg-canvas بداله. */
-  --color-background: #ffffff;
-  --color-foreground: #0e1830;
-  --color-card: #ffffff;
-  --color-card-foreground: #0e1830;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #0e1830;
-  --color-primary: #1e46a0;
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-brand);
   --color-primary-foreground: #ffffff;
-  --color-secondary: #eceff4;
-  --color-secondary-foreground: #0e1830;
-  --color-muted-foreground: #5f6983;
-  --color-accent: #e9effb;
-  --color-accent-foreground: #17388a;
-  --color-destructive: #b42318;
-  --color-border: #dfe4ec;
-  --color-input: #c6cfdc;
-  --color-ring: #1e46a0;
+  --color-secondary: var(--color-neutral-soft);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent: var(--color-brand-soft);
+  --color-accent-foreground: var(--text-color-brand-deep);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-brand);
+  /* كلام بالأحمر أو بالأزرق (زرار link، زرار حذف): لون النص اللي بيتقري في الداكن */
+  --text-color-primary: var(--text-color-brand);
+  --text-color-destructive: var(--text-color-danger);
 
   /* الزوايا والظل */
   --radius-card: 18px;
@@ -114,6 +143,111 @@ html[lang='en'] { --font-app: var(--font-inter), var(--font-cairo); }
   --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
   /* ارتفاع الهيدر في الصفحة التسويقية (h-19) */
   --header-h: 4.75rem;
+  --scrollbar: #a3adbf;
+}
+
+/* ------------------------------------------------------------------ */
+/* الوضع الداكن: نفس الطاولة بالليل                                     */
+/* الأرضية هي ليل الشارع (night) والكروت صاج غامق (steel) من نفس دنيا     */
+/* الواجهة، مش رمادي محايد. الأزرق والأخضر والأحمر نفس العيلة، بيفتحوا    */
+/* في الكلام (تباين 7:1 تقريبًا) ويفضلوا غامقين كفاية تحت الكلام الأبيض.  */
+/* @media screen: الطباعة فاتحة دايمًا. ما بيتطبقش لو الصفحة تسويقية.     */
+/* ------------------------------------------------------------------ */
+@media screen {
+  html[data-theme='dark']:not(:has(> body > .landing)) {
+    color-scheme: dark;
+
+    --color-canvas: #0b1328;
+    --color-surface: #131b2e;
+    --color-line: #222c44;
+    --color-line-strong: #323e5a;
+
+    --color-ink: #e9eef8;
+    --color-ink-2: #c7d0e2;
+    --color-body: #a9b4c9;
+    --color-muted: #8a96ad;
+
+    --color-brand: #3563d0;
+    --color-brand-soft: #172548;
+    --color-brand-deep: #4170dc;
+    --color-brand-mint: #34508f;
+    --color-brand-dark: #2c4ea8;
+    --text-color-brand: #86a8f5;
+    --text-color-brand-deep: #a9c1fa;
+    --text-color-brand-mint: #e3ebfd;
+
+    --color-success: #1a824e;
+    --color-success-soft: #102a1f;
+    --color-success-deep: #7ad6a5;
+    --text-color-success: #4cc387;
+    --color-info: #1583b6;
+    --color-info-soft: #0e2a3a;
+    --text-color-info: #6cc3ea;
+    --color-danger: #d13b2e;
+    --color-danger-soft: #361a18;
+    --text-color-danger: #f7897c;
+    --color-neutral-soft: #1b2438;
+
+    /* التنبيهات (amber): الدرجات الفاتحة بقت خلفيات غامقة دافية، والغامقة بقت كلام فاتح.
+       الوسط (400، 500) زي ما هو: نقط وأشرطة. */
+    --color-amber-50: #2b2010;
+    --color-amber-100: #3a2b12;
+    --color-amber-200: #5a4319;
+    --color-amber-300: #77591d;
+    --color-amber-600: #f2ae3d;
+    --color-amber-700: #f3c264;
+    --color-amber-800: #f0c674;
+    --color-amber-900: #f8deaa;
+
+    --scrollbar: #3a4763;
+  }
+}
+
+/* حتة فاتحة جوه الداكن: خامات الواجهة (يافطات المينا البيضا، الصاج) في صفحات الدخول ليها
+   ألوانها المرسومة. نفس قيم الفاتح بالظبط (@theme فوق)، ولو اتغير لون هناك يتغير هنا. */
+.theme-light {
+  color-scheme: light;
+
+  --color-canvas: #f2f4f7;
+  --color-surface: #ffffff;
+  --color-line: #dfe4ec;
+  --color-line-strong: #c6cfdc;
+
+  --color-ink: #0e1830;
+  --color-ink-2: #2f3b55;
+  --color-body: #44506a;
+  --color-muted: #5f6983;
+
+  --color-brand: #1e46a0;
+  --color-brand-soft: #e9effb;
+  --color-brand-deep: #17388a;
+  --color-brand-mint: #c7d5f2;
+  --color-brand-dark: #0f2560;
+  --text-color-brand: #1e46a0;
+  --text-color-brand-deep: #17388a;
+  --text-color-brand-mint: #c7d5f2;
+
+  --color-success: #177a48;
+  --color-success-soft: #e4f3ea;
+  --color-success-deep: #10603a;
+  --text-color-success: #177a48;
+  --color-info: #0b6e99;
+  --color-info-soft: #e3f2f8;
+  --text-color-info: #0b6e99;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --text-color-danger: #b42318;
+  --color-neutral-soft: #eceff4;
+
+  /* درجات Tailwind الأصلية */
+  --color-amber-50: oklch(98.7% 0.022 95.277);
+  --color-amber-100: oklch(96.2% 0.059 95.617);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-amber-600: oklch(66.6% 0.179 58.318);
+  --color-amber-700: oklch(55.5% 0.163 48.998);
+  --color-amber-800: oklch(47.3% 0.137 46.201);
+  --color-amber-900: oklch(41.4% 0.112 45.904);
 }
 
 /* النهاية transform: none (مش translateY(0)). ومع ده الحركة بتتشغّل backwards مش both:
@@ -262,9 +396,9 @@ html[dir='ltr'] [data-reveal='line'] {
     @apply bg-canvas font-sans text-ink antialiased;
   }
   html {
-    accent-color: #1e46a0;
-    caret-color: #1e46a0;
-    scrollbar-color: #a3adbf transparent;
+    accent-color: var(--color-brand);
+    caret-color: var(--text-color-brand);
+    scrollbar-color: var(--scrollbar) transparent;
   }
   ::selection {
     background: #f2b826;

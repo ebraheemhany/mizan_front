@@ -51,7 +51,7 @@ export default function VerifyEmailBanner() {
         type="button"
         onClick={send}
         disabled={resend.isPending || sent}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-amber-300 bg-white dark:bg-surface px-3 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
       >
         {resend.isPending && <Loader2 className="size-3.5 animate-spin" />}
         {sent ? t('resent') : t('resend')}

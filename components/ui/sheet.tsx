@@ -28,7 +28,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs',
+        'fixed inset-0 z-50 bg-black/10 transition-opacity dark:bg-black/55 duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs',
         className,
       )}
       {...props}
@@ -60,7 +60,7 @@ function SheetContent({
           className,
           // Another sheet or dialog opened over this one (an invitation from the deal sheet):
           // dim this one, as the page behind it is, so only the top one reads as active.
-          'after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black/10 after:opacity-0 after:transition-opacity after:duration-200 data-nested-dialog-open:after:opacity-100 data-nested-dialog-open:supports-backdrop-filter:after:backdrop-blur-xs',
+          'after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-black/10 dark:after:bg-black/35 after:opacity-0 after:transition-opacity after:duration-200 data-nested-dialog-open:after:opacity-100 data-nested-dialog-open:supports-backdrop-filter:after:backdrop-blur-xs',
         )}
         {...props}
       >

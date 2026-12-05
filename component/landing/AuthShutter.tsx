@@ -8,7 +8,8 @@ export default function AuthShutter({ children }: { children: ReactNode }) {
   const t = useTranslations('Header');
 
   return (
-    <aside className="shutter-css relative isolate hidden flex-col overflow-hidden px-10 pt-10 pb-16 lg:flex xl:px-14">
+    // theme-light: the shutter and its enamel plates keep their painted colours in dark mode.
+    <aside className="shutter-css theme-light relative isolate hidden flex-col overflow-hidden px-10 pt-10 pb-16 lg:flex xl:px-14">
       <div aria-hidden="true" className="paint-worn">
         <span className="font-display block text-[clamp(96px,9vw,136px)] leading-[1.15] text-[#1f47a3]">
           {t('logo')}

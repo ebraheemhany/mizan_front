@@ -119,7 +119,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
           type="button"
           onClick={onClose}
           aria-label={t('upgradeDialog.close')}
-          className="text-muted hover:bg-white/70 hover:text-ink focus-visible:ring-brand/30 absolute end-4 top-4 rounded-full p-2 transition-colors outline-none focus-visible:ring-2"
+          className="text-muted hover:bg-white/70 dark:hover:bg-surface hover:text-ink focus-visible:ring-brand/30 absolute end-4 top-4 rounded-full p-2 transition-colors outline-none focus-visible:ring-2"
         >
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -153,7 +153,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                     'flex flex-col rounded-[24px] border p-5 shadow-[0_12px_30px_rgba(14,24,48,0.06)] sm:p-6',
                     isFeatured
                       ? 'border-brand bg-brand text-white shadow-[0_20px_50px_rgba(30,70,160,0.2)]'
-                      : 'border-line bg-white text-ink',
+                      : 'border-line bg-surface text-ink',
                   )}
                 >
                   <div className="mb-5 flex min-h-8 items-center justify-between gap-2">
@@ -181,7 +181,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
 
                   <ul className={cn('mt-5 flex-1 space-y-3 border-t pt-5', isFeatured ? 'border-white/20' : 'border-line')}>
                     {PLAN_FEATURES[plan.id].map((key) => (
-                      <li key={key} className={cn('flex items-start gap-2 text-sm', isFeatured ? 'text-brand-soft' : 'text-gray-700')}>
+                      <li key={key} className={cn('flex items-start gap-2 text-sm', isFeatured ? 'text-brand-soft dark:text-white/90' : 'text-gray-700 dark:text-ink-2')}>
                         <span
                           className={cn(
                             'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
@@ -212,7 +212,7 @@ export function UpgradePlanDialog({ open, onClose }: Props) {
                     variant={action.run ? 'default' : 'outline'}
                     className={cn(
                       'mt-4 h-11 rounded-xl text-xs font-bold',
-                      isFeatured && 'border-white bg-white text-brand hover:bg-brand-soft',
+                      isFeatured && 'border-white bg-white text-brand hover:bg-brand-soft dark:text-brand-dark dark:hover:bg-white/90',
                       !isFeatured && action.run && 'bg-brand text-white hover:bg-brand-deep',
                       !isFeatured && !action.run && 'border-line bg-canvas text-ink',
                     )}

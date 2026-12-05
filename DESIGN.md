@@ -231,6 +231,16 @@ A cobalt-enamel street palette on cool plaster, with one warm signal (sign yello
 
 **The Way-In Rule.** Sign yellow is spent on the action that brings a visitor in (create account, or open the dashboard when signed in) and on small hung tags. If yellow appears on something that is not a way in or a hung tag, it is wrong.
 
+### Dark mode (dashboard and account pages)
+
+The workbench at night: the same tokens, redefined in `globals.css` for `html[data-theme='dark']`. The ground is the street's **Night** (#0b1328) and cards are **Steel** (#131b2e), so dark mode comes from the shopfront's own night, not a neutral grey. Lines #222c44 / #323e5a; ink #e9eef8, ink-2 #c7d0e2, body #a9b4c9, muted #8a96ad (5.2:1 or more on every surface). Cobalt fills #3563d0 (white text 5.5:1), hover #4170dc; washes darken (brand-soft #172548, success-soft #102a1f, danger-soft #361a18, info-soft #0e2a3a, neutral-soft #1b2438) and their text lightens. Amber warnings flip: 50–300 become warm dark fills, 600–900 light text; 400–500 stay as dots and bars.
+
+- **Choice:** Light, Dark or Match device (the default), kept in localStorage `mizan-theme`. An inline script in the root layout's `<head>` (`lib/theme.ts`) sets `data-theme` before the first paint, so every page stays static and nothing flashes. The switch (`component/ThemeMenu.tsx`) sits in the dashboard top bar, the phone header and the account pages.
+- **Where it applies:** the dashboard, sign-in/sign-up and the small account pages, the desktop sign-in, and the customer's invoice and quote links. Never on the marketing pages: any page whose `.landing` wrapper is a child of `body` stays light, whatever the choice. Printing is always light (the dark palette and `dark:` sit inside `@media screen`).
+- **Light islands:** `.theme-light` puts the light tokens back for a shopfront material inside a dark page (the sign-in/sign-up shutter panel). Uploaded company logos sit on a small white plate in dark mode so dark logos stay visible.
+
+**The Text-Colour Split Rule.** A colour used both as a fill under white text and as text on a surface (brand, brand-deep, brand-mint, success, info, danger) has a `--text-color-*` twin: `text-brand` reads the light twin in dark mode, `bg-brand` keeps the fill. New tokens used both ways need the same pair.
+
 ## Typography
 
 **Display Font:** Rakkas (with Cairo, serif), shopfront only, loaded without preload

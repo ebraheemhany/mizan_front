@@ -12,7 +12,8 @@ import { cn } from '@/lib/utils';
 const BAR: Record<AgingBucketKey, string> = {
   notDue: 'bg-brand',
   d1_30: 'bg-[#dba35a]',
-  d31_60: 'bg-amber-800',
+  // dark: amber-800 turns light in dark mode (globals.css); burnt orange keeps the buckets getting hotter.
+  d31_60: 'bg-amber-800 dark:bg-[#b4621c]',
   d60plus: 'bg-danger',
 };
 

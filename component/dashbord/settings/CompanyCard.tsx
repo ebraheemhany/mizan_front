@@ -80,7 +80,7 @@ export default function CompanyCard() {
         >
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" className="size-full object-contain" />
+            <img src={logo} alt="" className="size-full object-contain dark:bg-white dark:p-1.5" />
           ) : (
             initial
           )}

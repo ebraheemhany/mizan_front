@@ -45,7 +45,7 @@ export default function PlanCard() {
   const num = (v: number) => format.number(v, { numberingSystem: 'latn' });
 
   return (
-    <div className="rounded-[24px] border border-line bg-white p-4 text-ink shadow-[0_12px_30px_rgba(14,24,48,0.06)]">
+    <div className="rounded-[24px] border border-line bg-surface p-4 text-ink shadow-[0_12px_30px_rgba(14,24,48,0.06)]">
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
           <Sparkles className="size-4" aria-hidden="true" />

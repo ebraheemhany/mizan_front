@@ -18,7 +18,7 @@ function PartyBlock({ label, party }: { label: string; party: QuoteParty }) {
       {logoUrl && (
         // A plain img: the logo comes from the API's origin and prints as is.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" className="mb-3 h-12 max-w-40 object-contain" />
+        <img src={logoUrl} alt="" className="mb-3 h-12 max-w-40 object-contain dark:rounded-lg dark:bg-white dark:p-1.5" />
       )}
       <p className="text-muted text-xs font-semibold">{label}</p>
       <p className="text-ink mt-1 text-base font-extrabold">{party.name}</p>

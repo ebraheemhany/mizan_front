@@ -49,7 +49,8 @@ export default async function MarketingLayout({
   // Lets the header and footer render statically (otherwise next-intl reads the request).
   setRequestLocale((await params).locale);
   return (
-    <>
+    // .landing: the marketing palette, type and spacing (globals.css)
+    <div className="landing">
       {/* Who is visiting is request data: only the header waits for it, the page stays static. */}
       <Suspense fallback={<Header signedIn={null} />}>
         <HeaderForVisitor />
@@ -58,7 +59,7 @@ export default async function MarketingLayout({
       <Footer />
       {/* Brings the sections in as they scroll into view. */}
       <ScrollReveal />
-    </>
+    </div>
   );
 }
 

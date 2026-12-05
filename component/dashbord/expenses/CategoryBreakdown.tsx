@@ -17,7 +17,8 @@ const BAR: Record<Key, string> = {
   salaries: 'bg-brand',
   rent: 'bg-info',
   purchases: 'bg-[#dba35a]',
-  marketing: 'bg-amber-800',
+  // dark: amber-800 turns light in dark mode (globals.css); a burnt orange keeps it apart from purchases.
+  marketing: 'bg-amber-800 dark:bg-[#b4621c]',
   utilities: 'bg-brand-mint',
   software: 'bg-muted',
 };
