@@ -119,10 +119,31 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   // The page's own "Get started" buttons follow it too (ForVisitor).
   useEffect(() => setVisitorSignedIn(signedIn), [signedIn]);
 
+  // Past the first 80px the bar gets smaller and darker.
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 80);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   const isArabic = locale === 'ar';
+  // Only the home page has the dark shutter behind the glass; elsewhere it is paper.
+  const solid = pathname !== '/';
 
   const navLinks = [
     { label: t('features'), href: '/#features' },
@@ -146,39 +167,35 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
   return (
     <header
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="shop-board sticky top-0 z-50 w-full text-white"
+      className="site-header w-full"
+      data-scrolled={scrolled ? '' : undefined}
+      data-solid={solid ? '' : undefined}
     >
-      {/* The board's bolts at both ends */}
-      <span aria-hidden="true" className="rivet start-2.5 top-1/2 -translate-y-1/2" />
-      <span aria-hidden="true" className="rivet end-2.5 top-1/2 -translate-y-1/2" />
-      <div className="relative mx-auto flex h-19 max-w-360 items-center justify-between px-9 sm:px-10 lg:px-12">
+      <div aria-hidden="true" className="site-header-bg" />
+      <div className="site-header-row mx-auto flex h-19 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Logo */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2"
+          className="site-header-logo flex shrink-0 items-center gap-2 rounded-lg"
           aria-label={t('logo')}
         >
-          <LogoMark light className="size-10" />
-          <span className="font-display text-[28px] leading-none text-white sm:text-[32px]">
+          <LogoMark light className="size-9" />
+          <span className="font-display text-[26px] leading-none text-white sm:text-[30px]">
             {t('logo')}
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-5 xl:flex 2xl:gap-8">
+        <nav className="hidden items-center gap-1 lg:flex xl:gap-3">
           {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="text-brand-mint rounded-md px-1 py-1 text-sm font-semibold whitespace-nowrap transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"
-            >
+            <Link key={link.label} href={link.href} className="site-nav-link">
               {link.label}
             </Link>
           ))}
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden shrink-0 items-center gap-2 xl:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <LanguageMenu
             locale={locale}
             label={t('changeLanguage')}
@@ -196,10 +213,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
             </Link>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold whitespace-nowrap text-white outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
-              >
+              <Link href="/login" className="btn-ghost h-10 px-4 text-sm">
                 {t('login')}
               </Link>
 
@@ -211,7 +225,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean | null
         </div>
 
         {/* Mobile & Tablet Menu */}
-        <div className="xl:hidden">
+        <div className="lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               type="button"

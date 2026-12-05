@@ -24,6 +24,8 @@ type Props = {
   registration: UseFormRegisterReturn;
   autoComplete?: string;
   strengthPassword?: string;
+  /** Extra classes for the input, e.g. a shorter height on the sign-up page. */
+  inputClassName?: string;
 };
 
 export default function PasswordField({
@@ -33,6 +35,7 @@ export default function PasswordField({
   registration,
   autoComplete = 'new-password',
   strengthPassword,
+  inputClassName,
 }: Props) {
   const t = useTranslations('Auth.register');
   const [show, setShow] = useState(false);
@@ -50,7 +53,10 @@ export default function PasswordField({
           autoComplete={autoComplete}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
-          className="h-12 rounded-btn border-line-strong bg-surface pe-11 shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10"
+          className={cn(
+            'h-12 rounded-btn border-line-strong bg-surface pe-11 shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10',
+            inputClassName,
+          )}
           {...registration}
         />
         <button

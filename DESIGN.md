@@ -229,6 +229,8 @@ A cobalt-enamel street palette on cool plaster, with one warm signal (sign yello
 
 **The Two Registers Rule.** Zinc, enamel finishes, felt, night and paint are shopfront materials. The dashboard uses canvas, surface, line, ink, the cobalt family and the status colours, nothing else.
 
+**The Landing Palette Rule.** The marketing pages (wrapped in `.landing`, globals.css) use their own tokens: `--blue-900` #0B1530 (dark grounds, header glass, night), `--blue-600` #1E40AF (primary), `--yellow-400` #F5B70A (CTA and highlights), `--paper` #F7F5F0 (a warm page instead of cold white), `--ink` #0F172A (text) and `--muted` #475569 (secondary text, AA on paper). Inside `.landing` the Tailwind colours (ink, body, muted, brand, sign, night, canvas, line) are remapped to them; the dashboard keeps the cool plaster palette. Dark grounds carry a 3% noise (`.lp-noise`); every interactive element gets a yellow focus ring between two dark rings.
+
 **The Way-In Rule.** Sign yellow is spent on the action that brings a visitor in (create account, or open the dashboard when signed in) and on small hung tags. If yellow appears on something that is not a way in or a hung tag, it is wrong.
 
 ### Dark mode (dashboard and account pages)
@@ -251,17 +253,19 @@ The workbench at night: the same tokens, redefined in `globals.css` for `html[da
 
 ### Hierarchy
 - **Display, painted** (Rakkas 400, min(19svh, 34vw), 1.1): the shop name painted on the hero shutter (and at clamp(96px, 9vw, 136px) on the auth shutter). Cobalt paint with a worn mask.
-- **Headline** (Rakkas 400, clamp(30px, 3.4vw, 44px), 1.4, balanced): every landing section h2. The CTA h2 goes to clamp(30px, 3.6vw, 46px) in white.
-- **Headline, plate** (Rakkas 400, clamp(24px, 2.4vw, 34px), 1.45, white): the hero h1 and auth panel plate titles. Kept to two lines in the hero.
-- **Title** (Rakkas 400, 24px / 26px at sm, snug): ledger row names, step titles, hanging shop-sign words (28px). Shop feature titles under each window switch to Cairo 800 at 18–20px.
+- **Headline** (Rakkas 400, clamp(1.75rem, 3.5vw, 2.75rem), 1.4, balanced; `.lp-h2`): every landing section h2, the hero interior h2 and the CTA h2 (white on night).
+- **Hero headline** (Rakkas 400, clamp(2.5rem, 6vw, 4.5rem) capped at 8.4svh, 1.32; `.hero-title`): the biggest thing on the first screen, sign-painted straight onto the shutter (no plate): one line per half of the sentence (it breaks at its comma), the first half white, the second ("no accounting experience needed") sign yellow, both with a hard painted shadow (0.045em down and to the side). In English the sentence flows as one (the yellow half carries on mid-line) at clamp(2.25rem, 4.4vw, 3.6rem), line-height 1.14, since Latin letters run wider. Auth panel plate titles keep Rakkas at clamp(24px, 2.4vw, 34px).
+- **Title** (Cairo 700–800, 18–20px): ledger row names, step titles, plan names, shop feature titles. Rakkas stays only on hanging sign words (28px), plates and the logo word.
 - **Painted line** (Cairo 800, max(15px, 2.4svh)): the one-line list painted under the hero name.
 - **Body** (Cairo 400, 15px / 32px line): running text; max 46–62ch. **Body lead** (18px / 36px) for the section intro next to a headline. Paragraph text is balanced or pretty-wrapped.
 - **Label** (Cairo 700, 12px / 24px): plate notes, table headers (bold, muted), hints, step badges.
-- **Price** (Cairo 900, 56px, tabular, LTR digits): letter-board prices, digits roll in.
+- **Price** (Cairo 800, 3rem, tabular; `.price-num`): a plain number on the price card with "ج.م / شهريًا" beside it at 14px. No rolling digits (they clipped).
 - **App title** (Cairo 800, 24px / 30px at sm): dashboard page titles. The dashboard never uses Rakkas or Ruqaa; its numbers are Cairo 800 tabular.
 
 ### Named Rules
-**The Sign-Painter Rule.** Rakkas is for shopfront headings and painted words only: h1/h2/h3, plate titles, sign words, the logo word. Never body, buttons, inputs or the dashboard. A Kufi heading face was tried and rejected; do not reintroduce it.
+**The Sign-Painter Rule.** Rakkas is for the big moments only: the hero h1, section h2s, sign words, plates and the logo word. Every h3, table row, plan name and step title is Cairo 700/800. Never body, buttons, inputs or the dashboard. A Kufi heading face was tried and rejected; do not reintroduce it.
+
+**The Western Digits Rule.** Every number on the landing is 0-9 with `font-variant-numeric: tabular-nums` (`.landing` sets it), in Arabic too: step numbers, prices, dashboard figures.
 
 **The Correction-Only Rule.** Aref Ruqaa appears only as the hand-painted word over a struck-out word (the credit sign). It is not a second display face.
 
@@ -270,10 +274,10 @@ The workbench at night: the same tokens, redefined in `globals.css` for `html[da
 ## Layout
 
 - **Containers:** sections sit in a 1152px column (max-w-6xl) with 16px gutters (24px from 640px). The header runs to 1440px, the feature street to 1280px.
-- **Rhythm:** sections pad 96px vertically (128px from 640px). Headline to content is 56–80px. Within a section, the headline sits at inline-start and the short intro paragraph aligns to its baseline at inline-end on large screens.
-- **Hero (two columns on the shutter):** a full-bleed stage, viewport height minus the 76px header (min 600px). From 1024px wide: the painted name, yellow swash and painted line sit centred in the reading-start half (right in Arabic), and a landscape enamel plate (max 576px, 40vw) sits centred in the other half; both are vertically centred on the same middle line. Below 1024px they stack: painted block on top, plate above the 30px rail with 16px side insets. The plate holds a Rakkas h1 (22–29px) and a 14px paragraph, both start-aligned across the full inner width, then one row with the yellow button and the note beside it (wrapping under it on phones). The 3D paint sizes itself to the room it has (it measures the plate).
-- **Hero scroll:** with motion, the section is 2.55 stage heights tall, the stage is sticky under the header, and the shutter opens over the first 68% of that scroll; the rest lets the shop interior (dashboard preview) be seen.
-- **Feature street:** from 1024px with motion, the street pins and scrolling walks sideways through six shops (400 / 440 / 372px widths repeating, 76px apart; direction follows the locale). Below 1024px or with reduced motion: a single column, then a 2-column grid from 640px.
+- **Rhythm:** every section pads `--section-y` = clamp(64px, 10vw, 128px) top and bottom (`.lp-section`); two sections in a row on the same paper share one padding (`.lp-section + .lp-section` has no top padding). Headline to content is 40–64px. Paragraphs are Cairo 15px (16px from 768px), line-height 1.8, `--muted`.
+- **Hero:** the glass header floats over a dark shutter box (`.hero-hood`); below it a full-bleed dark matte shutter (viewport height minus the 76px header, min 600px). The headline, swash and lead are painted on the shutter itself; the buttons and the note sit under them (`.hero-actions`). In 3D the painter (shutter-gl `copy`) measures every laid-out line of the page's own headline and lead (their fonts, starts and baselines) and paints the same lines in the same spots on the slats, so they roll up and bend over the coil letter by letter like the name; the page's text stays in place, invisible (`[data-gl] .hero-painted`), for readers, search and selection, and only the buttons and note lean back and fade at the coil. Without 3D or with reduced motion the HTML text is shown with a paint look: a mask lined up with the real slats (`--rib-h` / `--rib-y` from the shutter's geometry) dims it in every joint and groove, worn edges (`paint-worn`) and a brush wobble (SVG filters `#paint-wobble`). From 1024px the reading start (right in Arabic) carries the shop's painted emblem: the scale mark (as LogoMark) on a cobalt plate, the name under it in sign-painter lettering (cobalt with a white keyline and a hard shadow, word about 12% of the width, set out toward the edge so a wide gap of roughly 200px or more separates it from the headline), the yellow swash and the services line, about as tall as the headline block; the copy sits vertically centred at the reading end, out at the header's edge (80rem column) (max 50% / 640px, 42% / 580px in English; the emblem keeps to its own column, its word and line shrinking to fit, and every painted line is held to the width the page gave it), as wide as its longest headline line (the lead wraps to it, `contain: inline-size`). In 3D the paint carries a soft glow map so the white reads white and the cobalt stays bright on the dark zinc; the hero's wear is lighter than elsewhere. Below 1024px the copy sits above the rail and the name takes whatever room is left above it (none on short phones).
+- **Hero scroll:** with motion, the section is the header plus 2.4 shutter heights tall, the stage is sticky at the top, and the shutter rolls up over the first 75% of that scroll; the rest shows the shop interior (dashboard preview, vertically centred, no counter strip). "See the dashboard" scrolls to the open shop.
+- **Feature street:** from 1024px with motion the street pins under the header and scrolling the page walks you along it sideways (data-pinned); on short screens the shops scale down to fit the height (never below 0.6). Below 1024px or with reduced motion it is a swipe carousel (`scroll-snap-type: x mandatory`): shops 85% of the screen on phones (the next one peeks in), 360px from 640px. Both have a progress bar and ends that fade out (mask) only where more shops wait; the first shop aligns to the 72rem column and direction follows the locale. The section uses `overflow: clip`, never hidden (hidden stops the stage sticking).
 - **Breakpoints:** 640px (gutters, street grid), 768px (hero plate placement, 3-column steps), 1024px (two-column sections, pinned street, 3 price boards in a row), 1280px (full header nav; below it a side sheet).
 - **Direction:** logical properties throughout (inline-start/end, start/end offsets); wipes, the street walk and swing direction all flip with `dir`.
 - **Dashboard:** dense, card-based, page header with title at inline-start and actions wrapping beneath on phones.
@@ -319,29 +323,29 @@ The shopfront is lit like an object: enamel has a top highlight, a bottom bevel 
 ### Enamel Plate (signature)
 Three finishes: cobalt (default, white text, mint paragraph), white enamel (ink text, cobalt rule), sign yellow (ink text, ink rule); add the tight variant for small tags. Rivets in the corners. Used for the hero plate, auth panel plates, the street-name plate (with its Latin name under the Arabic, as on Cairo street signs), hanging shop signs, the "open" and "popular" tags, and the house-number ovals.
 
-### Shop Sign Board (header / navigation)
-The header is the shop's own cobalt sign: sticky, 76px, cobalt with a top-light gradient, a white inner rule inset 6px × 26px at 8px radius, and a rivet at each end. Logo plate (light variant) plus the name in Rakkas 28–32px. Nav links in Cairo 600 14px plate-mint, white on hover, white focus ring. Language menu as a translucent white chip with a yellow icon. One yellow sign button for the way in. Below 1280px a menu button opens a light side sheet (plaster/white world, cobalt buttons).
+### Glass Header (navigation)
+Sticky and translucent: `rgba(11,21,48,.6)` with a 12px backdrop blur and a hairline bottom border; on pages without the dark hero behind it, it starts darker. After 80px of scroll it shrinks to 64px and darkens, by transform and opacity only (its height in the page never changes, so nothing jumps). Logo plate (light variant) plus the name in Rakkas. From 1024px: three links (features, pricing, FAQ) in Cairo 600 14px, the language chip, a ghost "log in" and the yellow "start free". Below 1024px a menu button opens a light side sheet.
 
 ### Zinc Shutter and Painted Lettering (signature)
-A real 3D shutter (three.js, lazy-loaded) that rolls up around its coil as the visitor scrolls, with the name and line painted on the slats and bending over the coil; the enamel plate leans back and fades as it reaches the coil. A padlock on the rail unlocks on the first scroll; a small "scroll down" hint fades out. Fallback: a CSS slat gradient with the same painting (worn-paint mask) that slides up instead of rolling; the two crossfade in 0.5s. Inside: night-blue wall, warm lamp light, the dashboard preview tilting up into place, a counter edge, and a yellow "open" tag that swings once. The auth side panels reuse the flat CSS shutter with the painted name and swash.
+A real 3D shutter (three.js, lazy-loaded) that rolls up around its coil as the visitor scrolls. In the hero it is the dark variant (`dark: true` in shutter-gl: dark dull zinc, flatter ribs, softer light, dark coil) with the name and line painted at the reading end; the painted headline and lead bend over the coil like the name, and the buttons lean back and fade as they reach it. A padlock on the rail bobs gently, then shakes and unlocks on the first scroll; a small "scroll down" hint fades out. Fallback: `.shutter-css--dark` (dark grey slats with fine horizontal lines) with the same painting, sliding up instead of rolling; the two crossfade in 0.5s. Inside: night-blue wall, warm lamp light, the dashboard preview tilting up into place (count-up figures, bars rising one after another, a ≤4° tilt under the mouse and a soft blue glow behind), and a yellow "open" tag that swings in, then sways gently. The auth side panels and the closing scene keep the light zinc.
 
-### Letter-Board Price Boards
-Three boards, kept as three for clarity, each hung from a hook and wire: plan name, rolling price in 56px Cairo 900 with the period, description, then features with yellow `+` markers above a faint divider. Each line of white letters is tilted a fraction of a degree (−0.6° to 0.5°) as if placed by hand. The featured board sits 24px higher, carries a yellow "popular" tag rotated 3°, and gets the sign button; the others get the enamel button.
+### Price Cards
+Three clean white cards side by side from 1024px (stacked, max 36rem, below). Each has a head with the plan name (Cairo 800) on a very faint shutter-rib texture, the price (`.price-num`) with its period, the description, features with small blue check discs (15px), and the button inside the card at the bottom. The recommended plan ("احترافي") is the strongest: 2px sign-yellow frame with a soft yellow halo, scale 1.05, a yellow-tinted head and the yellow "most chosen" tag, and the yellow sign button ("اشترك الآن"). Free gets "ابدأ مجانًا" and business "تواصل معنا" (WhatsApp), both cobalt enamel buttons; no plan may look grey or disabled. Signed in, every button reads "إدارة اشتراكك". No monthly/yearly toggle until yearly prices exist.
 
 ### Hanging Signs and the Street
-Each feature is a shop: an iron bracket, a sign on two chains (cycling cobalt, yellow, white enamel), a shop front with zinc box or striped awning, a lit window playing a one-time product scene, glass reflection, sill, and a title plus description below in Cairo. Signs swing with scroll velocity on a damped spring (max ±11°). The street ends on the black-and-white curb.
+Each feature is a shop: an iron bracket, a sign on two chains (cycling cobalt, yellow, white enamel), a shop front with zinc box or striped awning, a lit window playing a one-time product scene when most of it is in view, glass reflection, sill, and a title plus description below in Cairo. Signs trail behind as the street scrolls (damped spring, max ±10°) and drift a little faster than their shop as the page scrolls (parallax 14px vs 6px). On hover the awning drops a little, the sign swings and the window scene rises 6px. The street name plate hangs on the corner wall as the first thing in the street, beside the first shop, level with the middle of the shop windows (240px wide when pinned); the street ends on the black-and-white curb.
 
 ### Credit Sign
-A white enamel sign hung from a steel bar on chains, swaying gently (7s, ±0.7°). When it scrolls in, a deep-cobalt stroke strikes the red word and the correction is painted over it in Aref Ruqaa, wiping in reading direction. Below it, a ruled ledger (line-strong rows) compares the notebook with Mizan, Mizan's column marked by small cobalt check discs.
+A white enamel sign hung from a steel bar on chains, swaying gently (7s, ±0.7°). When it scrolls in, a red stroke draws itself across the red word (stroke-dashoffset) and the correction is written over it in Aref Ruqaa, wiping in reading direction. Below it the comparison: "in the notebook" is a ruled notebook page (blue lines, red margin at the reading start) with each entry handwritten in Aref Ruqaa grey and lightly crossed out in pen; "in Mizan" is a clean white card with blue check discs. Row names are Cairo 700. From 768px the page and the card each run behind all rows (subgrid); on phones each row is its own card with before above after.
 
 ### House-Number Steps
-Oval cobalt plates with Rakkas numerals in the locale's digits (Arabic-Indic in Arabic), title and short text centred beneath from 768px.
+Oval enamel plates with Rakkas numerals in Western digits, joined by a road (dashed track plus a blue line that draws itself with the scroll, StepsRoad). A plate is pale until the line reaches it, then turns cobalt with a warm glow. From 768px: three columns, a gentle wave between the plates, title (Cairo 700) and text (15px+) centred beneath; on phones the plates run down the start side with a straight line and the text beside them.
 
 ### Evening CTA
-Night gradient with a warm glow, the shop's white light box (logo plus name in cobalt) that flickers on in steps, a white Rakkas headline, mint subline, the sign button, and the shop front below with its shutter coming halfway down, ending on the curb.
+Night gradient with a warm glow and faint noise, the shop's white light box (logo plus name in cobalt) that flickers on in steps, a white Rakkas headline, light subline, the sign button, and the shop at closing time below: the box files on the shelves lift and show a one-line tooltip on hover or focus, the clock runs, the screen's revenue counts up. The same 3D shutter stays up while the shop is in view and comes all the way down over the last stretch of the page ("your books are safe until morning"), ending on the curb.
 
 ### FAQ
-A ruled accordion (line-strong top and row borders), questions Cairo 700 16–18px with a cobalt chevron, answers body text to 62ch. The heading column is sticky on large screens.
+A ruled accordion (line-strong borders), questions Cairo 700 16–18px in ink, a round + that turns into × (rotates 45°), answers body text to 62ch opening smoothly (grid-template-rows); a closed answer is inert. From 1024px the heading column is sticky with "another question? message us on WhatsApp" and a WhatsApp button under it.
 
 ### Cards / Containers (dashboard)
 - **Corner Style:** 18px.
@@ -364,10 +368,10 @@ Full pills, soft fill with deep text: paid/accepted in green, overdue/failed in 
 ### Do:
 - **Do** write every line plain and literal in simple Modern Standard Arabic (English mirrors it): say what the product does in concrete terms.
 - **Do** set shopfront headings in Rakkas and everything read in sentences in Cairo (Inter for English).
-- **Do** keep the hero in two columns on the 3D shutter from 1024px (painted name with swash and line in the reading-start half, plate in the other, same vertical centre), stacked below that, with the plate landscape (max 576px): full-width start-aligned headline and paragraph, button and note on one row.
-- **Do** keep the header as the shop's cobalt sign board with its inner rule and end rivets.
+- **Do** keep the hero headline the biggest, clearest thing on the first screen at every size, painted on the dark shutter (rolling over the coil with the slats in 3D), with the painted emblem (mark and name) beside it at the reading start.
+- **Do** keep the header a translucent dark glass bar that shrinks and darkens after 80px, with no layout shift.
 - **Do** give every enamel plate its inner rule, rivets and the enamel shadow; pick cobalt, white or yellow finish.
-- **Do** keep pricing as three letter boards side by side, featured one raised with the yellow tag.
+- **Do** keep pricing as three clean cards with the recommended one framed in yellow, scaled up and tagged, and every button inside its card.
 - **Do** label demo names and amounts in product scenes as illustrative.
 - **Do** colour paid and accepted money success green in every badge, scene and summary.
 - **Do** render every page statically complete; motion only enhances it after load.
@@ -377,7 +381,7 @@ Full pills, soft fill with deep text: paid/accepted in green, overdue/failed in 
 ### Don't:
 - **Don't** use metaphors, wordplay or slogans in copy; the visual world carries the character.
 - **Don't** reintroduce a Kufi heading face or put Rakkas in the dashboard, body text, buttons or inputs.
-- **Don't** add chipped-enamel decoration to other plates. The hero plate alone is aged (component/landing/PlateWear.tsx + .enamel--aged): one outer corner chipped to dark steel with a rust edge and a hairline crack along the top border, a rust bloom round one bottom rivet, duller gloss. Wear never crosses the text.
+- **Don't** put the hero headline on a plate or card again (tried and dropped in the 2026-12 redesign: too heavy on the shutter), and don't add chipped or rusted decoration to enamel plates.
 - **Don't** invent testimonials, customer logos, usage numbers or press.
 - **Don't** bring zinc, enamel, felt, paint or night scenes into the dashboard; it inherits tokens only.
 - **Don't** use brand cobalt for paid status, or red paint for errors.

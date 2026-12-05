@@ -1,9 +1,10 @@
 // component/landing/ClosingShutter.tsx
 // The closing section's shopfront: the same real 3D shutter as the opening, at night, with
-// the shop's name painted on it (seen whole once it is down). It stays up while the lit shop (`children`: the counter and its screen) comes into
-// view, then comes all the way down as you reach the end of the page: the shop closes for the
-// night. The light spilling onto the pavement fades with it (--open on the wrapper). With
-// "reduce motion" or without WebGL, a flat CSS shutter hangs half down so the shop still shows.
+// the shop's name painted on it (seen whole once it is down). It stays up while the lit shop
+// (`children`) is in view, so its files can be pointed at, then comes all the way down over
+// the last stretch of the page: the shop closes for the night, closing the story the hero
+// opened. The light spilling onto the pavement fades with it (--open on the wrapper). With
+// "reduce motion" or without WebGL, a flat CSS shutter hangs at the top so the shop still shows.
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -11,9 +12,8 @@ import type { Shutter } from './shutter-gl';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** Where the shopfront's top is (share of the screen height) when it starts and ends closing. */
-const START = 0.58;
-const END = 0.2;
+/** The shutter comes down over this much of the page's last scroll (px, at most 40% of the screen). */
+const CLOSE_RANGE = 380;
 
 export default function ClosingShutter({
   rtl,
@@ -52,8 +52,10 @@ export default function ClosingShutter({
       px += (tx - px) * 0.06;
       const r = front.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Up while the shop comes into view, then all the way down by the end of the page
-      const t = smooth(clamp((START * vh - r.top) / ((START - END) * vh), 0, 1));
+      // Up while the shop is in view, then all the way down by the very end of the page
+      const left = document.documentElement.scrollHeight - (window.scrollY + vh);
+      const range = Math.min(CLOSE_RANGE, vh * 0.4);
+      const t = smooth(clamp(1 - left / range, 0, 1));
       const p = 1 - t;
       front.parentElement?.style.setProperty('--open', p.toFixed(3));
       if (inside) {
@@ -131,14 +133,18 @@ export default function ClosingShutter({
   }, [rtl, word, line]);
 
   return (
-    <div ref={frontRef} aria-hidden="true" className="cta-front">
+    <div ref={frontRef} className="cta-front">
       <div className="cta-inside">{children}</div>
-      <div className={`cta-shutter shutter-css transition-opacity duration-500 ${ready ? 'opacity-0' : ''}`}>
+      <div
+        aria-hidden="true"
+        className={`cta-shutter shutter-css pointer-events-none transition-opacity duration-500 ${ready ? 'opacity-0' : ''}`}
+      >
         <div className="shutter-rail absolute inset-x-0 bottom-0 h-[30px]" />
       </div>
       <canvas
         ref={canvasRef}
-        className={`absolute inset-0 size-full transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 size-full transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
   );

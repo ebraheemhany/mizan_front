@@ -1,7 +1,8 @@
 // component/WhyMizan.tsx
 // "Credit forbidden, no hard feelings": the sign every Egyptian shop hangs. When it scrolls
-// in, "forbidden" is struck out and "allowed" painted over it by hand; under it, the three
-// places the credit notebook fails and what Mizan does instead.
+// in, "forbidden" is struck out with a red stroke and "allowed" written over it by hand;
+// under it, the three places the credit notebook fails (on ruled notebook paper, in pen,
+// lightly crossed out) and what Mizan does instead (on a clean card).
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import TiltSign from './landing/TiltSign';
@@ -12,12 +13,9 @@ export default function WhyMizan() {
   const t = useTranslations('WhyMizan');
 
   return (
-    <section
-      id="why"
-      className="relative overflow-hidden px-4 py-24 sm:px-6 sm:py-32"
-    >
+    <section id="why" className="lp-section relative overflow-hidden">
       <div className="mx-auto max-w-6xl">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           {/* The sign, hanging from its bar */}
           <figure
             role="img"
@@ -50,16 +48,17 @@ export default function WhyMizan() {
                     {t('signBefore')}{' '}
                     <span className="relative inline-block">
                       <span className="text-paint">{t('signStruck')}</span>
+                      {/* The red stroke draws itself across the word */}
                       <svg
-                        className="strike pointer-events-none absolute inset-x-[-8%] top-[38%] h-[36%] w-[116%] overflow-visible"
+                        className="strike pointer-events-none absolute inset-x-[-10%] top-[36%] h-[40%] w-[120%] overflow-visible"
                         viewBox="0 0 200 40"
                         preserveAspectRatio="none"
                       >
                         <path
                           d="M6 30C52 20 104 26 196 8"
                           pathLength={1}
-                          stroke="#17388a"
-                          strokeWidth="7"
+                          stroke="#9f1d14"
+                          strokeWidth="8"
                           strokeLinecap="round"
                           fill="none"
                           strokeDasharray="1"
@@ -79,52 +78,49 @@ export default function WhyMizan() {
 
           <div>
             <div data-reveal="wipe">
-              <h2 className="font-display text-ink text-[clamp(30px,3.4vw,44px)] leading-[1.4] text-balance">
-                {t('title')}
-              </h2>
+              <h2 className="lp-h2">{t('title')}</h2>
             </div>
-            <p
-              data-reveal="rise"
-              className="text-body mt-6 max-w-[56ch] text-base leading-8 text-pretty sm:text-lg sm:leading-9"
-            >
+            <p data-reveal="rise" className="lp-text mt-5 max-w-[56ch] md:text-lg">
               {t('description')}
             </p>
           </div>
         </div>
 
-        {/* Notebook vs Mizan, as a ruled ledger */}
-        <div className="mt-20 sm:mt-28">
-          <div className="text-muted hidden grid-cols-[0.7fr_1fr_1fr] gap-10 pb-3 text-sm font-bold md:grid">
-            <span />
-            <span>{t('beforeLabel')}</span>
-            <span className="text-brand">{t('afterLabel')}</span>
-          </div>
-          <ul className="border-line-strong border-t">
+        {/* Notebook vs Mizan. From 768px: a ruled notebook page and a clean card side by side,
+            each spanning all rows (drawn behind them); on phones each row is its own card. */}
+        <div className="ledger mt-14 sm:mt-20">
+          <div aria-hidden="true" className="ledger-paper-bg notebook" />
+          <div aria-hidden="true" className="ledger-card-bg" />
+          <p className="ledger-head ledger-head--before">{t('beforeLabel')}</p>
+          <p className="ledger-head ledger-head--after">{t('afterLabel')}</p>
+          <ul className="ledger-list">
             {ROWS.map((key) => (
-              <li
-                key={key}
-                data-reveal="rise"
-                className="border-line-strong grid gap-3 border-b py-7 md:grid-cols-[0.7fr_1fr_1fr] md:gap-10 md:py-9"
-              >
-                <h3 className="font-display text-ink text-2xl leading-snug sm:text-[26px]">
-                  {t(`rows.${key}.name`)}
-                </h3>
-                <p className="text-body text-[15px] leading-8">
-                  <span className="text-muted me-2 text-xs font-bold md:hidden">
-                    {t('beforeLabel')}:
-                  </span>
-                  {t(`rows.${key}.before`)}
-                </p>
-                <p className="text-ink flex gap-3 text-[15px] leading-8 font-semibold">
-                  <span className="bg-brand mt-1.5 flex size-5 shrink-0 items-center justify-center rounded-full text-white">
-                    <Check
+              <li key={key} data-reveal="rise" className="ledger-row">
+                <h3 className="ledger-name">{t(`rows.${key}.name`)}</h3>
+                <div className="ledger-before notebook">
+                  <span className="ledger-mobile-label">{t('beforeLabel')}</span>
+                  <p className="ledger-pen">
+                    {t(`rows.${key}.before`)}
+                    {/* a light pen stroke crossing out the old way */}
+                    <svg
                       aria-hidden="true"
-                      className="size-3"
-                      strokeWidth={3}
-                    />
-                  </span>
-                  <span>{t(`rows.${key}.after`)}</span>
-                </p>
+                      className="ledger-strike"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                    >
+                      <path d="M2 74C34 62 66 48 98 30" pathLength={1} strokeDasharray="1" />
+                    </svg>
+                  </p>
+                </div>
+                <div className="ledger-after">
+                  <span className="ledger-mobile-label text-brand">{t('afterLabel')}</span>
+                  <p className="text-ink flex gap-3 text-[15px] leading-[1.8] font-semibold md:text-base">
+                    <span className="bg-brand mt-1 flex size-5 shrink-0 items-center justify-center rounded-full text-white">
+                      <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+                    </span>
+                    <span>{t(`rows.${key}.after`)}</span>
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

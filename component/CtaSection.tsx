@@ -30,10 +30,10 @@ export default function CtaSection() {
   const locale = useLocale();
 
   return (
-    <section className="on-dark bg-night relative overflow-hidden px-4 pt-24 sm:px-6 sm:pt-32">
+    <section className="on-dark bg-night lp-noise relative overflow-hidden px-4 pt-(--section-y) sm:px-6">
       <div aria-hidden="true" className="cta-dusk absolute inset-0" />
 
-      <div className="relative mx-auto max-w-3xl text-center">
+      <div className="relative z-1 mx-auto max-w-3xl text-center">
         {/* The light box over the door */}
         <div data-reveal="lamp" className="cta-lamp mx-auto w-fit">
           <div className="lightbox flex items-center gap-3 px-7 py-3.5">
@@ -44,13 +44,11 @@ export default function CtaSection() {
           </div>
         </div>
 
-        <h2 className="font-display mt-12 text-[clamp(30px,3.6vw,46px)] leading-[1.4] text-balance text-white">
-          {t('title')}
-        </h2>
-        <p className="text-brand-mint mx-auto mt-4 max-w-xl text-base leading-8 sm:text-lg">
+        <h2 className="lp-h2 mt-10 text-white">{t('title')}</h2>
+        <p className="mx-auto mt-4 max-w-xl text-base leading-[1.8] text-[#cbd5e1] sm:text-lg">
           {t('subtitle')}
         </p>
-        <div className="mt-9 flex justify-center">
+        <div className="mt-8 flex justify-center">
           <ForVisitor
             guest={<CtaLink href="/register" label={t('buttonText')} />}
             member={<CtaLink href="/dashboard" label={t('memberButton')} />}
@@ -59,7 +57,7 @@ export default function CtaSection() {
       </div>
 
       {/* The shopfront at night: the shutter comes down, the shop is still lit inside */}
-      <div className="relative mx-auto mt-20 max-w-5xl">
+      <div className="relative z-1 mx-auto mt-14 max-w-5xl sm:mt-16">
         <ClosingShutter
           rtl={rtlLocales.includes(locale)}
           word={th('logo')}
@@ -70,7 +68,7 @@ export default function CtaSection() {
         {/* Shop light spilling onto the pavement under the shutter */}
         <div aria-hidden="true" className="cta-spill" />
       </div>
-      <div aria-hidden="true" className="street-curb relative -mx-4 sm:-mx-6" />
+      <div aria-hidden="true" className="street-curb relative z-1 -mx-4 sm:-mx-6" />
     </section>
   );
 }

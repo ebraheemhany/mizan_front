@@ -1,14 +1,12 @@
 // component/PricingCard.tsx
-// The plans on the black felt price boards every juice shop and koshary place hangs: white
-// plastic letters pressed into the grooves by hand, prices rolling in like a counter.
+// The three plans on clean light cards. The price is a plain, large number; the recommended
+// plan is raised, framed in sign yellow and carries the "most chosen" tag. The shutter's
+// ribs survive only as a faint texture at the top of each card.
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { CONTACT, WHATSAPP_URL } from '@/lib/site';
 import ForVisitor from './ForVisitor';
-import RollNumber from './landing/RollNumber';
-
-/** Hand-placed letters never sit perfectly straight. */
-const TILT = [-0.6, 0.35, -0.25, 0.5, -0.4, 0.2];
-const tilt = (i: number) => ({ transform: `rotate(${TILT[i % TILT.length]}deg)` });
 
 type Plan = {
   key: string;
@@ -18,6 +16,8 @@ type Plan = {
   description: string;
   features: string[];
   button: string;
+  /** Where a visitor goes: sign up, or talk to us (the business plan). */
+  action: 'register' | 'contact';
   featured?: boolean;
 };
 
@@ -39,6 +39,7 @@ export default function PricingCard() {
       description: t('freeDescription'),
       features: list('freeFeature'),
       button: t('freeButton'),
+      action: 'register',
     },
     {
       key: 'professional',
@@ -48,6 +49,7 @@ export default function PricingCard() {
       description: t('professionalDescription'),
       features: list('proFeature'),
       button: t('professionalButton'),
+      action: 'register',
       featured: true,
     },
     {
@@ -58,77 +60,81 @@ export default function PricingCard() {
       description: t('description'),
       features: list('feature'),
       button: t('buttonText'),
+      action: 'contact',
     },
   ];
 
-  /** Signed in, a plan's button leads to the subscription in the settings instead of signing up. */
-  const planButton = (className: string, label: string) => (
-    <ForVisitor
-      guest={
+  const contactHref = WHATSAPP_URL || (CONTACT.email ? `mailto:${CONTACT.email}` : '/register');
+
+  /** Signed in, every plan's button leads to the subscription in the settings instead. */
+  const planButton = (plan: Plan) => {
+    const className = `${plan.featured ? 'btn-sign' : 'btn-enamel'} w-full px-5 py-3.5 text-base`;
+    const guest =
+      plan.action === 'contact' ? (
+        <a
+          href={contactHref}
+          className={className}
+          {...(contactHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {plan.button}
+        </a>
+      ) : (
         <Link href="/register" className={className}>
-          {label}
+          {plan.button}
         </Link>
-      }
-      member={
-        <Link href="/settings#subscription" className={className}>
-          {t('memberButton')}
-        </Link>
-      }
-    />
-  );
+      );
+    return (
+      <ForVisitor
+        guest={guest}
+        member={
+          <Link href="/settings#subscription" className={className}>
+            {t('memberButton')}
+          </Link>
+        }
+      />
+    );
+  };
 
   return (
-    <section id="pricing" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32">
+    <section id="pricing" className="lp-section scroll-mt-20">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div data-reveal="wipe">
-            <h2 className="font-display text-ink text-[clamp(30px,3.4vw,44px)] leading-[1.4] text-balance">
-              {t('heading')}
-            </h2>
+            <h2 className="lp-h2">{t('heading')}</h2>
           </div>
-          <p className="text-body max-w-sm text-base leading-8">{t('subheading')}</p>
+          <p className="lp-text max-w-sm">{t('subheading')}</p>
         </div>
 
-        <div className="mt-14 grid items-start gap-12 lg:mt-20 lg:grid-cols-3 lg:gap-8">
+        <div className="mx-auto mt-12 grid max-w-xl items-stretch gap-6 lg:mt-16 lg:max-w-none lg:grid-cols-3 lg:gap-7">
           {plans.map((plan) => (
-            <article key={plan.key} data-reveal="rise" className={`flex flex-col ${plan.featured ? 'lg:-mt-6' : ''}`}>
-              <div className="relative">
-                {/* The hook and wire it hangs from */}
-                <svg aria-hidden="true" className="mx-auto block h-8 w-32" viewBox="0 0 128 32">
-                  <circle cx="64" cy="4" r="3.5" fill="#5f6983" />
-                  <path d="M64 4L14 32M64 4l50 28" stroke="#5f6983" strokeWidth="1.3" fill="none" />
-                </svg>
-                <div className={`letterboard relative px-6 pt-6 pb-7 sm:px-7 ${plan.featured ? 'lg:pb-10' : ''}`}>
-                  {plan.featured && (
-                    <span className="enamel enamel--sign enamel--tight absolute -top-4 end-5 rotate-3 px-3.5 py-1.5 text-xs font-extrabold">
-                      {t('popular')}
-                    </span>
-                  )}
-                  <p className="lb-letter text-lg font-bold" style={tilt(0)}>
-                    {plan.name}
-                  </p>
-                  <p className="lb-letter mt-3 flex items-end gap-2" style={tilt(1)}>
-                    <RollNumber value={plan.price} className="text-[56px] font-black" />
-                    <span className="pb-1.5 text-sm font-semibold">{plan.period}</span>
-                  </p>
-                  <p className="lb-letter mt-3 min-h-14 text-sm leading-7 opacity-85" style={tilt(2)}>
-                    {plan.description}
-                  </p>
-                  <ul className="mt-4 space-y-2.5 border-t border-white/10 pt-5">
-                    {plan.features.map((feature, i) => (
-                      <li key={feature} className="lb-letter flex gap-2.5 text-[15px] leading-7" style={tilt(i + 3)}>
-                        <span aria-hidden="true" className="text-sign font-black">+</span>
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="mt-6">
-                {planButton(
-                  `${plan.featured ? 'btn-sign' : 'btn-enamel'} w-full px-5 py-3.5 text-base`,
-                  plan.button,
+            <article
+              key={plan.key}
+              data-reveal="rise"
+              className={`price-card ${plan.featured ? 'price-card--featured' : ''}`}
+            >
+              <div className="price-head">
+                <h3 className="text-ink text-xl leading-tight font-extrabold">{plan.name}</h3>
+                {plan.featured && (
+                  <span className="price-badge enamel enamel--sign enamel--tight">{t('popular')}</span>
                 )}
+              </div>
+              <div className="flex flex-1 flex-col px-6 pt-5 pb-6 sm:px-7">
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="price-num">{plan.price}</span>
+                  <span className="text-muted text-sm font-semibold">{plan.period}</span>
+                </p>
+                <p className="lp-text mt-2 lg:min-h-[3.6em]">{plan.description}</p>
+                <ul className="border-line mt-5 space-y-3 border-t pt-5">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="text-ink-2 flex gap-2.5 text-[15px] leading-[1.7]">
+                      <span className="bg-brand-soft text-brand mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
+                        <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+                      </span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto pt-7">{planButton(plan)}</div>
               </div>
             </article>
           ))}

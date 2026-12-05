@@ -64,12 +64,12 @@ export default function LoginForm() {
   }
 
   const inputClass =
-    'h-12 rounded-btn border-line-strong bg-surface shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10';
+    'h-11 rounded-btn border-line-strong bg-surface shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10';
 
   return (
     <GoogleSignIn remember={remember}>
-    <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8" noValidate>
-      <FieldGroup className="gap-5">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5" noValidate>
+      <FieldGroup className="gap-4">
         {/* Email */}
         <Controller
           name="email"
@@ -179,11 +179,11 @@ export default function LoginForm() {
         )}
 
         {/* Actions */}
-        <div className="space-y-3 pt-1">
+        <div>
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-btn bg-brand hover:bg-brand/90 h-12 w-full font-bold text-white shadow-sm transition hover:-translate-y-0.5"
+            className="rounded-btn bg-brand hover:bg-brand/90 h-11 w-full font-bold text-white shadow-sm transition hover:-translate-y-0.5"
           >
             {isSubmitting ? (
               <>
@@ -196,7 +196,7 @@ export default function LoginForm() {
           </Button>
         </div>
 
-        <p className="text-muted pt-2 text-center text-sm">
+        <p className="text-muted text-center text-sm">
           {t('noAccount')}{' '}
           <Link
             href="/register"

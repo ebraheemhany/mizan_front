@@ -22,25 +22,25 @@ export default function AuthShowcase() {
 
   return (
     <AuthShutter>
-      <div className="enamel max-w-lg px-8 py-8">
+      <div className="enamel max-w-lg px-7 py-6">
         <span aria-hidden="true" className="rivet start-3 top-3" />
         <span aria-hidden="true" className="rivet end-3 top-3" />
         <span aria-hidden="true" className="rivet start-3 bottom-3" />
         <span aria-hidden="true" className="rivet end-3 bottom-3" />
-        <h2 className="font-display text-[clamp(26px,2.4vw,34px)] leading-[1.45] text-balance text-white">
+        <h2 className="font-display text-[clamp(22px,2.1vw,30px)] leading-[1.4] text-balance text-white">
           {t('title')}
         </h2>
-        <p className="text-brand-mint mt-3 text-[15px] leading-8">{t('subtitle')}</p>
+        <p className="text-brand-mint mt-2 text-sm leading-7">{t('subtitle')}</p>
       </div>
 
-      <ul className="mt-auto space-y-4 pt-10">
+      <ul className="mt-auto space-y-3 pt-6">
         {notes.map((note, i) => (
           <li
             key={note.key}
             className="sway relative"
             style={{ animationDelay: `${-i * 2.3}s`, animationDuration: `${6 + i}s` }}
           >
-            <div className="enamel enamel--white enamel--tight text-ink flex items-center justify-between gap-4 px-5 py-4">
+            <div className="enamel enamel--white enamel--tight text-ink flex items-center justify-between gap-4 px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${note.tone}`}>
                   {note.icon}

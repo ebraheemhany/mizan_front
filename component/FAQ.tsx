@@ -1,43 +1,43 @@
 // component/FAQ.tsx
+// Two columns from 1024px: the heading and "another question? message us on WhatsApp" stay
+// in view at the start side while the questions run beside them.
+import { MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-const ITEMS = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
+import { WHATSAPP_URL } from '@/lib/site';
+import FaqAccordion from './landing/FaqAccordion';
 
 export default function FAQ() {
   const t = useTranslations('FAQ');
+  // Every q1, q2… the messages have, in order.
+  const items: { id: string; q: string; a: string }[] = [];
+  for (let i = 1; t.has(`items.q${i}.q`); i++) {
+    items.push({ id: `q${i}`, q: t(`items.q${i}.q`), a: t(`items.q${i}.a`) });
+  }
 
   return (
-    <section id="faq" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32">
+    <section id="faq" className="lp-section scroll-mt-20">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <div data-reveal="wipe" className="lg:sticky lg:top-32 lg:self-start">
-          <h2 className="font-display text-ink text-[clamp(30px,3.4vw,44px)] leading-[1.4] text-balance">
-            {t('title')}
-          </h2>
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <div data-reveal="wipe">
+            <h2 className="lp-h2">{t('title')}</h2>
+          </div>
+          {WHATSAPP_URL && (
+            <div className="mt-6">
+              <p className="text-ink text-base font-bold">{t('more')}</p>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-whatsapp mt-3 px-5 py-3 text-[15px]"
+              >
+                <MessageCircle aria-hidden="true" className="size-5" />
+                {t('whatsapp')}
+              </a>
+            </div>
+          )}
         </div>
 
-        <Accordion defaultValue={['q1']} className="border-line-strong border-t">
-          {ITEMS.map((key) => (
-            <AccordionItem
-              key={key}
-              value={key}
-              data-reveal="rise"
-              className="border-line-strong border-b"
-            >
-              <AccordionTrigger className="text-ink [&_svg]:text-brand min-h-18 py-6 text-start text-base leading-8 font-bold hover:no-underline sm:text-lg">
-                {t(`items.${key}.q`)}
-              </AccordionTrigger>
-              <AccordionContent className="text-body max-w-[62ch] pb-7 text-[15px] leading-8 sm:text-base sm:leading-9">
-                {t(`items.${key}.a`)}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <FaqAccordion items={items} />
       </div>
     </section>
   );

@@ -762,7 +762,9 @@
     "rights": "© 2026 Mizan. All rights reserved.",
     "email": "Email",
     "phone": "Phone",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "whatsapp": "WhatsApp",
+    "whatsappCta": "Message us on WhatsApp"
   },
   "CTA": {
     "title": "Start using Mizan for free",
@@ -779,7 +781,7 @@
     "professionalPrice": "299",
     "professionalPeriod": "EGP / month",
     "professionalDescription": "For small and medium businesses that need full control.",
-    "professionalButton": "Choose this plan",
+    "professionalButton": "Subscribe now",
     "free": "Free",
     "freePrice": "0",
     "freePeriod": "EGP / month",
@@ -793,7 +795,7 @@
     "feature2": "Up to 50 users",
     "feature3": "The highest assistant and receipt-reading limits",
     "feature4": "Priority support",
-    "buttonText": "Choose this plan",
+    "buttonText": "Contact us",
     "memberButton": "Manage your plan",
     "proFeature1": "Up to 10 users",
     "proFeature2": "Unlimited invoices",
@@ -927,7 +929,8 @@
   "Hero": {
     "title": "Simple accounting for your business, no accounting experience needed.",
     "description": "Invoices that reach customers on WhatsApp, payments and cheques recorded on time, expenses read from a receipt photo. The bookkeeping writes itself in the background.",
-    "primaryCta": "Open a free account",
+    "primaryCta": "Start free",
+    "secondaryCta": "See the dashboard",
     "memberCta": "Open your dashboard",
     "note": "No card needed · The free plan never expires",
     "paintedLine": "Invoices · Collections · Expenses · Payroll",
@@ -978,6 +981,8 @@
 },
 "FAQ": {
   "title": "Frequently asked questions",
+  "more": "Have another question?",
+  "whatsapp": "Message us on WhatsApp",
   "items": {
     "q1": {
       "q": "Do I need accounting knowledge to use Mizan?",
@@ -998,6 +1003,14 @@
     "q5": {
       "q": "How secure is my financial data?",
       "a": "We take your data security seriously: connections are encrypted, access is controlled by permissions, and each company's data is kept separate from others."
+    },
+    "q6": {
+      "q": "Can I bring my data over from Excel?",
+      "a": "Yes. You can import customers and items in one go from a CSV file saved from Excel, and export your data in the same format at any time."
+    },
+    "q7": {
+      "q": "Is there a mobile app?",
+      "a": "Mizan works straight from your phone’s browser with nothing to install, and the dashboard is built to be used on a phone. On a computer you can also download the Mizan desktop app."
     }
   }
 },
@@ -5246,7 +5259,18 @@
       "n3": "Payroll at month end"
     },
     "receipt": "Receipt",
-    "shutterLine": "Your books are kept safe until morning"
+    "shutterLine": "Your books are kept safe until morning",
+    "shelf": "Mizan’s files on the shelf",
+    "tips": {
+      "invoices": "VAT invoices that reach the customer on WhatsApp.",
+      "expenses": "Expenses recorded from a receipt photo.",
+      "payroll": "Payroll with attendance and advances, and a bank transfer file.",
+      "taxes": "VAT worked out on every invoice and expense.",
+      "customers": "A statement for every customer in one click.",
+      "suppliers": "What you owe each supplier, with their expenses.",
+      "cheques": "Post-dated cheques by due date; a bounced one goes back on the customer.",
+      "reports": "Trial balance, profit and loss and balance sheet, automatically."
+    }
   },
   "Meta": {
     "siteName": "Mizan",

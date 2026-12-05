@@ -22,3 +22,8 @@ export const CONTACT = {
   phoneTel: '+201050931447',
   linkedin: 'https://www.linkedin.com/in/ebraheem-hany2004',
 };
+
+/** A WhatsApp chat with the same number (empty when there is no number). */
+export const WHATSAPP_URL = CONTACT.phoneTel
+  ? `https://wa.me/${CONTACT.phoneTel.replace(/\D/g, '')}`
+  : '';

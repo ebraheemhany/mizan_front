@@ -13,26 +13,26 @@ export default function RegisterShowcase() {
 
   return (
     <AuthShutter>
-      <div className="enamel max-w-lg px-8 py-8">
+      <div className="enamel max-w-lg px-7 py-6">
         <span aria-hidden="true" className="rivet start-3 top-3" />
         <span aria-hidden="true" className="rivet end-3 top-3" />
         <span aria-hidden="true" className="rivet start-3 bottom-3" />
         <span aria-hidden="true" className="rivet end-3 bottom-3" />
-        <h2 className="font-display text-[clamp(26px,2.4vw,34px)] leading-[1.45] text-balance text-white">
+        <h2 className="font-display text-[clamp(22px,2.1vw,30px)] leading-[1.4] text-balance text-white">
           {t('title')}
         </h2>
-        <p className="text-brand-mint mt-3 text-[15px] leading-8">{t('subtitle')}</p>
+        <p className="text-brand-mint mt-2 text-sm leading-7">{t('subtitle')}</p>
       </div>
 
-      <ol className="mt-auto space-y-4 pt-10">
+      <ol className="mt-auto space-y-3 pt-6">
         {STEPS.map((key, i) => (
-          <li key={key} className="enamel enamel--white enamel--tight text-ink flex items-center gap-4 px-5 py-4">
-            <span className="enamel enamel--tight flex h-12 w-16 shrink-0 items-center justify-center rounded-[50%] before:rounded-[50%]">
+          <li key={key} className="enamel enamel--white enamel--tight text-ink flex items-center gap-4 px-4 py-2.5">
+            <span className="enamel enamel--tight flex h-11 w-14 shrink-0 items-center justify-center rounded-[50%] before:rounded-[50%]">
               <span className="font-display text-2xl leading-none">{digits(i + 1)}</span>
             </span>
             <div className="min-w-0">
-              <p className="text-base leading-6 font-bold">{t(`steps.${key}.title`)}</p>
-              <p className="text-muted mt-0.5 text-sm leading-6">{t(`steps.${key}.description`)}</p>
+              <p className="text-[15px] leading-6 font-bold">{t(`steps.${key}.title`)}</p>
+              <p className="text-muted text-[13px] leading-5">{t(`steps.${key}.description`)}</p>
             </div>
           </li>
         ))}

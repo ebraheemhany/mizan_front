@@ -1,8 +1,8 @@
 // src/components/landing/DashboardPreview.tsx
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   BarChart3,
   FileText,
@@ -18,6 +18,7 @@ import {
   DASHBOARD_STATS,
 } from '@/lib/dashboard-data';
 import LogoMark from './LogoMark';
+import CountUp from './landing/CountUp';
 
 const NAV = [
   { key: 'home', icon: Home, active: true },
@@ -49,57 +50,6 @@ function useInView<T extends Element>(threshold = 0.1) {
   }, [threshold]);
 
   return { ref, inView };
-}
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-/** The visitor's "reduce motion" setting, kept up to date (false while rendering on the server). */
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION);
-      query.addEventListener('change', onChange);
-      return () => query.removeEventListener('change', onChange);
-    },
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-}
-
-function CountUp({
-  to,
-  start,
-  duration = 1400,
-}: {
-  to: number;
-  start: boolean;
-  duration?: number;
-}) {
-  const format = useFormatter();
-  const reduced = usePrefersReducedMotion();
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    // Reduced motion: the final number straight away (no counting).
-    if (!start || reduced) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(to * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [start, reduced, to, duration]);
-
-  // numberingSystem: 'latn' يخلي الأرقام 123 حتى في العربي
-  return (
-    <span className="tabular-nums">
-      {format.number(reduced && start ? to : value, { numberingSystem: 'latn' })}
-    </span>
-  );
 }
 
 /**
@@ -178,21 +128,24 @@ export default function DashboardPreview({ play }: { play?: boolean }) {
               </div>
             </div>
 
-            <div className="flex h-44 items-end sm:h-52 justify-between px-3">
+            {/* The bars rise from the baseline one after another (transform only). */}
+            <div className="preview-chart flex h-32 items-end justify-between px-3 sm:h-52">
               {DASHBOARD_REVENUE.map((rev, i) => (
                 <div key={i} className="flex h-full items-end gap-1.5">
                   <div
-                    className="bg-brand w-2.5 rounded-t-[3px] transition-[height] duration-1000 ease-out motion-reduce:transition-none"
+                    className="bg-brand w-2.5 origin-bottom rounded-t-[3px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                     style={{
-                      height: inView ? `${rev}%` : '0%',
-                      transitionDelay: `${i * 90}ms`,
+                      height: `${rev}%`,
+                      transform: inView ? 'scaleY(1)' : 'scaleY(0)',
+                      transitionDelay: `${i * 110}ms`,
                     }}
                   />
                   <div
-                    className="w-2.5 rounded-t-[3px] bg-[#d99a0b] transition-[height] duration-1000 ease-out motion-reduce:transition-none"
+                    className="w-2.5 origin-bottom rounded-t-[3px] bg-[#d99a0b] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                     style={{
-                      height: inView ? `${DASHBOARD_EXPENSES[i]}%` : '0%',
-                      transitionDelay: `${i * 90 + 60}ms`,
+                      height: `${DASHBOARD_EXPENSES[i]}%`,
+                      transform: inView ? 'scaleY(1)' : 'scaleY(0)',
+                      transitionDelay: `${i * 110 + 60}ms`,
                     }}
                   />
                 </div>

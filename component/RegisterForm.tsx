@@ -24,7 +24,7 @@ import GoogleSignIn from './GoogleSignIn';
 import PasswordField from './PasswordField';
 
 const inputClass =
-  'h-12 rounded-btn border-line-strong bg-surface shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10';
+  'h-11 rounded-btn border-line-strong bg-surface shadow-sm transition focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/10';
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -111,9 +111,9 @@ export default function RegisterForm() {
 
   return (
     <GoogleSignIn>
-    <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4 short:mt-4 short:space-y-3" noValidate>
       {/* الاسم + الشركة */}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 items-start gap-3">
         <div>
           <Label htmlFor="fullName" className="text-ink mb-2 text-sm font-bold">
             {t('fullName')}
@@ -163,22 +163,24 @@ export default function RegisterForm() {
         <FieldError message={errors.email?.message} />
       </div>
 
-      {/* Password + strength */}
-      <PasswordField
-        id="password"
-        label={t('password')}
-        error={errors.password?.message}
-        registration={register('password')}
-        strengthPassword={password}
-      />
-
-      {/* Confirm */}
-      <PasswordField
-        id="confirmPassword"
-        label={t('confirmPassword')}
-        error={errors.confirmPassword?.message}
-        registration={register('confirmPassword')}
-      />
+      {/* Password (with its strength) + confirm, side by side like the name row */}
+      <div className="grid grid-cols-2 items-start gap-3">
+        <PasswordField
+          id="password"
+          label={t('password')}
+          error={errors.password?.message}
+          registration={register('password')}
+          strengthPassword={password}
+          inputClassName="h-11"
+        />
+        <PasswordField
+          id="confirmPassword"
+          label={t('confirmPassword')}
+          error={errors.confirmPassword?.message}
+          registration={register('confirmPassword')}
+          inputClassName="h-11"
+        />
+      </div>
 
       {/* Terms */}
       <div>
@@ -195,7 +197,7 @@ export default function RegisterForm() {
               />
             )}
           />
-          <Label htmlFor="terms" className="text-body block text-sm leading-6 font-normal">
+          <Label htmlFor="terms" className="text-body block text-sm leading-5 font-normal">
             {t.rich('terms', {
               terms: (chunks) => (
                 <Link href="/terms" className="text-brand font-bold hover:underline">
@@ -216,7 +218,7 @@ export default function RegisterForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-btn bg-brand hover:bg-brand/90 h-12 w-full font-bold text-white shadow-sm transition hover:-translate-y-0.5"
+        className="rounded-btn bg-brand hover:bg-brand/90 h-11 w-full font-bold text-white shadow-sm transition hover:-translate-y-0.5"
       >
         {isSubmitting ? (
           <>

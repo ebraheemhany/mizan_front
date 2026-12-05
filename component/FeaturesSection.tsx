@@ -43,11 +43,7 @@ export default function FeaturesSection() {
   return (
     <FeatureStreet
       rtl={rtlLocales.includes(locale)}
-      heading={
-        <h2 className="font-display text-ink text-[clamp(30px,3.4vw,44px)] leading-[1.4] text-balance">
-          {t('title')}
-        </h2>
-      }
+      heading={<h2 className="lp-h2">{t('title')}</h2>}
       intro={<p>{t('description')}</p>}
       streetSign={t('streetSign')}
       streetSignOther={t('streetSignLatin')}

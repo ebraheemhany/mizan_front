@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { usePathname } from '@/i18n/navigation';
 
 /** Between elements arriving together, and how many steps at most. */
-const STAGGER_MS = 80;
+const STAGGER_MS = 60;
 const MAX_STEPS = 4;
 /** After this the element's own transitions (hover...) take over again. */
 const SETTLE_MS = 1700;
